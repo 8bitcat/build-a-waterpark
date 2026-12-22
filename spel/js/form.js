@@ -53,10 +53,17 @@ export class Form {
   constructor() { this.p = []; this.f = []; this.nn = []; this.tr = []; this.bas = new T.Matrix4(); }
   lagg(g, farg, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
     g = finare(g); const i = g.index ? g.toNonIndexed() : g, a = i.attributes.position.array; if (!LOW && !i._m) { mjuka(i); i._m = 1; } const no = LOW ? null : i.attributes.normal.array;
-    m4.compose(s1.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new T.Vector3(sx, sy, sz)).premultiply(this.bas); if (no) { nm.getNormalMatrix(m4); for (let k = 0; k < no.length; k += 3) { v.set(no[k], no[k + 1], no[k + 2]).applyMatrix3(nm).normalize(); this.nn.push(v.x, v.y, v.z); } }
+    m4.compose(s1.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new T.Vector3(sx, sy, sz)).premultiply(this.bas); if (no) nm.getNormalMatrix(m4); if (no && typeof farg !== 'function') { for (let k = 0; k < no.length; k += 3) { v.set(no[k], no[k + 1], no[k + 2]).applyMatrix3(nm).normalize(); this.nn.push(v.x, v.y, v.z); } }
     const F = typeof farg === 'function' ? farg : null; if (!F) c.set(farg);
+    if (F && no) { this.skarp(a, i.attributes.normal.array, F); return this; }
     for (let k = 0; k < a.length; k += 9) { if (F) { c.set(F((a[k] + a[k + 3] + a[k + 6]) / 3, (a[k + 1] + a[k + 4] + a[k + 7]) / 3, (a[k + 2] + a[k + 5] + a[k + 8]) / 3)); } for (let j = 0; j < 9; j += 3) { v.set(a[k + j], a[k + j + 1], a[k + j + 2]).applyMatrix4(m4); this.p.push(v.x, v.y, v.z); this.f.push(c.r, c.g, c.b); } }
     return this;
+  }
+  // färg som funktion: trianglar på en färggräns delas, så att ränder och mönster får rena kanter
+  skarp(a, n, F) {
+    const D = STIL === 'ikon' ? 4 : 1, hx = (x, y, z) => c.set(F(x, y, z)).getHex(), ut = (p, m) => { v.set(p[0], p[1], p[2]).applyMatrix4(m4); this.p.push(v.x, v.y, v.z); v.set(m[0], m[1], m[2]).applyMatrix3(nm).normalize(); this.nn.push(v.x, v.y, v.z); this.f.push(c.r, c.g, c.b); }, mitt = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
+    const del = (A, B, C, a1, b1, c1, d) => { const h = hx((A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3, (A[2] + B[2] + C[2]) / 3), t = .94, r = (1 - t) / 2; if (d && (hx(A[0] * t + (B[0] + C[0]) * r, A[1] * t + (B[1] + C[1]) * r, A[2] * t + (B[2] + C[2]) * r) !== h || hx(B[0] * t + (A[0] + C[0]) * r, B[1] * t + (A[1] + C[1]) * r, B[2] * t + (A[2] + C[2]) * r) !== h || hx(C[0] * t + (B[0] + A[0]) * r, C[1] * t + (B[1] + A[1]) * r, C[2] * t + (B[2] + A[2]) * r) !== h)) { const x = mitt(A, B), y = mitt(B, C), z = mitt(C, A), nx = mitt(a1, b1), ny = mitt(b1, c1), nz = mitt(c1, a1); del(A, x, z, a1, nx, nz, d - 1); del(x, B, y, nx, b1, ny, d - 1); del(z, y, C, nz, ny, c1, d - 1); del(x, y, z, nx, ny, nz, d - 1); return; } c.setHex(h); ut(A, a1); ut(B, b1); ut(C, c1); };
+    for (let k = 0; k < a.length; k += 9) { const q = (r, o) => [r[k + o], r[k + o + 1], r[k + o + 2]]; del(q(a, 0), q(a, 3), q(a, 6), q(n, 0), q(n, 3), q(n, 6), D); }
   }
   // y = undersidan för lådor och cylindrar
   lada(f, x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) { const m = mjuklada(w, h, d); return m ? this.lagg(m, f, x, y + h / 2, z, rx, ry, rz) : this.lagg(LADA, f, x, y + h / 2, z, rx, ry, rz, w, h, d); }
