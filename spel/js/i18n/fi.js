@@ -69,4 +69,8 @@ export default {
   'b.sol': "Aurinkosaari",
   'b.snot': "Kuumia lähteitä, lunta ja pingviinejä uudella saarella. Ensimmäinen puistosi tienaa edelleen.",
   'b.res': "Matkusta",
+  'k.radt': "Täydestä rivistä saa {0} helmeä",
+  'q.grafik': "Grafiikka",
+  'q.mid': "Pehmeä",
+  'q.low': "Kulmikas",
 };

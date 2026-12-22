@@ -69,4 +69,8 @@ export default {
   'b.sol': "Soløen",
   'b.snot': "Varme kilder, sne og pingviner på en ny ø. Din første park tjener videre.",
   'b.res': "Rejs",
+  'k.radt': "En hel række giver {0} perler",
+  'q.grafik': "Grafik",
+  'q.mid': "Blød",
+  'q.low': "Kantet",
 };

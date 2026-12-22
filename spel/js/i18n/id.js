@@ -69,4 +69,8 @@ export default {
   'b.sol': "Pulau Matahari",
   'b.snot': "Mata air hangat, salju, dan penguin di pulau baru. Taman pertamamu tetap menghasilkan.",
   'b.res': "Pergi",
+  'k.radt': "Satu baris penuh memberi {0} mutiara",
+  'q.grafik': "Grafis",
+  'q.mid': "Halus",
+  'q.low': "Bersudut",
 };

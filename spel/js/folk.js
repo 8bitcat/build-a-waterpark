@@ -1,5 +1,5 @@
 // Gästerna och personalen: varje kroppsdel är ett instansierat nät, så att hundra figurer bara kostar ett tiotal ritanrop.
-import { T, Form, MAT } from './form.js';
+import { T, Form, MAT, LOW, HIGH } from './form.js';
 import { SAKER, KANOR } from './data.js';
 import { lage } from './kana.js';
 const MAX = 130, HUD = [0xffdcc0, 0xf6cfa6, 0xe0a878, 0xb97a4e, 0x8a5636, 0x6a4028], HAR = [0x3a2620, 0x6b4226, 0xc98a3c, 0xf0cc6a, 0xb8482c, 0x23202a, 0x8a5a3c], KLA = [0xff5a5f, 0x2f9bff, 0xffc93c, 0x3ddc97, 0xb07bff, 0xff7ab0, 0xff8a3c, 0x20b8c8];
@@ -17,10 +17,21 @@ const DEL = {   // geometrin i figurens mått (vuxen ≈ 1,25 m), vit → färga
   ring: vit((f) => { f.lagg(new T.TorusGeometry(.33, .11, 6, 12), (x, y) => (Math.floor(Math.atan2(y, x) / 1.0472 + 6) % 2 ? 0xffffff : 0xff6a5a), 0, .52, 0, Math.PI / 2); }),
   keps: vit((f) => { f.lagg(new T.SphereGeometry(.262, 9, 4, 0, 6.2832, 0, 1.45), 0xffffff, 0, 1.07, 0); f.lada(0xffffff, 0, 1.07, .27, .3, .03, .2); }),
 };
+if (!LOW) {   // rundade kroppar: svarvad bål, hals, händer, fötter, ansikte med mun och näsa
+  const svarv = (f, p, sz = .8) => f.lagg(new T.LatheGeometry(p.map(([r, y]) => new T.Vector2(r, y)), HIGH ? 24 : 14).toNonIndexed(), 0xffffff, 0, 0, 0, 0, 0, 0, 1, 1, sz);
+  DEL.kropp = vit((f) => { svarv(f, [[.001, .42], [.13, .425], [.145, .5], [.14, .58], [.165, .68], [.18, .74], [.165, .79], [.1, .825], [.062, .84], [.06, .9]]); });
+  DEL.byxa = vit((f) => { svarv(f, [[.001, .35], [.1, .352], [.158, .39], [.165, .45], [.156, .51], [.148, .525]], .84); for (const s of [-1, 1]) f.cyl(0xffffff, s * .083, .27, 0, .087, .14, .084, 8); });
+  DEL.huvud = vit((f) => { f.klot(0xffffff, 0, 1.02, 0, .225, 2, .97, 1, .95); f.klot(0xffffff, 0, .985, .215, .03, 1, 1, .9, .9); for (const s of [-1, 1]) f.klot(0xffffff, s * .217, 1.0, 0, .042, 1, .55, 1, .8); });
+  DEL.har = vit((f) => { f.lagg(new T.SphereGeometry(.246, 12, 7, 0, 6.2832, 0, 1.55), 0xffffff, 0, 1.05, -.03, -.32); f.klot(0xffffff, .05, 1.235, .1, .085, 1, 1.5, .6, 1); f.klot(0xffffff, -.1, 1.215, .11, .07, 1, 1.3, .6, 1); });
+  DEL.langt = vit((f) => { f.klot(0xffffff, 0, .93, -.15, .16, 1, 1.15, 1.35, .6); f.klot(0xffffff, 0, .79, -.15, .09, 1, 1, 1.5, .6); });
+  DEL.oga = vit((f) => { for (const s of [-1, 1]) { f.klot(0xffffff, s * .083, 1.035, .188, .042, 1, 1, 1.2, .5); f.klot(0x2a2030, s * .08, 1.032, .204, .027, 1, 1, 1.25, .5); f.klot(0xffffff, s * .08 + .009, 1.046, .216, .009, 1); } f.lagg(new T.TorusGeometry(.05, .009, 4, 10, 2.4), 0xb8443c, 0, .955, .196, .25, 0, Math.PI + .37); });
+  DEL.arm = vit((f) => { f.cyl(0xffffff, 0, -.17, 0, .045, .18, .056, 7); f.klot(0xffffff, 0, 0, 0, .057, 1); f.cyl(0xffffff, 0, -.33, 0, .036, .17, .045, 7); f.klot(0xffffff, 0, -.355, .005, .05, 1, .85, 1.2, .7); f.klot(0xffffff, 0, -.345, .04, .022, 1, .8, 1.5, 1); });
+  DEL.ben = vit((f) => { f.cyl(0xffffff, 0, -.19, 0, .057, .2, .075, 7); f.klot(0xffffff, 0, -.19, .004, .06, 1); f.cyl(0xffffff, 0, -.38, 0, .043, .2, .056, 7); f.klot(0xffffff, 0, -.385, .045, .058, 1, .9, .62, 1.75); });
+}
 export class Folk {
   constructor(scen, sim) {
     this.sim = sim; this.n = {};
-    for (const k in DEL) { const antal = k === 'arm' || k === 'ben' ? MAX * 2 : MAX, m = new T.InstancedMesh(DEL[k], MAT.fast, antal); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.castShadow = !['oga'].includes(k); m.receiveShadow = false; m.frustumCulled = false; m.count = 0; m.setColorAt(0, C.set(0xffffff)); scen.add(m); this.n[k] = m; }
+    for (const k in DEL) { const antal = k === 'arm' || k === 'ben' ? MAX * 2 : MAX, m = new T.InstancedMesh(DEL[k], MAT.hud || MAT.fast, antal); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.castShadow = !['oga'].includes(k); m.receiveShadow = false; m.frustumCulled = false; m.count = 0; m.setColorAt(0, C.set(0xffffff)); scen.add(m); this.n[k] = m; }
     this.bubblor = [];
   }
   stil(g) { if (g.stil) return g.stil; const r = (n) => Math.floor(((g.fro ?? Math.random()) * 9973 * n) % 1 * 1e4), f = g.fro === undefined ? (g.fro = Math.random()) : g.fro; const a = (i, l) => l[Math.floor((f * 7919 * (i + 3)) % 1 * l.length)];
@@ -38,8 +49,17 @@ export class Folk {
   rita(t, dold, aktur) {
     for (const k in this.n) this.n[k].count = 0; const sim = this.sim; let i = 0;
     for (const g of sim.gaster) { if (i >= MAX - 14) break; const p = this.pose(g, t); if (!p || g === dold || (aktur && g.fas === 'aker' && (p.x - aktur.x) ** 2 + (p.y - aktur.y) ** 2 + (p.z - aktur.z) ** 2 < 30)) continue; this.satt(i++, g, p.x, p.y, p.z, p.r, p, this.stil(g)); }
-    for (const f of sim.folk) { f.gt = (f.gt || 0) + (f.gar ? .016 : 0); const s = Math.sin(t * 9 + f.nr), dans = f.typ === 'maskot' && !f.gar; this.satt(i++, f, f.x, dans ? Math.abs(Math.sin(t * 6)) * .18 : 0, f.z, f.rikt + (dans ? Math.sin(t * 2) : 0), f.jobb ? { armA: -1.1 + s * .4, luta: .25 } : f.gar ? { ben: s * .6, arm: s * .6 } : dans ? { armU: 1.6 + s * .5 } : { armU: .2 }, this.stil(f)); }
+    for (const f of sim.folk) { if (f.dyk) { this.satt(i++, f, ...this.dykpose(f, t), this.stil(f)); continue; } f.gt = (f.gt || 0) + (f.gar ? .016 : 0); const s = Math.sin(t * 9 + f.nr), dans = f.typ === 'maskot' && !f.gar; this.satt(i++, f, f.x, dans ? Math.abs(Math.sin(t * 6)) * .18 : 0, f.z, f.rikt + (dans ? Math.sin(t * 2) : 0), f.jobb ? { armA: -1.1 + s * .4, luta: .25 } : f.gar ? { ben: s * .6, arm: s * .6 } : dans ? { armU: 1.6 + s * .5 } : { armU: .2 }, this.stil(f)); }
+    for (const e of this.extra || []) this.satt(i++, e.g, e.x, e.y, e.z, e.r, e, this.stil(e.g));
     for (const k in this.n) { const m = this.n[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  }
+  // badvakten: visslar, springer, dyker, bogserar ankan och lyfter upp den → x, y, z, riktning, pose
+  dykpose(f, t) {
+    const d = f.dyk, q = d.t, s = Math.sin(t * 13), ut = Math.atan2(d.dx, d.dz), l = (u) => [f.x + d.dx * u, f.z + d.dz * u]; let u = 0, y = 0, r = ut, p = {}, a = 3.0, ay = .16 + Math.sin(t * 3) * .05, visa = true;
+    if (q < 1.1) { y = Math.abs(Math.sin(q * 9)) * .12; p = { armA: -2.2, arm: s * .3 }; } else if (q < 1.6) { u = (q - 1.1) * .9; p = { ben: s * .8, arm: s * .8 }; } else if (q < 2.2) { const e = (q - 1.6) / .6; u = .45 + e * 1.5; y = Math.sin(e * 3.14) * .9 - e * .3; p = { luta: .4 + e * 1.1, armU: 2.9 }; }
+    else if (q < 3) { u = 1.95 + (q - 2.2) * .95; y = -.42; p = { luta: 1.15, armU: 1.6 + s * .8, ben: s * .4 }; } else if (q < 5.4) { const e = (q - 3) / 2.4; u = 2.7 - e * 1.9; y = -.42; r = ut + Math.PI; a = u + .85; p = { luta: 1.0, armU: 1.6 + s * .8, ben: s * .4 }; }
+    else { const e = Math.min(1, (q - 5.4) / .5); u = .8 * (1 - e); y = -.42 * (1 - e) + Math.sin(e * 3.14) * .3; r = ut + Math.PI; p = { armA: -2.9, armU: .1 }; a = u; ay = y + 1.55; }
+    const [x, z] = l(u), [ax, az] = l(a); f.dykP = { anka: visa, ax, ay, az, r }; return [x, y, z, r, p];
   }
   pose(g, t) {
     const s = Math.sin(t * 10 * (g.fart || 1.7) / 1.7 + g.id), o = g.mal ? this.sim.obj.get(g.mal) : null;

@@ -44,9 +44,9 @@ export function rakna(typ, h, streck) {
     d = i && i < n ? Math.atan2(Math.sin(d), Math.cos(d)) : 0;
     b.k = d / STEG;
     const lut = i ? (a.y - b.y) / STEG : 0;
-    brant = Math.max(brant, lut);
+    brant = Math.max(brant, lut); if (lut > K.brant) b.rod = 1;
     v2 += 2 * STEG * (G * lut / Math.hypot(1, lut) - FRIKTION * G - K.drag * v2);
-    if (v2 < 1.6) { if (i > 4 && i < n - 4) fast = true; v2 = 1.6; }
+    if (v2 < 1.6) { if (i > 4 && i < n - 4) { fast = true; b.rod = 1; } v2 = 1.6; }
     b.v = Math.sqrt(v2); tid += STEG / b.v; b.tid = tid; fart = Math.max(fart, b.v);
     sidG = Math.max(sidG, v2 * Math.abs(b.k) / G);
     if (K.profil === 'puckel' && lut < 0.03) luft += 0.06;
@@ -65,7 +65,7 @@ export function rakna(typ, h, streck) {
   let fel = null;
   if (brant > K.brant) fel = 'brant'; else if (fast) fel = 'flack';
   if (!fel) for (let i = 0; i < n && !fel; i += 2) for (let j = i + 8; j <= n; j += 2)
-    if (Math.abs(p[i].y - p[j].y) < 1.45 && Math.hypot(p[i].x - p[j].x, p[i].z - p[j].z) < K.r * 2 + 0.25) { fel = 'krock'; break; }
+    if (Math.abs(p[i].y - p[j].y) < 1.45 && Math.hypot(p[i].x - p[j].x, p[i].z - p[j].z) < K.r * 2 + 0.25) { fel = 'krock'; for (const m of [i, j]) for (let q = Math.max(0, m - 2); q <= Math.min(n, m + 2); q++) p[q].rod = 1; break; }
   return { p, langd: L, fart: kmh, kittel, kul, svangar, tid, pool, h, fel };
 }
 export const kanpris = (typ, h, langd) => Math.round((KANOR[typ].bas + KANOR[typ].meter * langd + HOJD.pris * h * (KANOR[typ].meter / 5) ** 0.6) / 5) * 5;

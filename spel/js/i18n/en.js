@@ -69,4 +69,8 @@ export default {
   'b.sol': "Sunny Island",
   'b.snot': "Warm springs, snow and penguins on a new island. Your first park keeps earning.",
   'b.res': "Travel",
+  'k.radt': "A full row gives {0} pearls",
+  'q.grafik': "Graphics",
+  'q.mid': "Smooth",
+  'q.low': "Blocky",
 };

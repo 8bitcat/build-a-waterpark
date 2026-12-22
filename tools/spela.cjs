@@ -1,7 +1,7 @@
 // Spelar som en ny spelare: guiden, första kanan, första åkturen, första nivån. Bilder i tools/out/s-*.png.
 const { starta, UT } = require('./pw.cjs'); const q = process.argv[2] || '';
 (async () => { const s = await starta(), p = await s.ny(); const b = (n) => p.screenshot({ path: `${UT}/s-${n}.png` }), v = (ms) => p.waitForTimeout(ms), t0 = Date.now(), T = (n) => console.log(n, ((Date.now() - t0) / 1000).toFixed(1) + ' s');
-  await p.goto(s.bas + 'index.html?prov=1' + q); await v(1600); await b('1start');
+  await p.goto(s.bas + 'index.html?prov=1' + q); await v(1500); await b('0flyg'); await v(3600); await b('1start');
   const tryck = async (sel) => { const r = await p.evaluate((x) => { const e = document.querySelector(x); if (!e) return null; const k = e.getBoundingClientRect(); return [k.left + k.width / 2, k.top + k.height / 2]; }, sel); if (!r) { console.log('HITTAR INTE', sel); return; } await p.mouse.click(...r); };
   await tryck('#n-bygg'); await v(700); await b('2kort'); await tryck('#ark [data-d=oppen]'); await v(1300); await b('3rita');
   const w = await p.evaluate(() => { const g = spel.guide, v = spel.varld; return g._w?.map((c) => { const q = v.skarm(c[0], 0, c[1]); return [q.x, q.y]; }); }); if (!w) console.log('ingen väg'); else { await p.mouse.move(...w[0]); await p.mouse.down(); for (const c of w) { await p.mouse.move(...c); await v(12); } await v(80); await b('4ritar'); await p.mouse.up(); } await v(400); await b('5klar'); console.log('fel:', await p.evaluate(() => spel.bygge.fel + ' ' + JSON.stringify(spel.bygge.k?.streck.length)));

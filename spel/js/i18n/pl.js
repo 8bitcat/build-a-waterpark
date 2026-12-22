@@ -69,4 +69,8 @@ export default {
   'b.sol': "Słoneczna Wyspa",
   'b.snot': "Ciepłe źródła, śnieg i pingwiny na nowej wyspie. Pierwszy park dalej zarabia.",
   'b.res': "Popłyń",
+  'k.radt': "Pełny rząd daje {0} pereł",
+  'q.grafik': "Grafika",
+  'q.mid': "Gładka",
+  'q.low': "Kanciasta",
 };

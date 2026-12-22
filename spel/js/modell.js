@@ -1,5 +1,5 @@
 // Allt som går att bygga, ritat i kod. Varje modell får sin mitt i origo och framsidan mot +z.
-import { T, Form, MAT, VATTEN } from './form.js';
+import { T, Form, MAT, VATTEN, LOW, HIGH } from './form.js';
 import { SAKER, KANOR, FARGER, ANKOR } from './data.js';
 import { POOL } from './kana.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -8,7 +8,14 @@ const VIT = 0xfffaf0, TRA = 0xd9a066, TRAM = 0xb97d48, KORALL = 0xff7a59, GUL = 
 function vatten(g, w, d, y, mat = VATTEN.pool, r = .4) { const f = new Form(); f.rundlada(0xffffff, 0, 0, 0, w, .02, d, r); const m = new T.Mesh(f.geo(), mat); m.position.y = y; m.receiveShadow = true; g.add(m); return m; }
 function parasoll(f, x, z, a, b = VIT, h = 2, r = 1) { f.cyl(VIT, x, 0, z, .04, h, .04, 5); const n = 8; for (let i = 0; i < n; i++) { const u = i / n * 6.2832, v = (i + 1) / n * 6.2832; f.tri(i % 2 ? a : b, [x, h + .32, z], [x + Math.cos(v) * r, h - .08, z + Math.sin(v) * r], [x + Math.cos(u) * r, h - .08, z + Math.sin(u) * r]); f.tri(i % 2 ? a : b, [x, h + .28, z], [x + Math.cos(u) * r, h - .1, z + Math.sin(u) * r], [x + Math.cos(v) * r, h - .1, z + Math.sin(v) * r]); } f.klot(a, x, h + .36, z, .07, 0); }
 function markis(f, x, y, z, w, d, a, b = VIT, n = 6) { for (let i = 0; i < n; i++) { const x0 = x - w / 2 + w * i / n; f.lada(i % 2 ? b : a, x0 + w / n / 2, y - .1, z + d / 2 - .1, w / n, .09, d, 0, .32); f.klot(i % 2 ? b : a, x0 + w / n / 2, y - .32, z + d * .93, w / n / 2, 0, 1, .7, .5); } }
+function finPalm(f, x, z, h, s, lut) {   // böjd stam med ringar och fjädrade blad som hänger
+  const N = HIGH ? 14 : 9; let a = V(x, 0, z); for (let i = 0; i < N; i++) { const u = (i + 1) / N, b = V(x + lut * u * u, h * u, z); f.cyl(i % 2 ? 0xb98452 : 0xa87343, (a.x + b.x) / 2, a.y - .02, z, (.15 - .06 * u) * s, h / N + .04, (.128 - .06 * u) * s, 8, 0, -lut * 2 * u / h); a = b; }
+  const BL = HIGH ? 11 : 9, S = HIGH ? 9 : 6; for (let i = 0; i < BL; i++) { const v = i / BL * 6.2832 + .3, l = (1.35 + (i % 3) * .14) * s, ca = Math.cos(v), sa = Math.sin(v), c = [0x3fae58, 0x57c766, 0x4ab85f][i % 3], P = (u) => V(a.x + ca * l * u, a.y + (.55 * u - 1.05 * u * u) * s + (i % 2) * .06, z + sa * l * u);
+    for (let j = 0; j < S; j++) { const p = P(j / S), q = P((j + 1) / S), br = (u) => Math.sin(Math.min(1, u * 1.15 + .12) * 3.0) * .24 * s + .012; for (const k of [1, -1]) { const yt = (o, u) => [o.x - sa * k * br(u), o.y - br(u) * .55, o.z + ca * k * br(u)]; const A = [p.x, p.y, p.z], B = [q.x, q.y, q.z], C = yt(q, (j + 1) / S), D = yt(p, j / S); if (HIGH) { const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], E = [(D[0] + C[0]) / 2 + ca * .07, (D[1] + C[1]) / 2 - .03, (D[2] + C[2]) / 2 + sa * .07]; for (const [t, o, w] of [[A, M, D], [M, B, E]]) { f.tri(c, t, o, w); f.tri(c, t, w, o); } f.tri(c, A, M, E); f.tri(c, A, E, M); } else { f.yta(c, A, B, C, D); f.yta(c, D, C, B, A); } } } }
+  for (let i = 0; i < 4; i++) f.klot(0x8a5a34, a.x + Math.cos(i * 1.6) * .15, a.y - .12, z + Math.sin(i * 1.6) * .15, .1, 1);
+}
 function palm(f, x, z, h = 2.8, s = 1, lut = .25) {
+  if (!LOW) return finPalm(f, x, z, h, s, lut);
   let px = x, py = 0; const n = 5; for (let i = 0; i < n; i++) { const nx = x + lut * Math.pow((i + 1) / n, 2), ny = h * (i + 1) / n; f.strut(i % 2 ? 0xb98452 : 0xa87343, V(px, py, z), V(nx, ny + .03, z), .13 * s * (1 - i * .09), 6); px = nx; py = ny; }
   for (let i = 0; i < 7; i++) { const a = i / 7 * 6.2832 + .3, l = 1.25 * s, c = i % 2 ? 0x3fae58 : 0x57c766, ca = Math.cos(a), sa = Math.sin(a), wx = -sa * .22 * s, wz = ca * .22 * s; const p0 = [px, py, z], p1 = [px + ca * l * .5, py + .3 * s, z + sa * l * .5], p2 = [px + ca * l, py - .28 * s, z + sa * l];
     for (const k of [1, -1]) { const m = [p1[0] + wx * k, p1[1] - .1, p1[2] + wz * k]; const t = (A, B, C) => { f.tri(c, A, B, C); f.tri(c, A, C, B); }; t(p0, m, p1); t(p1, m, p2); } }
@@ -66,7 +73,7 @@ export function gorSak(o) { const g = new T.Group(), f = new Form(), d = SAKER[o
 function stjarnor(f, n, x, y, z) { for (let i = 1; i < n; i++) f.klot(GUL, x + (i - n / 2) * .3, y, z, .12, 0); }
 
 // ---------- kanan ----------
-const VARV = 8;
+const VARV = LOW ? 8 : HIGH ? 24 : 16;
 export function ram(b) {   // lutande tvärsnitt längs banan
   return b.p.map((p, i) => { const a = b.p[Math.max(0, i - 1)], c = b.p[Math.min(b.p.length - 1, i + 1)], t = V(c.x - a.x, c.y - a.y, c.z - a.z).normalize(), sid = V(-t.z, 0, t.x).normalize(), lut = Math.max(-.75, Math.min(.75, Math.atan(p.v * p.v * p.k / 9.8) * .8)), upp = V(0, 0, 0).crossVectors(sid, t).normalize(); if (upp.y < 0) upp.negate(); const s = sid.clone().multiplyScalar(Math.cos(lut)).addScaledVector(upp, -Math.sin(lut)), u = upp.clone().multiplyScalar(Math.cos(lut)).addScaledVector(sid, Math.sin(lut)); return { p: V(p.x, p.y, p.z), t, s, u }; });
 }
@@ -76,9 +83,9 @@ export function gorKana(k, b, spoke) {
   const spann = ror ? Math.PI : R > .9 ? 1.25 : 1.75;
   for (let i = 0; i < ra.length - 1; i++) {
     const rand = Math.floor(i / 4) % 2, bas = regn ? REGN[Math.floor(i / 2) % 6] : rand ? c1 : c2;
-    for (let j = 0; j < VARV; j++) { const a0 = -spann + 2 * spann * j / VARV, a1 = -spann + 2 * spann * (j + 1) / VARV, F = ror && Math.abs((a0 + a1) / 2) > 1.7 ? gl : f; F.yta(regn && !ror ? REGN[(j + 1) % 6] : bas, pkt(ra[i], a0, R), pkt(ra[i], a1, R), pkt(ra[i + 1], a1, R), pkt(ra[i + 1], a0, R)); }
-    if (!ror) for (const s of [-1, 1]) { const y = (r, d, h) => { const q = pkt(r, s * spann, R); return [q[0] + r.s.x * s * d + r.u.x * h, q[1] + r.s.y * s * d + r.u.y * h, q[2] + r.s.z * s * d + r.u.z * h]; }; f.yta(VIT, y(ra[i], 0, 0), y(ra[i], .12, .03), y(ra[i + 1], .12, .03), y(ra[i + 1], 0, 0)); f.yta(VIT, y(ra[i], .12, .03), y(ra[i], .12, -.1), y(ra[i + 1], .12, -.1), y(ra[i + 1], .12, .03)); }
-    else if (i % 6 === 0) { const r = ra[i]; for (let j = 0; j < 12; j++) { const a0 = j / 12 * 6.283, a1 = (j + 1) / 12 * 6.283, c = (a, rr, d) => { const q = pkt(r, a, R); const w = r.p.clone().addScaledVector(r.u, R - .12); return [q[0] + (q[0] - w.x) * rr + r.t.x * d, q[1] + (q[1] - w.y) * rr + r.t.y * d, q[2] + (q[2] - w.z) * rr + r.t.z * d]; }; f.yta(VIT, c(a0, .1, -.08), c(a1, .1, -.08), c(a1, .1, .08), c(a0, .1, .08)); } }
+    for (let j = 0; j < VARV; j++) { const a0 = -spann + 2 * spann * j / VARV, a1 = -spann + 2 * spann * (j + 1) / VARV, F = ror && Math.abs((a0 + a1) / 2) > 1.7 ? gl : f; F.yta(regn && !ror ? REGN[(Math.floor(j * 8 / VARV) + 1) % 6] : bas, pkt(ra[i], a0, R), pkt(ra[i], a1, R), pkt(ra[i + 1], a1, R), pkt(ra[i + 1], a0, R)); }
+    if (!ror) for (const s of [-1, 1]) { const VIT_ = (k.n || 1) > 4 ? 0xffc93c : VIT, y = (r, d, h) => { const q = pkt(r, s * spann, R); return [q[0] + r.s.x * s * d + r.u.x * h, q[1] + r.s.y * s * d + r.u.y * h, q[2] + r.s.z * s * d + r.u.z * h]; }; f.yta(VIT_, y(ra[i], 0, 0), y(ra[i], .12, .03), y(ra[i + 1], .12, .03), y(ra[i + 1], 0, 0)); f.yta(VIT_, y(ra[i], .12, .03), y(ra[i], .12, -.1), y(ra[i + 1], .12, -.1), y(ra[i + 1], .12, .03)); }
+    else if (i % 6 === 0) { const r = ra[i], VIT_ = (k.n || 1) > 4 ? 0xffc93c : VIT; for (let j = 0; j < 12; j++) { const a0 = j / 12 * 6.283, a1 = (j + 1) / 12 * 6.283, c = (a, rr, d) => { const q = pkt(r, a, R); const w = r.p.clone().addScaledVector(r.u, R - .12); return [q[0] + (q[0] - w.x) * rr + r.t.x * d, q[1] + (q[1] - w.y) * rr + r.t.y * d, q[2] + (q[2] - w.z) * rr + r.t.z * d]; }; f.yta(VIT_, c(a0, .1, -.08), c(a1, .1, -.08), c(a1, .1, .08), c(a0, .1, .08)); } }
   }
   const m = f.nat(MAT.tva); g.add(m); if (ror) { const n = gl.nat(MAT.glas); n.renderOrder = 3; g.add(n); }
   if (spoke) return g;
@@ -88,6 +95,11 @@ export function gorKana(k, b, spoke) {
   // tornet, stolparna och bassängen
   const h = k.h, x = k.x + 1, z = k.z + 1, s = new Form(); torn(s, x, z, h, c1, c2, k.n || 1);
   for (let i = 6; i < ra.length - 3; i += 8) { const p = ra[i].p; if (p.y < 1.1) continue; const y = p.y - .2; if (b.p.some((q, j) => Math.abs(j - i) > 6 && q.y < p.y - .8 && Math.hypot(q.x - p.x, q.z - p.z) < R + .35)) continue; s.strut(VIT, V(p.x, 0, p.z), V(p.x, y, p.z), .085, 6); s.cyl(0xd8c8a8, p.x, 0, p.z, .2, .1, .16, 6); for (const a of [-.6, .6]) { const q = pkt(ra[i], a, R + .07); s.strut(VIT, V(p.x, y - .5, p.z), V(q[0] - ra[i].u.x * .07, q[1] - ra[i].u.y * .07, q[2] - ra[i].u.z * .07), .05, 5); } }
+  // finare för varje nivå: 2 flaggor, 3 lampor, 4 strålar, 5 guldkant
+  const niva = k.n || 1, kant = (i, sid, h) => { const r = ra[i], q = ror ? r.p.clone().addScaledVector(r.u, R * 2 - .06) : V(...pkt(r, sid * spann, R)).addScaledVector(r.s, sid * .08); q.y += h; return q; };
+  if (niva > 1) for (const u of [.3, .62]) { const i = Math.round((ra.length - 1) * u), a = kant(i, 1, 0), t = ra[i].t; s.strut(VIT, a, V(a.x, a.y + 1.15, a.z), .035, 5); s.klot(GUL, a.x, a.y + 1.18, a.z, .07, 0); const e = [a.x, a.y + 1.1, a.z], b2 = [a.x, a.y + .66, a.z], c3 = [a.x - t.x * .72, a.y + .88, a.z - t.z * .72]; s.tri(c2, e, b2, c3); s.tri(c2, e, c3, b2); }
+  if (niva > 2) { const L = g.userData.lampor = []; for (let i = 5; i < ra.length - 3; i += 7) for (const sid of ror ? [1] : [-1, 1]) { const q = kant(i, sid, .1); s.klot(0xffe58a, q.x, q.y, q.z, .085, 1); L.push([q.x, q.y, q.z]); } }
+  if (niva > 3) { const L = g.userData.stralar = []; for (const u of [.45, .8]) { const i = Math.round((ra.length - 1) * u); for (const sid of [-1, 1]) { const q = ror ? kant(i, 1, 0) : kant(i, sid, .02); s.cyl(0x35bcd2, q.x, q.y - .05, q.z, .06, .2, .05, 6); L.push([q.x, q.y + .16, q.z, ror ? sid * ra[i].s.x : -sid * ra[i].s.x, ror ? sid * ra[i].s.z : -sid * ra[i].s.z]); } } }
   g.add(s.nat());
   const po = new T.Group(), pf = new Form(); pf.kant(KANT, 0, 0, 0, POOL.w - .1, .3, POOL.d - .1, .34, .9); pf.kant(c1, 0, .3, 0, POOL.w - .35, .05, POOL.d - .35, .16, .75); pf.rundlada(BOTTEN, 0, .01, 0, 3.3, .02, 3.3, .6); po.add(pf.nat()); vatten(po, 3.3, 3.3, .24, VATTEN.pool, .6); po.position.set(b.pool.x + POOL.w / 2, 0, b.pool.z + POOL.d / 2); g.add(po);
   return g;

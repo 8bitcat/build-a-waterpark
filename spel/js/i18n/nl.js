@@ -69,4 +69,8 @@ export default {
   'b.sol': "Zonne-eiland",
   'b.snot': "Warme bronnen, sneeuw en pinguïns op een nieuw eiland. Je eerste park blijft verdienen.",
   'b.res': "Ernaartoe",
+  'k.radt': "Een volle rij geeft {0} parels",
+  'q.grafik': "Graphics",
+  'q.mid': "Zacht",
+  'q.low': "Hoekig",
 };

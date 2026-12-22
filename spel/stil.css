@@ -11,7 +11,6 @@ svg { display: block; }
 .gomd { display: none !important; }
 #lappar, #flyg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 #lappar b { position: absolute; left: 0; top: 0; font: 800 17px Baloo; color: #fff; -webkit-text-stroke: 4px #b8741a; paint-order: stroke fill; will-change: transform; }
-.vagtips { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 3px 12px 4px 5px; border-radius: 22px; background: #ff5d5d; color: #fff; font-weight: 800; font-size: 14px; line-height: 1; box-shadow: inset 0 0 0 2.5px #fff9, 0 3px 0 #c93838; max-width: 170px; text-align: left; } .vagtips img { width: 30px; height: 30px; flex: none; }
 #flyg { z-index: 60; } #flyg img { position: absolute; width: 30px; height: 30px; left: -15px; top: -15px; }
 
 /* ---------- knappar ---------- */
@@ -91,3 +90,18 @@ input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-wid
 .vara:has(.marke) { padding-top: 15px; margin-top: 11px; } .vara .marke { top: -8px; }
 .drahar { animation: dragamed 5s forwards; } @keyframes dragamed { 80% { opacity: 1; } 100% { opacity: 0; } }
 .kn { min-width: 50px; }
+
+/* ---------- omgång 2 ---------- */
+#utanvag { position: absolute; left: 50%; bottom: calc(var(--b) + 100px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; min-height: 46px; width: max-content; max-width: calc(100vw - 24px); padding: 3px 5px 4px 6px; border-radius: 23px; background: #ff5d5d; color: #fff; font-weight: 800; font-size: 15px; line-height: 1; box-shadow: inset 0 0 0 2.5px #fff9, 0 3px 0 #c93838, 0 7px 12px #0a4a6638; text-align: left; } #utanvag img { width: 32px; height: 32px; flex: none; } #utanvag b { flex: none; background: #fff; color: #c93838; border-radius: 18px; padding: 9px 13px 10px; }
+.chip.onske { min-height: 44px; padding: 3px 12px 4px 5px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 2.5px var(--rosa), 0 3px 0 #d9507c; font-size: 15px; } .chip.onske img { width: 34px; height: 34px; } .chip.onske.klar { background: #ffe9a8; box-shadow: inset 0 0 0 2.5px var(--gul), 0 3px 0 var(--gulm); animation: vagga 1.2s infinite; }
+.onskebubbla { position: absolute; left: 0; top: 0; pointer-events: auto; width: 48px; height: 48px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 3px var(--rosa), 0 3px 8px #0a4a6655; display: grid; place-items: center; } .onskebubbla::after { content: ''; position: absolute; bottom: -7px; left: 18px; border: 6px solid #0000; border-top-color: var(--rosa); border-bottom: 0; } .onskebubbla img { width: 36px; height: 36px; object-fit: contain; }
+.tre-p { float: right; display: inline-flex; gap: 4px; margin: 3px 0 0 6px; } .tre-p i { width: 10px; height: 10px; border-radius: 50%; background: #0a4a6640; box-shadow: inset 0 0 0 1.5px #fff9; } .tre-p i.pa { background: var(--gul); }
+.kn.byggk { flex-direction: column; gap: 3px; padding: 6px 10px 9px; line-height: 1; } .kn.byggk .pris { font-size: 13px; min-height: 22px; text-shadow: none; } .kn.byggk .pris img { width: 18px; height: 18px; margin: 0; }
+.stj { display: inline-flex; gap: 1px; } .stj img { width: 20px; height: 20px; } .stj img.av { filter: grayscale(1) opacity(.3); } .ruta .stj { display: flex; justify-content: center; margin: 2px 0 8px; } .ruta .stj img { width: 46px; height: 46px; } .ruta .stj img:nth-child(2) { margin-top: -8px; }
+.ankk small { display: block; font-size: 11.5px; line-height: 1.02; font-weight: 700; color: #5d7680; }
+.prick2 { flex: none; width: 50px; height: 50px; border-radius: 50%; background: conic-gradient(var(--a) 0 25%, var(--b) 0 50%, var(--a) 0 75%, var(--b) 0); box-shadow: inset 0 0 0 3px #fff, 0 2px 0 #0a4a6633; } .prick2[data-t=ring] { -webkit-mask: radial-gradient(circle, #0000 13px, #000 14px); mask: radial-gradient(circle, #0000 13px, #000 14px); background: repeating-conic-gradient(var(--a) 0 45deg, var(--b) 0 90deg); } .post.fynd { box-shadow: inset 0 0 0 2.5px #7fe0b0; }
+#lappar b.hjarta { color: #ff5f97; -webkit-text-stroke: 4px #fff; font-size: 24px; } #lappar b.zz { color: #fff; -webkit-text-stroke: 4px #5b7fae; font-size: 19px; }
+.akrad { position: absolute; left: 0; right: 0; top: 27%; text-align: center; font: 800 38px/1 Baloo; color: var(--gul); -webkit-text-stroke: 8px var(--djup); paint-order: stroke fill; animation: akrad 1.1s forwards; pointer-events: none; } @keyframes akrad { 0% { transform: scale(.4); opacity: 0; } 18% { transform: scale(1.15); opacity: 1; } 30% { transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } } .akhud .rakn.hopp b { animation: hopp .22s; display: inline-block; }
+.reprisen { position: absolute; left: 50%; top: calc(var(--t) + 70px); transform: translateX(-50%); padding: 7px 18px 9px; border-radius: 22px; background: #0a4a66cc; color: #fff; font: 800 20px/1 Baloo; } .akhud.rep > :not(.reprisen) { display: none; }
+.bjalk { position: fixed; left: 0; right: 0; height: 7vh; background: #0a4a66; }
+.solrad { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 8px; font-weight: 800; font-size: 16px; line-height: 1.05; } .solrad img { width: 40px; height: 40px; }

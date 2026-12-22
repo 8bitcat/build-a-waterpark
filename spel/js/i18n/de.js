@@ -69,4 +69,8 @@ export default {
   'b.sol': "Sonneninsel",
   'b.snot': "Warme Quellen, Schnee und Pinguine auf einer neuen Insel. Dein erster Park verdient weiter.",
   'b.res': "Hinreisen",
+  'k.radt': "Eine volle Reihe bringt {0} Perlen",
+  'q.grafik': "Grafik",
+  'q.mid': "Weich",
+  'q.low': "Kantig",
 };

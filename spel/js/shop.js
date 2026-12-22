@@ -14,6 +14,8 @@ const PRE = BUNDLE + '.', pris = {}, np = () => tillagg('NativePurchases'), prov
 let K = { ge() {}, har: () => false, bokford() {}, ager: () => false }, igang = false;
 export const koppla = (o) => { K = { ...K, ...o }; };
 export const prisFor = (k) => pris[k] || VAROR[k].usd;
+const belopp = (s) => { const m = String(s).replace(/[^\d.,]/g, '').match(/^(.*?)(?:[.,](\d{2}))?$/); return +(m[1].replace(/[.,]/g, '') + '.' + (m[2] || 0)); };
+export const merAn = (k) => { const v = (x) => VAROR[x].parlor / belopp(prisFor(x)); return Math.floor((v(k) / v('handfull') - 1) * 100) || 0; };
 export const kopFinns = () => !!np() || prov;
 function ta(tx) {
   const id = String(tx?.productIdentifier || ''), k = id.startsWith(PRE) ? id.slice(PRE.length) : '', nr = String(tx?.transactionId || tx?.id || '');

@@ -17,7 +17,10 @@ export const KANOR = {
 };
 export const FARGER = [
   [0xff7a59, 0xffa183], [0xffc93c, 0xffe08a], [0x3ddc97, 0x8df0c4], [0x2f9bff, 0x7cc4ff], [0xff4f8b, 0xff93b8], [0x9b6bff, 0xc3a6ff], [0xfdf6e8, 0xffffff], [0xff5d5d, 0xffd34d],
+  [0xe9c8ff, 0xc4f1ff], [0xf5b301, 0xffe79a], [0xff2fb4, 0x3df0dc], [0x2f3f9e, 0x6f8cff],   // 8–11: dagens fynd
 ];
+export const FARG_BAS = 8;
+export const RINGAR = [[0xff7a59, 0xfffaf0], [0xff8fc4, 0xffe9a8], [0xff5470, 0x3fcf85], [0xffc02e, 0xfff4c4], [0x3f52c4, 0x8fd9ff]];
 export const HOJD = { min: 3, max: 14, start: 5, pris: 28 };
 
 // slag: bad | mat | vila | wc | shop | dekor. tid = sekunder per besök, plats = samtidiga, pris = betalning per besök
@@ -75,7 +78,7 @@ export const NIVAER = [
   n(900, 8, ['kantyp:ror', 1], ['ankor', 3], ['tjanat', 6000]),
   n(1400, 8, ['mark', 2], ['typ:burgare', 1], ['kittel', 6]),
   n(2000, 10, ['kantyp:flotte', 1], ['uppgraderat', 3], ['inne', 30]),
-  n(3000, 10, ['typ:vagpool', 1], ['langd', 45], ['tjanat', 30000]),
+  n(3000, 10, ['typ:vagpool', 1], ['langd', 45], ['inne', 40]),
   n(4500, 12, ['kantyp:stup', 1], ['fart', 40], ['fint', 60]),
   n(6500, 12, ['typ:hopptorn', 1], ['personal', 5], ['gaster', 500]),
   n(9000, 15, ['kantyp:puckel', 1], ['ankor', 10], ['kittel', 8]),
@@ -96,6 +99,15 @@ export const ANKOR = [
   ['haj', 0x8aa4b8, 'fena', 2], ['astronaut', 0xf4f4f8, 'hjalm', 2], ['ninja', 0x3a3f55, 'band', 2], ['enhorning', 0xffffff, 'horn', 2],
   ['robot', 0xaeb8c6, 'antenn', 3], ['guld', 0xffb700, 'krona', 3], ['spoke', 0xe8f4ff, 'spoke', 3], ['regnbage', 0xff6fae, 'party', 3],
 ];
+// Var ankan trivs: dyker upp fem gånger oftare där. Ledtråden i albumet.
+export const TRIVS = { klassisk: 'oppen', kapten: 'barnpool', snorkel: 'vagpool', blomma: 'flod', solis: 'bubbel', mint: 'barnpool', kock: 'oppen', randig: 'ror', pirat: 'vagpool', cowboy: 'flotte', party: 'bubbel', groda: 'flod', viking: 'flotte', trollkarl: 'ror', bi: 'flod', drottning: 'bubbel', haj: 'vagpool', astronaut: 'stup', ninja: 'stup', enhorning: 'ragnbage', robot: 'ror', guld: 'puckel', spoke: 'ror', regnbage: 'ragnbage' };
+const fro = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; return (h ^ (h >>> 15)) >>> 0; };
+export { fro };
+// Dagens fynd i butiken: en färg, en badring eller en anka man saknar → { k, parlor } eller null
+export function dagensFynd(dag, S) {
+  const l = [8, 9, 10, 11].map((i) => ['farg' + i, 45]).concat([1, 2, 3, 4].map((i) => ['ring' + i, 30]), ANKOR.map((a) => ['anka-' + a[0], [0, 30, 45, 60][a[3]]])).filter(([k]) => !(k.startsWith('anka-') ? S.ankor[k.slice(5)] : S.agda?.[k]));
+  const rena = l.filter(([k]) => !k.startsWith('anka-')), v = fro('fynd' + dag), q = rena.length && v % 3 ? rena : l; if (!q.length) return null; const [k, parlor] = q[(v >>> 4) % q.length]; return { k, parlor };
+}
 export const DAGLIGA = [['mynt', 200], ['mynt', 400], ['parlor', 8], ['mynt', 900], ['anka', 1], ['mynt', 2000], ['parlor', 30]];
 export const BORTA = { andel: 0.3, timmar: 2 };
 

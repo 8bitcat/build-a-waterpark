@@ -1,0 +1,38 @@
+// Stämningen: kvällsljus med lampor, regn och värme, våta fotspår och ankan badvakten bogserar.
+import { T, MAT, VATTEN, LOW } from './form.js';
+import { SAKER, ENTRE } from './data.js';
+const VARV = 420, KVALL = 300, blanda = (a, b, u) => a + (b - a) * u, mjuk = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+const LJUS = { glass: 2.0, burgare: 2.1, juice: 2.0, butik: 2.1, bubbel: .7, fontan: .9, vagpool: .7, flod: .7 };
+function sken() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); }
+export class Stamning {
+  constructor(v) {
+    this.v = v; this.kv = 0; this.regn = 0; this.het = 0; this.dag = 0; this.N = new T.Matrix4(); this.Q = new T.Quaternion(); this.P = new T.Vector3(); this.S = new T.Vector3(); this.flat = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2);
+    this.bas = { sol: v.sol.intensity, him: v.himmel.intensity, solF: v.sol.color.clone(), himF: v.himmel.color.clone(), bak: v.scen.background.clone() }; this.C = { sol: new T.Color(0xff9a5c), him: new T.Color(0x8fa6ff), bak: new T.Color(0x47569c), regn: new T.Color(0x9db7c6), het: new T.Color(0xffe0a0), vat: new T.Color(0x0e7fb0) };
+    const m = (o) => new T.MeshBasicMaterial({ map: sken(), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, ...o }), n = 160, G = new T.PlaneGeometry(1, 1);
+    this.halo = new T.InstancedMesh(G, m({}), n); this.golv = new T.InstancedMesh(G, m({}), n); for (const h of [this.halo, this.golv]) { h.frustumCulled = false; h.count = 0; h.visible = false; h.setColorAt(0, new T.Color(1, 1, 1)); h.renderOrder = 4; v.scen.add(h); } this.max = n; this.lampor = [];
+    // regnet: streck i en låda som följer kameran och faller runt
+    const p = []; for (let i = 0; i < 420; i++) { const x = (Math.random() - .5) * 40, y = Math.random() * 20, z = (Math.random() - .5) * 40; for (const d of [0, 20]) p.push(x, y + d, z, x + .05, y + d + .75, z); } this.streck = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.LineBasicMaterial({ color: 0xeaf8ff, transparent: true, opacity: 0, depthWrite: false })); this.streck.frustumCulled = false; this.streck.visible = false; v.scen.add(this.streck);
+    // fotspåren
+    this.spar = Array.from({ length: 180 }, () => ({ l: 0 })); this.sn = 0; const f = new T.CircleGeometry(.075, 8); f.scale(1, 1.7, 1); f.rotateX(-Math.PI / 2); this.fot = new T.InstancedMesh(f, new T.MeshBasicMaterial({ color: 0x2f7f9e, transparent: true, opacity: .42, depthWrite: false }), 180); this.fot.frustumCulled = false; const Z = new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < 180; i++) this.fot.setMatrixAt(i, Z); v.scen.add(this.fot); this.Z = Z;
+  }
+  // lamporna: facklor, stånd, pooler, porten och kanornas egna lampor
+  synka() {
+    const L = this.lampor = [{ x: ENTRE.x + .5, y: 3.6, z: 44, c: 0xffd27a, r: 5.5 }]; const S = this.v.sim.S;
+    for (const o of S.saker) { const m = this.v.sim.matt(o), x = o.x + m.w / 2, z = o.z + m.d / 2; if (o.typ === 'fackla') L.push({ x, y: 1.85, z, c: 0xffa347, r: 4.6, eld: o.id }); else if (LJUS[o.typ]) L.push({ x, y: LJUS[o.typ], z, c: SAKER[o.typ].slag === 'mat' || o.typ === 'butik' ? 0xffd890 : 0x4fd8ff, r: Math.max(m.w, m.d) * 1.35 }); }
+    for (const k of S.kanor) { if (!k.b?.pool) continue; L.push({ x: k.b.pool.x + 2, y: .5, z: k.b.pool.z + 2, c: 0x4fd8ff, r: 6 }); L.push({ x: k.x + 1, y: k.h + 1.6, z: k.z + 1, c: 0xffe0a0, r: 3.4, hal: 1 }); for (const q of this.v.nat.get(k.id)?.g.userData.lampor || []) L.push({ x: q[0], y: q[1], z: q[2], c: 0xffd45c, r: 1.5, hal: 1 }); }
+    L.length = Math.min(L.length, this.max); const C = new T.Color(); let g = 0; L.forEach((l, i) => { this.halo.setColorAt(i, C.set(l.c)); if (!l.hal) { this.golv.setColorAt(g, C); this.golv.setMatrixAt(g++, this.N.compose(this.P.set(l.x, .1, l.z), this.flat, this.S.setScalar(l.r * 1.5))); } }); this.halo.count = L.length; this.golv.count = g; this.halo.instanceColor.needsUpdate = this.golv.instanceColor.needsUpdate = this.golv.instanceMatrix.needsUpdate = true;
+  }
+  rita(dt, t) {
+    const v = this.v, sim = v.sim, w = sim.vader?.typ; this.dag = (this.dag + dt) % VARV; const mal = this.tvinga ?? mjuk(KVALL, KVALL + 25, this.dag) * (1 - mjuk(VARV - 25, VARV, this.dag)); this.kv += (mal - this.kv) * Math.min(1, dt * 3); const r = (a, b) => a + ((b ? 1 : 0) - a) * Math.min(1, dt * 1.2); this.regn = r(this.regn, w === 'regn'); this.het = r(this.het, w === 'hetta');
+    const k = this.kv, B = this.bas, C = this.C; v.sol.intensity = blanda(B.sol, B.sol * .3, k) * (1 - this.regn * .45) * (1 + this.het * .14); v.sol.color.copy(B.solF).lerp(C.het, this.het * .7).lerp(C.sol, k); v.himmel.intensity = blanda(B.him, B.him * (LOW ? .62 : .8), k) * (1 - this.regn * .1); v.himmel.color.copy(B.himF).lerp(C.him, k); v.scen.background.copy(B.bak).lerp(C.regn, this.regn * .8).lerp(C.bak, k); v.scen.fog.color.copy(v.scen.background); if (!LOW) { v.scen.environmentIntensity = blanda(1, .38, k) * (1 - this.regn * .25); if (v.himU) { v.himU.kv.value = k; v.himU.rg.value = this.regn; } }
+    for (const n of ['pool', 'kana', 'flod', 'varm']) { const e = VATTEN[n].emissive; if (e) { e.copy(C.vat); VATTEN[n].emissiveIntensity = k * .75; } }
+    const pa = k > .02; this.halo.visible = this.golv.visible = pa; if (pa) { this.halo.material.opacity = k * .85; this.golv.material.opacity = k * .42; this.Q.copy(v.kam.quaternion); this.lampor.forEach((l, i) => { const s = (l.hal ? l.r * .75 : 1.5) * (l.eld ? 1 + Math.sin(t * 11 + l.eld) * .09 + Math.sin(t * 17 + l.eld * 3) * .06 : 1); this.halo.setMatrixAt(i, this.N.compose(this.P.set(l.x, l.y, l.z), this.Q, this.S.setScalar(s))); }); this.halo.instanceMatrix.needsUpdate = true; }
+    const R = this.streck; R.visible = this.regn > .02; if (R.visible) { const c = v.fri ? v.mal : v.kam.position; R.material.opacity = this.regn * .6; R.position.set(c.x, v.fri ? -(t * 24 % 20) : c.y - 10 - (t * 24 % 20), c.z); for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) v.part(c.x + (Math.random() - .5) * 24, .08, c.z + (Math.random() - .5) * 30, 0, 1.3, 0, .22, 0xffffff, .6, 6); }
+    // våta fötter lämnar spår som torkar
+    if (v.fri && v.avst < 46) for (const g of sim.gaster) { if (!(g.blot > 0) || !g.gar) continue; g.blot -= dt; if (g.sx === undefined || Math.abs(g.x - g.sx) + Math.abs(g.z - g.sz) > .34) { g.sx = g.x; g.sz = g.z; g.sf = -(g.sf || 1); this.spar[this.sn = (this.sn + 1) % 180] = { l: 7, x: g.x + Math.cos(g.rikt) * .085 * g.sf, z: g.z - Math.sin(g.rikt) * .085 * g.sf, r: g.rikt }; } }
+    this.spar.forEach((s, i) => { if (s.l <= 0) return; s.l -= dt; if (s.l <= 0) { this.fot.setMatrixAt(i, this.Z); return; } const u = Math.min(1, s.l / 3); this.fot.setMatrixAt(i, this.N.compose(this.P.set(s.x, .085, s.z), this.Q.setFromAxisAngle(this.S.set(0, 1, 0), s.r), this.S.set(u, 1, u))); }); this.fot.instanceMatrix.needsUpdate = true;
+    // ankan som badvakten räddar
+    const f = sim.folk.find((q) => q.dyk && q.dykP); if (f) { this.anka ||= v.nyAnka(); if (!this.anka.parent) v.scen.add(this.anka); const p = f.dykP; this.anka.visible = p.anka; this.anka.position.set(p.ax, p.ay, p.az); this.anka.rotation.y = p.r; } else if (this.anka) this.anka.visible = false;
+  }
+}
+void MAT;

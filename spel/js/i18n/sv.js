@@ -69,4 +69,8 @@ export default {
   'b.sol': "Solön",
   'b.snot': "Varma källor, snö och pingviner på en ny ö. Din första park fortsätter att tjäna.",
   'b.res': "Res dit",
+  'k.radt': "En hel rad ger {0} pärlor",
+  'q.grafik': "Grafik",
+  'q.mid': "Mjuk",
+  'q.low': "Kantig",
 };

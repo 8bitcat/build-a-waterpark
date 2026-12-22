@@ -69,4 +69,8 @@ export default {
   'b.sol': "Isola del Sole",
   'b.snot': "Terme, neve e pinguini su una nuova isola. Il tuo primo parco continua a guadagnare.",
   'b.res': "Parti",
+  'k.radt': "Una fila completa vale {0} perle",
+  'q.grafik': "Grafica",
+  'q.mid': "Morbida",
+  'q.low': "Spigolosa",
 };

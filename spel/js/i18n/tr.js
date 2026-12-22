@@ -69,4 +69,8 @@ export default {
   'b.sol': "Güneş Adası",
   'b.snot': "Yeni bir adada kaplıcalar, kar ve penguenler. İlk parkın kazanmaya devam eder.",
   'b.res': "Git",
+  'k.radt': "Tam sıra {0} inci verir",
+  'q.grafik': "Grafik",
+  'q.mid': "Yumuşak",
+  'q.low': "Köşeli",
 };

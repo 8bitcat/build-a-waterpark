@@ -1,10 +1,24 @@
 // Världen: scen, ljus, ö och hav, kamera och fingrar, parkens modeller, plask och myntregn.
-import { T, Form, MAT, TID, VATTEN } from './form.js';
+import { Stamning } from './stamning.js';
+import { T, Form, MAT, TID, VATTEN, LOW, HIGH } from './form.js';
 import { gorSak, gorKana, gorAnka, torn, RITA } from './modell.js';
 import { Folk } from './folk.js';
 import { KARTA, MARK, SAKER, ENTRE, FARGER, KANOR } from './data.js';
 import { rakna } from './kana.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), W = KARTA.w, D = KARTA.d;
+// ---------- mid och high: himmel som speglas i allt, varmare sol och (high) riktiga grässtrån ----------
+function finHimmel(v) {
+  const M = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', uniforms: { kv: { value: 0 }, rg: { value: 0 } }, fragmentShader: `varying vec3 d; uniform float kv, rg; void main(){ vec3 n = normalize(d); float h = n.y; vec3 c = mix(vec3(.36,.75,.93), vec3(.05,.3,.78), pow(clamp(h*1.25,0.,1.),.62)); c = mix(c, vec3(.3,.5,.3), smoothstep(-.02,-.4,h)); float s = max(dot(n, normalize(vec3(-17.,32.,13.))),0.); c += vec3(1.,.86,.6)*(pow(s,900.)*14. + pow(s,18.)*.22); c = mix(c, vec3(.42,.56,.66), rg*.8); vec3 kc = mix(vec3(.95,.42,.22), vec3(.09,.09,.34), pow(clamp(h*1.5+.12,0.,1.),.55)); kc = mix(kc, vec3(.06,.12,.2), smoothstep(-.02,-.4,h)); c = mix(c, kc, kv); gl_FragColor = vec4(c,1.); }` });
+  const G = new T.SphereGeometry(180, 32, 20), h = new T.Mesh(G, M), hs = new T.Scene(); hs.add(h); const P = new T.PMREMGenerator(v.r); v.scen.environment = P.fromScene(hs, 0, .1, 400).texture; const h2 = new T.Mesh(G, M.clone()); h2.material.fragmentShader = M.fragmentShader.replace('gl_FragColor = vec4(c,1.);', 'gl_FragColor = vec4(c,1.);\n#include <colorspace_fragment>'); v.himU = h2.material.uniforms; h2.position.set(18, -6, 20); h2.renderOrder = -9; h2.frustumCulled = false; v.scen.add(h2);
+  v.himmel.intensity = HIGH ? .5 : .75; v.sol.intensity = HIGH ? 3.3 : 2.9; v.sol.color.set(0xffe9c4); v.sol.shadow.mapSize.set(HIGH ? 4096 : 2048, HIGH ? 4096 : 2048); v.sol.shadow.radius = HIGH ? 3 : 4; v.r.toneMappingExposure = HIGH ? .86 : .88; v.scen.fog.near = 80;
+}
+function gras(v) {
+  const S = v.sim.S, m = MARK[S.mark], tagen = new Set(), t = (x0, z0, w, d) => { for (let x = Math.floor(x0); x < x0 + w; x++) for (let z = Math.floor(z0); z < z0 + d; z++) tagen.add(z * W + x); };
+  for (const o of S.saker) { const q = v.sim.matt(o); t(o.x, o.z, q.w, q.d); } for (const k of S.kanor) { t(k.b.pool.x, k.b.pool.z, 4, 4); t(k.x, k.z, 2, 2); }
+  if (!v.grasM) { const p = [], c = [], R = (a, b) => a + Math.random() * (b - a); for (let i = 0; i < 9; i++) { const a = R(0, 6.28), r = R(0, .2), x = Math.cos(a) * r, z = Math.sin(a) * r, h = R(.07, .15), l = R(-.05, .05), b = .013, u = Math.cos(a * 3) * b, w = Math.sin(a * 3) * b; p.push(x - u, 0, z - w, x + u, 0, z + w, x + l, h, z + l); c.push(.62, .74, .5, .62, .74, .5, 1.12, 1.18, .9); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); v.grasM = new T.InstancedMesh(g, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .8, envMapIntensity: .5 }), 36 * 44 * 7); v.grasM.receiveShadow = true; v.grasM.castShadow = false; v.grasM.frustumCulled = false; v.scen.add(v.grasM); }
+  let n = 0; const M = new T.Matrix4(), Q = new T.Quaternion(), U = new T.Vector3(0, 1, 0), C = new T.Color(); for (let z = m[1]; z < Math.min(D, m[3]); z++) for (let x = m[0]; x < m[2]; x++) { if (S.golv[z * W + x] || tagen.has(z * W + x)) continue; for (let i = 0; i < 7; i++) { const s = .7 + Math.random() * .7; M.compose(V(x + .08 + Math.random() * .84, 0, z + .08 + Math.random() * .84), Q.setFromAxisAngle(U, Math.random() * 6.28), new T.Vector3(s, s, s)); v.grasM.setMatrixAt(n, M); v.grasM.setColorAt(n++, C.setHSL(.255 + Math.random() * .035, .5, .47 + Math.random() * .1)); } }
+  v.grasM.count = n; v.grasM.instanceMatrix.needsUpdate = true; if (v.grasM.instanceColor) v.grasM.instanceColor.needsUpdate = true;
+}
 const lasLag = () => { try { return localStorage.getItem('wp_lag') === '1'; } catch { return false; } };
 export class Varld {
   constructor(duk, sim) {
@@ -15,9 +29,10 @@ export class Varld {
     this.kam = new T.PerspectiveCamera(34, 1, .15, 400); this.mal = V(18, 0, 36); this.avst = 30; this.gir = 0; this.lut = .92; this.till = null; this.fri = true;
     this.himmel = new T.HemisphereLight(0xe4f6ff, 0xd9b98a, 1.75); s.add(this.himmel);
     const so = this.sol = new T.DirectionalLight(0xfff0d2, 2.75); so.castShadow = true; so.shadow.mapSize.set(2048, 2048); so.shadow.bias = -.0006; so.shadow.normalBias = .04; Object.assign(so.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 5, far: 90 }); s.add(so, so.target);
+    if (!LOW) finHimmel(this);
     this.nat = new Map(); this.o = []; this.gub = new Folk(s, sim); this.gub.plask = (p) => this.plask(p.x, p.y, p.z, 14);
     this.omgivning(); this.partiklar(); this.ankM = new Map(); this.skrM = new Map(); this.byggt = [];
-    this.fingrar(); this.storlek(); addEventListener('resize', () => this.storlek()); this.synka();
+    this.stam = new Stamning(this); this.fingrar(); this.storlek(); addEventListener('resize', () => this.storlek()); this.synka();
   }
   storlek() {
     // Safari slutar visa duken när dess storlek ändras under spel. Ytan sätts därför en gång, och senare byten sträcks med CSS.
@@ -25,7 +40,7 @@ export class Varld {
     this.r.setPixelRatio(Math.min(lasLag() ? 1.4 : 2, devicePixelRatio || 1)); this.r.setSize(w, h, false);
   }
   // Långsam telefon: enklare skuggor direkt, lägre upplösning från nästa start.
-  sank() { this.kval = 0; try { localStorage.setItem('wp_lag', '1'); } catch {} const sk = this.sol.shadow; sk.mapSize.set(1024, 1024); sk.map?.dispose(); sk.map = null; }
+  sank() { this.kval = 0; try { localStorage.setItem('wp_lag', '1'); } catch {} const sk = this.sol.shadow; sk.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048); sk.map?.dispose(); sk.map = null; }
   // ---------- ön ----------
   omgivning() {
     const hav = new T.Mesh(new T.PlaneGeometry(500, 500).rotateX(-Math.PI / 2), VATTEN.hav); hav.position.set(18, -.9, 20); hav.receiveShadow = true; this.scen.add(hav);
@@ -51,6 +66,7 @@ export class Varld {
   }
   marken() {
     if (this._m === this.sim.S.mark) return; this._m = this.sim.S.mark; this.golv.clear(); const m = MARK[this.sim.S.mark], f = new Form();
+    if (this._fm !== undefined && this._fm < this.sim.S.mark) this.rullaUt(MARK[this._fm], m); this._fm = this.sim.S.mark;
     // klippt gräs i två toner, och ett rep med flöten runt parken
     for (let x = m[0]; x < m[2]; x += 2) for (let z = m[1]; z < m[3]; z += 2) { const k = ((x + z) / 2) % 2; f.yta(k ? 0xa9e07a : 0x9cd86e, [x, 0, z], [x, 0, z + 2], [x + 2, 0, z + 2], [x + 2, 0, z]); }
     f.lada(0xe6cd9c, (m[0] + m[2]) / 2, -.12, (m[1] + m[3]) / 2, m[2] - m[0] + .5, .115, m[3] - m[1] + .5);
@@ -58,6 +74,12 @@ export class Varld {
     const e = .2; st(m[0] - e, m[1] - e, m[2] + e, m[1] - e); st(m[0] - e, m[1] - e, m[0] - e, m[3] + e); st(m[2] + e, m[1] - e, m[2] + e, m[3] + e); st(m[0] - e, m[3] + e, m[2] + e, m[3] + e); this.golv.add(f.nat());
     const p = []; for (let x = m[0]; x <= m[2]; x++) p.push(x, .02, m[1], x, .02, m[3]); for (let z = m[1]; z <= m[3]; z++) p.push(m[0], .02, z, m[2], .02, z); this.rutnat.geometry.dispose(); this.rutnat.geometry = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3));
   }
+  // ny mark: gräset rullas ut rad för rad
+  rullaUt(f, m) { const l = this.rullar = []; for (let z = m[3] - 1; z >= m[1]; z--) { const F = new Form(); for (let x = m[0]; x < m[2]; x++) if (x < f[0] || x >= f[2] || z < f[1] || z >= f[3]) F.yta((x + z) % 2 ? 0x7cc65b : 0x74bd55, [x, .02, z], [x, .02, z + 1], [x + 1, .02, z + 1], [x + 1, .02, z]); if (!F.p.length) continue; const n = F.nat(); n.castShadow = false; this.scen.add(n); l.push({ n, z, t: -1.1 - (m[3] - 1 - z) * .05 }); } }
+  stegRullar(dt) { if (!this.rullar) return; let kvar = 0; for (const r of this.rullar) { if (!r.n) continue; r.t += dt; if (r.t < 0) { kvar++; continue; } const u = Math.min(1, r.t / .25); r.n.scale.z = 1 - u; r.n.position.z = r.z * u; if (!r.p) { r.p = 1; for (let i = 0; i < 4; i++) this.part(this.mal.x + (Math.random() - .5) * 26, .1, r.z, 0, 1.4, 0, .4, 0xd9f7b8, 1.2, 5); } if (u >= 1) { this.bort(r.n); r.n = null; } else kvar++; } if (!kvar) this.rullar = null; }
+  // ---------- kameraåkning mellan två vyer; ett tryck hoppar till slutet ----------
+  resa(a, b, sek, klar) { this.res = { a, b, sek, klar, t: 0 }; this.till = null; }
+  stegResa(dt) { const r = this.res; if (!r) return; r.t += dt; const u = Math.min(1, r.t / r.sek), e = u * u * (3 - 2 * u); for (const k of ['x', 'z']) this.mal[k] = r.a[k] + (r.b[k] - r.a[k]) * e; this.avst = r.a.avst + (r.b.avst - r.a.avst) * e; this.gir = (r.a.gir || 0) + ((r.b.gir || 0) - (r.a.gir || 0)) * e; this.fastLut = r.a.lut + ((.74 + Math.min(.3, (r.b.avst - 12) / 130)) - r.a.lut) * e; if (u >= 1) { this.res = null; this.fastLut = 0; r.klar?.(); } }
   // ---------- vägarna och ytorna man ritat ----------
   golven() {
     const g = this.sim.golv, f = new Form(), at = (x, z) => (x < 0 || z < 0 || x >= W || z >= D ? (z >= D ? 1 : 0) : g[z * W + x]); if (this.gm) this.bort(this.gm);
@@ -81,8 +103,9 @@ export class Varld {
       this.scen.add(g); this.nat.set(o.id, { g, nyc, o }); if (o.id === nyId) { this.byggt.push({ g, t: 0 }); }
     }
     for (const [id, f] of this.nat) if (!kvar.has(id)) { this.bort(f.g); this.nat.delete(id); }
-    this.r.shadowMap.needsUpdate = true;
+    this.stam.synka(); this.r.shadowMap.needsUpdate = true; if (HIGH) gras(this);
   }
+  nyAnka() { const m = gorAnka('klassisk').nat(); m.scale.setScalar(.8); return m; }
   bort(g) { this.scen.remove(g); g.traverse((n) => { n.geometry?.dispose(); }); }
   // ---------- skissen när man bygger ----------
   spoke(g, ok) { this.ingenSpoke(); if (!g) return; this.sp = g; this.scen.add(g); this.spFarg(ok); }
@@ -95,7 +118,7 @@ export class Varld {
   fingrar() {
     const P = this.P = new Map(), d = this.duk; let start = null, bas = null; this.pa = {};
     const pos = (e) => ({ x: e.clientX, y: e.clientY });
-    d.addEventListener('pointerdown', (e) => { if (!this.fri) { this.pa.styr?.(pos(e), 'ner'); return; } try { d.setPointerCapture(e.pointerId); } catch { /* ok */ } P.set(e.pointerId, pos(e)); this.fartX = this.fartZ = 0; this.till = null; if (P.size === 1) { start = { ...pos(e), t: performance.now(), flytt: 0, tar: this.pa.ner?.(pos(e)) }; } else { if (start?.tar) { this.pa.avbryt?.(); start.tar = false; } if (start) start.flytt = 99; const [a, b] = [...P.values()]; bas = { l: Math.hypot(a.x - b.x, a.y - b.y), v: Math.atan2(b.y - a.y, b.x - a.x), avst: this.avst, gir: this.gir }; } });
+    d.addEventListener('pointerdown', (e) => { if (this.res) { this.res.t = this.res.sek; return; } if (!this.fri) { this.pa.styr?.(pos(e), 'ner'); return; } try { d.setPointerCapture(e.pointerId); } catch { /* ok */ } P.set(e.pointerId, pos(e)); this.fartX = this.fartZ = 0; this.till = null; if (P.size === 1) { start = { ...pos(e), t: performance.now(), flytt: 0, tar: this.pa.ner?.(pos(e)) }; } else { if (start?.tar) { this.pa.avbryt?.(); start.tar = false; } if (start) start.flytt = 99; const [a, b] = [...P.values()]; bas = { l: Math.hypot(a.x - b.x, a.y - b.y), v: Math.atan2(b.y - a.y, b.x - a.x), avst: this.avst, gir: this.gir }; } });
     d.addEventListener('pointermove', (e) => { if (!this.fri) { this.pa.styr?.(pos(e), 'dra'); return; } const o = P.get(e.pointerId); if (!o) return; const n = pos(e);
       if (P.size === 1 && start) { start.flytt += Math.hypot(n.x - o.x, n.y - o.y); P.set(e.pointerId, n); if (start.tar) { this.pa.dra?.(n); return; } if (start.flytt > 6) { const a = this.golvPkt(o.x, o.y), b = this.golvPkt(n.x, n.y); if (a && b) { const dx = a.x - b.x, dz = a.z - b.z; this.mal.x += dx; this.mal.z += dz; const dt = Math.max(.008, (e.timeStamp - (this._pt || 0)) / 1000); this._pt = e.timeStamp; this.fartX = Math.max(-40, Math.min(40, dx / dt)) * .5 + (this.fartX || 0) * .5; this.fartZ = Math.max(-40, Math.min(40, dz / dt)) * .5 + (this.fartZ || 0) * .5; this.inom(); } } }
       else if (P.size === 2) { const g = [...P.values()], m0 = { x: (g[0].x + g[1].x) / 2, y: (g[0].y + g[1].y) / 2 }; P.set(e.pointerId, n); const [a, b] = [...P.values()], m1 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; const l = Math.hypot(a.x - b.x, a.y - b.y), v = Math.atan2(b.y - a.y, b.x - a.x); this.avst = Math.max(12, Math.min(62, bas.avst * bas.l / Math.max(20, l))); const dv = Math.atan2(Math.sin(v - bas.v), Math.cos(v - bas.v)); if (Math.abs(dv) > .22 || bas.vrid) { bas.vrid = 1; this.gir = bas.gir + dv; } const p = this.golvPkt(m0.x, m0.y), q = this.golvPkt(m1.x, m1.y); if (p && q) { this.mal.x += p.x - q.x; this.mal.z += p.z - q.z; this.inom(); } } });
@@ -114,7 +137,7 @@ export class Varld {
   skarm(x, y, z) { const v = V(x, y, z).project(this.kam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, bak: v.z > 1 }; }
   akTill(x, z, avst) { this.till = { x, z, avst: avst || this.avst }; this.fartX = this.fartZ = 0; }
   // ---------- effekter ----------
-  partiklar() { const n = this.pN = 420, g = new T.IcosahedronGeometry(.09, 0), m = this.pm = new T.InstancedMesh(g, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .92 }), n); m.frustumCulled = false; m.setColorAt(0, new T.Color(1, 1, 1)); m.count = n; this.pl = Array.from({ length: n }, () => ({ l: 0 })); this.pi = 0; const N = new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < n; i++) { m.setMatrixAt(i, N); m.setColorAt(i, new T.Color(1, 1, 1)); } this.scen.add(m); }
+  partiklar() { const n = this.pN = 420, g = new T.IcosahedronGeometry(.09, LOW ? 0 : 2), m = this.pm = new T.InstancedMesh(g, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .92 }), n); m.frustumCulled = false; m.setColorAt(0, new T.Color(1, 1, 1)); m.count = n; this.pl = Array.from({ length: n }, () => ({ l: 0 })); this.pi = 0; const N = new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < n; i++) { m.setMatrixAt(i, N); m.setColorAt(i, new T.Color(1, 1, 1)); } this.scen.add(m); }
   part(x, y, z, vx, vy, vz, l, c = 0xffffff, s = 1, g = 9) { const i = this.pi = (this.pi + 1) % this.pN; this.pl[i] = { x, y, z, vx, vy, vz, l, m: l, s, g }; this.pm.setColorAt(i, (this._c ||= new T.Color()).set(c)); this.pm.instanceColor.needsUpdate = true; }
   plask(x, y, z, n = 22) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 2.4; this.part(x, y, z, Math.cos(a) * v, 2.5 + Math.random() * 3.4, Math.sin(a) * v, .75, Math.random() < .5 ? 0xffffff : 0x9fe8ff, 1 + Math.random() * .9); } }
   puff(x, y, z, w = 1, n = 18) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283; this.part(x + Math.cos(a) * w, y + .15, z + Math.sin(a) * w, Math.cos(a) * 1.6, .7 + Math.random(), Math.sin(a) * 1.6, .6, 0xfff3d8, 2 + Math.random() * 1.6, .5); } }
@@ -124,18 +147,20 @@ export class Varld {
   // ---------- varje bild ----------
   rita(dt, t, akt) {
     TID.value = t; const k = this.kam; this.skiftaVy(dt);
-    if (this.till && this.fri) { const u = 1 - Math.exp(-dt * 5); this.mal.x += (this.till.x - this.mal.x) * u; this.mal.z += (this.till.z - this.mal.z) * u; this.avst += (this.till.avst - this.avst) * u; if (Math.hypot(this.till.x - this.mal.x, this.till.z - this.mal.z) < .05 && Math.abs(this.till.avst - this.avst) < .1) this.till = null; }
+    this.stegRullar(dt); this.stegResa(dt); if (this.till && this.fri) { const u = 1 - Math.exp(-dt * 5); this.mal.x += (this.till.x - this.mal.x) * u; this.mal.z += (this.till.z - this.mal.z) * u; this.avst += (this.till.avst - this.avst) * u; if (Math.hypot(this.till.x - this.mal.x, this.till.z - this.mal.z) < .05 && Math.abs(this.till.avst - this.avst) < .1) this.till = null; }
     else if (this.P.size === 0 && (this.fartX || this.fartZ)) { this.mal.x += this.fartX * dt; this.mal.z += this.fartZ * dt; const b = Math.exp(-dt * 5); this.fartX *= b; this.fartZ *= b; if (Math.hypot(this.fartX, this.fartZ) < .1) this.fartX = this.fartZ = 0; this.inom(); }
     if (this.fri) { const lut = this.fastLut || .74 + Math.min(.3, (this.avst - 12) / 130), h = Math.sin(lut) * this.avst, l = Math.cos(lut) * this.avst; k.position.set(this.mal.x + Math.sin(this.gir) * l, h, this.mal.z + Math.cos(this.gir) * l); k.lookAt(this.mal.x, .6, this.mal.z); }
     const R = Math.min(34, Math.max(15, this.avst * .72)), c = this.fri ? this.mal : k.position; if (Math.abs(this.sol.shadow.camera.right - R) > 2) { Object.assign(this.sol.shadow.camera, { left: -R, right: R, top: R, bottom: -R }); this.sol.shadow.camera.updateProjectionMatrix(); } const sx = Math.round(c.x), sz = Math.round(c.z); this.sol.target.position.set(sx, 0, sz); this.sol.position.set(sx - 17, 32, sz + 13);
     this.moln.children.forEach((m, i) => { m.position.x += dt * (.25 + i * .03); if (m.position.x > 110) m.position.x = -70; });
     // vågbassängen, strålarna och bubblorna
     for (const { g, o } of this.nat.values()) { const u = g.userData; if (u.vag) { const p = u.vag.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, this.gub.vaghojd(p.getZ(i), t)); p.needsUpdate = true; if (Math.random() < .5) u.vag.geometry.computeVertexNormals(); } if ((u.spruta || u.bubblor) && Math.random() < dt * 26) { const q = u.spruta ? u.spruta[0] : [Math.random() * 1.6 - .8, .72, Math.random() * 1.6 - .8, .1], v = V(q[0], q[1], q[2]).applyMatrix4(g.matrixWorld), a = Math.random() * 6.283; if (u.bubblor) this.part(v.x, v.y, v.z, 0, .5, 0, .5, 0xffffff, .8, .5); else this.part(v.x, v.y, v.z, Math.cos(a) * q[3], 1.6 + q[3], Math.sin(a) * q[3], .9, 0xc9f4ff, .75, 6); } }
+    for (const { g } of this.nat.values()) for (const q of g.userData.stralar || []) if (Math.random() < dt * 16) this.part(q[0], q[1], q[2], q[3] * 1.5 + (Math.random() - .5) * .3, 1.9, q[4] * 1.5 + (Math.random() - .5) * .3, .6, 0xc9f4ff, .7, 7);
+    this.stam.rita(dt, t);
     for (let i = this.byggt.length - 1; i >= 0; i--) { const b = this.byggt[i]; b.t += dt / .55; const u = Math.min(1, b.t), s = 1 + Math.pow(2, -9 * u) * Math.sin((u * 9 - .75) * 2.09) * (u < 1 ? 1 : 0); b.g.scale.set(1, Math.max(.02, u >= 1 ? 1 : s), 1); if (u >= 1) this.byggt.splice(i, 1); }
     // ankor och skräp
     this.lista(this.ankM, this.sim.ankor, () => { const m = gorAnka('klassisk').nat(); m.scale.setScalar(1.05); return m; }, (m, a) => { m.position.set(a.x, .22 + Math.sin(t * 2.2 + a.id) * .06, a.z); m.rotation.set(Math.sin(t * 2 + a.id) * .08, t * .5 + a.id, Math.sin(t * 1.7) * .08); });
     this.lista(this.skrM, this.sim.skrap, (s) => { const f = new Form(); if (s.typ === 'pol') { f.cyl(0x6fd3ef, 0, .012, 0, .42, .02, .42, 9); f.cyl(0x9be6f7, .32, .012, .2, .2, .02, .2, 8); f.klot(0xffffff, -.12, .04, -.1, .05, 0); } else { f.cyl(0xff7a59, 0, .02, 0, .1, .26, .13, 7, 0, 1.4); f.lada(0xfffaf0, .22, .02, .1, .2, .05, .16, .6); f.klot(0xffc93c, -.2, .06, .12, .09, 0); } return f.nat(); }, (m, s) => { m.position.set(s.x, 0, s.z); });
-    const N = this._n ||= new T.Matrix4(), Z = this._z ||= new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < this.pN; i++) { const p = this.pl[i]; if (p.l <= 0) continue; p.l -= dt; if (p.l <= 0) { this.pm.setMatrixAt(i, Z); continue; } p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .03) { p.y = .03; p.vy *= -.25; } const s = p.s * Math.min(1, p.l / p.m * 2); N.makeScale(s, s, s).setPosition(p.x, p.y, p.z); this.pm.setMatrixAt(i, N); } this.pm.instanceMatrix.needsUpdate = true;
+    const kp = this.kam.position, N = this._n ||= new T.Matrix4(), Z = this._z ||= new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < this.pN; i++) { const p = this.pl[i]; if (p.l <= 0) continue; p.l -= dt; if (p.l <= 0) { this.pm.setMatrixAt(i, Z); continue; } p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .03) { p.y = .03; p.vy *= -.25; } const s = p.s * Math.min(1, p.l / p.m * 2) * Math.max(0, Math.min(1, (Math.hypot(p.x - kp.x, p.y - kp.y, p.z - kp.z) - .45) / 2.2)); N.makeScale(s, s, s).setPosition(p.x, p.y, p.z); this.pm.setMatrixAt(i, N); } this.pm.instanceMatrix.needsUpdate = true;
     if (this.pil) { this.pil.position.y = this.pil.userData.y + Math.abs(Math.sin(t * 3.4)) * .7; this.pil.rotation.y = t * 2; }
     this.gub.rita(t, akt, this.fri ? null : this.kam.position); this.r.render(this.scen, k);
   }

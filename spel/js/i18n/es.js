@@ -69,4 +69,8 @@ export default {
   'b.sol': "Isla del Sol",
   'b.snot': "Aguas termales, nieve y pingüinos en otra isla. Tu primer parque sigue ganando.",
   'b.res': "Viajar",
+  'k.radt': "Una fila completa da {0} perlas",
+  'q.grafik': "Gráficos",
+  'q.mid': "Suaves",
+  'q.low': "Angulares",
 };

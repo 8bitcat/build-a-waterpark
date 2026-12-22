@@ -1,5 +1,5 @@
 // Parkens motor: rutnätet, gästerna, köerna, pengarna och uppdragen. Känner inte till grafiken (körs även i Node).
-import { KARTA, ENTRE, GOLV, MARK, KANOR, SAKER, PERSONAL, UPPG, nivaData, ANKOR, BORTA, HOJD, dagensKana, dagensOk } from './data.js';
+import { KARTA, ENTRE, GOLV, MARK, KANOR, SAKER, PERSONAL, UPPG, nivaData, ANKOR, TRIVS, BORTA, HOJD, dagensKana, dagensOk } from './data.js';
 import { rakna, kanpris, POOL } from './kana.js';
 
 const W = KARTA.w, D = KARTA.d, I = (x, z) => z * W + x, slump = Math.random, mellan = (a, b) => a + slump() * (b - a);
@@ -10,7 +10,7 @@ export const nyttSpel = () => ({ v: 1, mynt: 500, parlor: 10, niva: 0, tjanat: 0
 const SORT = { barn: { smak: 2, skala: 0.74 }, familj: { smak: 4.2, skala: 0.98 }, ton: { smak: 7.4, skala: 0.92 } };
 export class Sim {
   constructor(S, h = () => {}) {
-    this.S = S; this.h = h; this.gaster = []; this.skrap = []; this.ankor = []; this.folk = []; this.tid = 0; this.nid = 1;
+    this.S = S; this.h = h; S.agda ||= {}; S.stam ||= 0; S.ankrad ||= {}; this.gaster = []; this.skrap = []; this.ankor = []; this.folk = []; this.tid = 0; this.nid = 1;
     this.spawnT = 1; this.ankT = 25; this.skrT = 20; this.humor = []; this.taktT = 0; this.taktSum = 0; this.saknas = {}; this.fart = 1; this.lediga = [];
     this.bygglage();
   }
@@ -50,7 +50,7 @@ export class Sim {
     for (const s of this.S.saker) { const d = SAKER[s.typ]; a += (d.drag || 0) * (1 + 0.15 * ((s.n || 1) - 1)); f += d.fint || 0; }
     for (const k of this.S.kanor) a += (4 + k.b.kul * 1.35) * (1 + 0.12 * ((k.n || 1) - 1));
     this.fint = Math.round(f); this.drag = a + 1.2 * Math.pow(f, 0.6);
-    this.tackning = Math.min(92, (3 + this.drag * 0.72) * (1 + 0.08 * (this.S.personal.maskot || 0)));
+    this.tackning = Math.min(92, (3 + this.drag * 0.72) * (1 + 0.08 * (this.S.personal.maskot || 0)) * (1 + Math.min(.3, (this.S.stam || 0) * .01)));
   }
   mark(x, z, steg = this.S.mark) { const m = MARK[steg]; return x >= m[0] && z >= m[1] && x < m[2] && z < m[3]; }
   matt(s) { const d = SAKER[s.typ], u = (s.r || 0) % 2; return { w: u ? d.d : d.w, d: u ? d.w : d.d }; }
@@ -160,7 +160,7 @@ export class Sim {
       if (g.fas === 'ga' || g.fas === 'ko' || g.fas === 'hem' || g.fas === 'fri') { const cx = Math.floor(g.x), cz = Math.floor(g.z); if (!this.mark(cx, cz) || this.upp[I(cx, cz)] || !this.golv[I(cx, cz)]) { const n = this.narmasteFria(g.x, g.z); if (n) { g.x = n.x + .5; g.z = n.z + .5; } } }
     }
     this.skrap = this.skrap.filter((s) => !this.upp[I(Math.floor(s.x), Math.floor(s.z))]);
-    for (const f of this.folk) { const n = this.narmasteFria(f.x, f.z); if (n && (this.upp[I(Math.floor(f.x), Math.floor(f.z))] || !this.golv[I(Math.floor(f.x), Math.floor(f.z))])) { f.x = n.x + .5; f.z = n.z + .5; } f.till = null; }
+    for (const f of this.folk) { const n = this.narmasteFria(f.x, f.z); if (n && (this.upp[I(Math.floor(f.x), Math.floor(f.z))] || !this.golv[I(Math.floor(f.x), Math.floor(f.z))])) { f.x = n.x + .5; f.z = n.z + .5; } f.till = null; f.dyk = null; }
     this.ankor = this.ankor.filter((a) => this.obj.has(a.i));
   }
   andratGolv() { for (const g of this.gaster) if (['ga', 'ko', 'hem', 'fri', 'vanta'].includes(g.fas)) { const cx = Math.floor(g.x), cz = Math.floor(g.z); if (cz < D && !this.golv[I(cx, cz)]) { const n = this.narmasteFria(g.x, g.z, 9) || ENTRE; g.x = n.x + .5; g.z = n.z + .5; } const o = this.obj.get(g.mal); if (o && !o.nas) this.lamna(g); } this.skrap = this.skrap.filter((s) => this.golv[I(Math.floor(s.x), Math.floor(s.z))]); }
@@ -189,6 +189,16 @@ export class Sim {
   }
   taNiva() { if (!this.nivaVantar) return null; const N = nivaData(this.S.niva); for (const k in this.S.sett) if (k.startsWith('m' + this.S.niva + '_')) delete this.S.sett[k]; this.S.niva++; this.S.mynt += N.mynt; this.S.parlor += N.parlor; this.nivaVantar = false; return N; }
   last(typ) { const d = KANOR[typ] || SAKER[typ] || GOLV[typ] || PERSONAL[typ]; if (typ === 'ragnbage' && this.S.kop.allt) return 0; return d.niva > this.S.niva + 1 ? d.niva : 0; }
+  // ---------- gästernas önskemål: ett i taget, bara sådant som går att bygga nu ----------
+  nyttOnske() {
+    const S = this.S, max = (f, g) => Math.max(0, ...S.kanor.map(f)), L = [], n = (k) => S.saker.filter((s) => s.typ === k).length, f = Math.floor(max((k) => k.b.fart)), ki = max((k) => k.b.kittel);
+    for (const k of ['glass', 'solstol', 'toalett', 'bord', 'burgare', 'juice', 'bubbel', 'palm', 'flamingo', 'fontan', 'fackla', 'surfbrador']) if (!this.last(k) && n(k) < 6) L.push(['typ:' + k, n(k) + 1]);
+    if (f && f < 36) L.push(['fart', f + 3]); if (ki && ki < 7) L.push(['kittel', Math.floor((ki + .6) * 10) / 10]); if (S.niva > 2) L.push(['fint', this.fint + 8]); if (S.kanor.length < 6) L.push(['kanor', S.kanor.length + 1]);
+    const q = L.filter(([k]) => k !== S.sistOnske && !this.mal().some((m) => !m.klar && m.typ === k)), v = (q.length ? q : L)[slump() * (q.length || L.length) | 0]; if (!v) return; S.onske = { typ: v[0], a: v[1], fran: this.varde2(v[0], v[1]) }; S.sistOnske = v[0]; this.h('onske', S.onske);
+  }
+  onskeLage() { const o = this.S.onske; if (!o) return null; const v = this.varde2(o.typ, o.a); return { typ: o.typ, a: o.a, v: Math.min(o.a, v), klar: v >= o.a }; }
+  onskePris() { return Math.max(150, Math.round((this.S.takt || 0) * 200 / 50) * 50); }
+  taOnske() { const m = this.onskePris(); this.S.onske = null; this.S.mynt += m; this.S.tjanat += m; this.S.parlor += 2; this.S.stam++; this.onT = mellan(150, 260); this.mata(); return m; }
   // ---------- gästerna ----------
   nyGast() {
     const r = slump(), kan = this.S.kanor, snitt = kan.length ? kan.reduce((s, k) => s + k.b.kittel, 0) / kan.length : 2;
@@ -203,9 +213,9 @@ export class Sim {
     for (const o of this.obj.values()) {
       if (!o.nas) continue;
       if (o.streck) { if (behov || (o.kon?.length || 0) >= 11) continue; const passar = Math.max(.12, 1 - Math.abs(o.b.kittel - g.smak) / 5.5); L.push([o, (2 + o.b.kul) * passar * Math.pow(.45, g.gjort[o.id] || 0) / (1 + (o.kon?.length || 0) * .12)]); continue; }
-      const d = SAKER[o.typ]; if (d.slag === 'dekor') continue; if (behov ? d.slag !== behov : d.slag === 'wc' || d.slag === 'mat' || (d.slag === 'omkl' && g.bytt)) continue;
+      const d = SAKER[o.typ]; if (d.slag === 'dekor') continue; if (behov ? d.slag !== behov : d.slag === 'wc' || (d.slag === 'mat' && !this.vader) || (d.slag === 'omkl' && g.bytt)) continue;
       if ((o.inne || 0) + (o.pavag || 0) >= this.plats(o)) { if (behov) L.push([o, .2]); continue; }
-      L.push([o, (d.slag === 'bad' ? 2 + d.drag * .22 * Math.max(.3, 1 - Math.abs((d.smak || 3) - g.smak) / 8) : d.slag === 'omkl' ? 5 : d.slag === 'shop' ? 1.6 : d.slag === 'vila' ? .5 + g.trott / 40 : 3) * Math.pow(.4, g.gjort[o.id] || 0)]);
+      L.push([o, (d.slag === 'bad' ? 2 + d.drag * .22 * Math.max(.3, 1 - Math.abs((d.smak || 3) - g.smak) / 8) : d.slag === 'omkl' ? 5 : d.slag === 'shop' ? 1.6 : d.slag === 'vila' ? .5 + g.trott / 40 : 3) * (this.vader ? (d.slag === 'mat' ? 2.6 : d.slag === 'shop' && this.vader.typ === 'regn' ? 5 : o.typ === 'solstol' && this.vader.typ === 'regn' ? .05 : 1) : 1) * Math.pow(.4, g.gjort[o.id] || 0)]);
     }
     if (!L.length) return null;
     let s = L.reduce((a, b) => a + b[1], 0) * slump(); for (const [o, v] of L) if ((s -= v) <= 0) return o; return L[L.length - 1][0];
@@ -229,6 +239,8 @@ export class Sim {
     // nya gäster
     this.spawnT -= dt;
     if (this.spawnT <= 0 && this.obj.size && (S.kanor.some((k) => k.nas) || S.saker.some((s) => s.nas && SAKER[s.typ].slag === 'bad'))) { const T = Math.min(110, this.tackning * (S.fest > Date.now() ? 1.6 : 1)); this.spawnT = Math.max(.4, 85 / T) * mellan(.6, 1.3); if (this.gaster.length < T) this.nyGast(); }
+    // vädret: regn (tak lockar, en regnanka kommer) och värmebölja (dubbelt i matstånden)
+    if (this.vader) { if ((this.vader.t -= dt) <= 0) { this.vader = null; this.vT = mellan(260, 420); } } else if (S.niva > 1 && S.guide && (this.vT = (this.vT ?? mellan(150, 240)) - dt) <= 0) this.nyttVader();
     for (const k of S.kanor) this.stegKana(k, dt);
     for (let i = this.gaster.length - 1; i >= 0; i--) { const g = this.gaster[i]; g.gar = 0; this.stegGast(g, dt); if (g.borta) this.gaster.splice(i, 1); }
     this.stegFolk(dt);
@@ -238,7 +250,8 @@ export class Sim {
     this.ankT -= dt; if (this.ankT <= 0) { this.ankT = mellan(70, 140); this.nyttAnkbesok(); }
     this.skrT -= dt; if (this.skrT <= 0) { this.skrT = mellan(12, 26) * 14 / Math.max(6, this.gaster.length); if (this.skrap.length < 12 && this.gaster.length > 4) { const g = this.gaster[slump() * this.gaster.length | 0]; if (g.fas === 'ga' && this.mark(Math.floor(g.x), Math.floor(g.z))) this.skrap.push({ id: this.nid++, x: g.x, z: g.z, typ: slump() < .5 ? 'pol' : 'skrap' }); } }
     this.taktT += dt; if (this.taktT >= 20) { const t = this.taktSum / this.taktT; S.takt = S.takt ? S.takt * .7 + t * .3 : t; this.taktT = 0; this.taktSum = 0; }
-    if ((this._m = (this._m || 0) + dt) > .5) { this._m = 0; this.kollaMal(); }
+    if (S.niva > 0 && S.guide && !S.onske && (this.onT = (this.onT ?? 70) - dt) <= 0) this.nyttOnske();
+    if ((this._m = (this._m || 0) + dt) > .5) { this._m = 0; this.kollaMal(); if (S.onske && !this.onKlar && this.onskeLage().klar) { this.onKlar = true; this.h('onskeklart', S.onske); } if (!S.onske) this.onKlar = false; }
   }
   stegKana(k, dt) {
     k.kon = k.kon || []; k.akT = (k.akT || 0) - dt;
@@ -264,7 +277,7 @@ export class Sim {
       }
       case 'klattra': { if (!o) { this.lamna(g); break; } const t = Math.min(1, g.tid / g.langd), v = t * Math.PI * 2 * (o.h / 3.2) + Math.PI * .75, r = .98; g.y = t * o.h; g.x = o.x + 1 + Math.cos(v) * r; g.z = o.z + 1 + Math.sin(v) * r; g.rikt = -v; g.gar = 1; if (t >= 1) { g.fas = 'aker'; g.tid = 0; this.h('start', { g, o }); } break; }
       case 'aker': if (!o) { this.lamna(g); break; } if (g.tid >= o.b.tid) { const e = o.b.p[o.b.p.length - 1]; g.x = e.x; g.z = e.z; g.y = -.1; g.fas = 'simmar'; g.tid = 0; g.fx = e.x; g.fz = e.z; const passar = 1 - Math.abs(o.b.kittel - g.smak) / 5; g.humor += 4 + 12 * Math.max(-.6, passar) + o.b.kul * .5; g.gjort[o.id] = (g.gjort[o.id] || 0) + 1; g.kvar--; this.tjana(this.akpris(o), e.x, 1.5, e.z, o); this.h('plask', { x: e.x + (o.b.pool.x + 2 - e.x) * .5, z: e.z + (o.b.pool.z + 2 - e.z) * .5, g, o, passar }); } break;
-      case 'simmar': { if (!o) { this.lamna(g); break; } const p = o.b.pool, mx = p.x + 2, mz = p.z + 2, u = o.ut, t = g.tid / 2.2, a = Math.min(1, t * 2), b = Math.max(0, t * 2 - 1); g.x = g.fx + (mx - g.fx) * a + (u.x + .5 - mx) * b; g.z = g.fz + (mz - g.fz) * a + (u.z + .5 - mz) * b; g.rikt = Math.atan2(u.x + .5 - mx, u.z + .5 - mz); g.y = b > .75 ? 0 : -.35; if (t >= 1) { g.y = 0; g.x = u.x + .5; g.z = u.z + .5; g.mal = 0; g.fas = 'fri'; g.tid = .3; } break; }
+      case 'simmar': { if (!o) { this.lamna(g); break; } const p = o.b.pool, mx = p.x + 2, mz = p.z + 2, u = o.ut, t = g.tid / 2.2, a = Math.min(1, t * 2), b = Math.max(0, t * 2 - 1); g.x = g.fx + (mx - g.fx) * a + (u.x + .5 - mx) * b; g.z = g.fz + (mz - g.fz) * a + (u.z + .5 - mz) * b; g.rikt = Math.atan2(u.x + .5 - mx, u.z + .5 - mz); g.y = b > .75 ? 0 : -.35; if (t >= 1) { g.y = 0; g.x = u.x + .5; g.z = u.z + .5; g.mal = 0; g.fas = 'fri'; g.tid = .3; g.blot = 5; } break; }
       case 'inne': {
         if (!o) { this.lamna(g); break; } const d = SAKER[o.typ];
         if (g.tid >= d.tid * g.lt) { o.inne = Math.max(0, (o.inne || 0) - 1); this.betala(g, o); g.x = o.in.x + .5; g.z = o.in.z + .5; g.y = 0; g.mal = 0; g.fas = 'fri'; g.tid = .2; }
@@ -275,33 +288,37 @@ export class Sim {
     }
   }
   gaIn(g, o) { o.inne = (o.inne || 0) + 1; g.fas = 'inne'; g.tid = 0; g.lt = mellan(.8, 1.25); g.px = slump(); g.pz = slump(); o.nr = ((o.nr || 0) + 1) % 64; g.nr = o.nr; }
-  betala(g, o) { const d = SAKER[o.typ]; this.tjana(d.intakt * (1 + UPPG.intakt * ((o.n || 1) - 1)), o.in.x + .5, 1.8, o.in.z + .5, o); g.gjort[o.id] = (g.gjort[o.id] || 0) + 1; if (d.slag === 'wc') g.kiss = 0; else if (d.slag === 'omkl') { g.bytt = 1; g.humor += 9; } else if (d.slag === 'mat') { g.hunger = 0; g.humor += 7; } else if (d.slag === 'vila') { g.trott = 0; g.humor += 7; g.kvar--; } else { g.humor += 7; g.kvar--; } if (d.slag === 'bad') g.trott += 6; }
+  betala(g, o) { const d = SAKER[o.typ]; this.tjana(d.intakt * (d.slag === 'mat' && this.vader?.typ === 'hetta' ? 2 : 1) * (1 + UPPG.intakt * ((o.n || 1) - 1)), o.in.x + .5, 1.8, o.in.z + .5, o); g.gjort[o.id] = (g.gjort[o.id] || 0) + 1; if (d.slag === 'wc') g.kiss = 0; else if (d.slag === 'omkl') { g.bytt = 1; g.humor += 9; } else if (d.slag === 'mat') { g.hunger = 0; g.humor += 7; } else if (d.slag === 'vila') { g.trott = 0; g.humor += 7; g.kvar--; } else { g.humor += 7; g.kvar--; } if (d.slag === 'bad') { g.trott += 6; g.blot = 4; } }
   // ---------- personalen ----------
   stegFolk(dt) {
     const vill = []; for (const t in PERSONAL) for (let i = 0; i < (this.S.personal[t] || 0); i++) vill.push(t);
     while (this.folk.length > vill.length) this.folk.pop();
     vill.forEach((t, i) => { if (this.folk[i]?.typ !== t) this.folk[i] = { typ: t, nr: i, x: ENTRE.x + .5 + mellan(-1, 1), z: ENTRE.z - 1, y: 0, rikt: 0, fart: t === 'stadare' ? 2.4 : 1.4, ox: 0, oz: 0, vila: 0, id: 'p' + i }; });
     for (const f of this.folk) {
+      if (f.dyk) { const a = f.dyk.t; f.dyk.t += dt; if (a < 2.15 && f.dyk.t >= 2.15) this.h('dyk', { x: f.x + f.dyk.dx * 1.95, z: f.z + f.dyk.dz * 1.95 }); if (f.dyk.t > 7) { f.dyk = null; f.vila = 3; } continue; }
       f.gar = 0; f.jobb = 0; if (f.vila > 0) { f.vila -= dt; f.jobb = f.stadar ? 1 : 0; if (f.vila <= 0 && f.stadar) { const s = f.stadar; f.stadar = null; const i = this.skrap.indexOf(s); if (i >= 0) { this.skrap.splice(i, 1); this.h('stadat', s); } } continue; }
       if (f.typ === 'stadare') { const tag = new Set(this.folk.filter((q) => q !== f).map((q) => q.till2)); const s = f.till2 && this.skrap.includes(f.till2) ? f.till2 : this.skrap.find((q) => !tag.has(q)); f.till2 = s || null; if (s) { if (this.gaMot(f, Math.floor(s.x), Math.floor(s.z), dt)) { f.stadar = s; f.vila = 1.6; } continue; } }
-      if (!f.till) { const m = MARK[this.S.mark]; let p = null; if (f.typ === 'badvakt') { const b = [...this.S.saker.filter((s) => SAKER[s.typ].slag === 'bad').map((s) => s.in), ...this.S.kanor.map((k) => k.ut)]; if (b.length) p = b[(f.nr * 3 + (slump() * 2 | 0)) % b.length]; } f.till = p || this.narmasteFria(mellan(m[0], m[2]), mellan(m[1], m[3])); }
-      if (!f.till || this.gaMot(f, f.till.x, f.till.z, dt)) { f.till = null; f.vila = f.typ === 'badvakt' ? mellan(8, 16) : mellan(1, 4); }
+      if (!f.till) { const m = MARK[this.S.mark]; let p = null; if (f.typ === 'badvakt') { const b = [...this.S.saker.filter((s) => SAKER[s.typ].slag === 'bad').map((s) => { const m = this.matt(s); return { ...s.in, c: ['barnpool', 'vagpool', 'flod'].includes(s.typ) ? [s.x + m.w / 2, s.z + m.d / 2] : null }; }), ...this.S.kanor.map((k) => ({ ...k.ut, c: [k.b.pool.x + 2, k.b.pool.z + 2] }))]; if (b.length) p = b[(f.nr * 3 + (slump() * 2 | 0)) % b.length]; } f.till = p || this.narmasteFria(mellan(m[0], m[2]), mellan(m[1], m[3])); }
+      if (!f.till || this.gaMot(f, f.till.x, f.till.z, dt)) { const c = f.till?.c; f.till = null; if (c && this.tid > (this.dykT ?? 25)) { const dx = c[0] - f.x, dz = c[1] - f.z, l = Math.hypot(dx, dz); if (l > 1.2) { this.dykT = this.tid + mellan(50, 95); f.dyk = { t: 0, dx: dx / l, dz: dz / l }; this.h('vissla', { x: f.x, z: f.z }); continue; } } f.vila = f.typ === 'badvakt' ? mellan(8, 16) : mellan(1, 4); }
     }
   }
+  nyttVader(typ) { this.vader = { typ: typ || (this.sistV === 'regn' ? 'hetta' : 'regn'), t: 45 }; this.sistV = this.vader.typ; if (this.sistV === 'regn') { const n = this.ankor.length; this.nyttAnkbesok(); if (this.ankor.length > n) this.ankor[n].regn = 1; } this.h('vader', this.vader); }
   // ---------- badankorna ----------
   nyttAnkbesok() {
     if (this.ankor.length >= 2) return; const vatten = [...this.S.kanor, ...this.S.saker.filter((s) => ['barnpool', 'vagpool', 'flod', 'bubbel'].includes(s.typ))]; if (!vatten.length) return;
     const o = vatten[slump() * vatten.length | 0], r = o.streck ? { x: o.b.pool.x + 1, z: o.b.pool.z + 1, w: 2, d: 2 } : { x: o.x + 1, z: o.z + 1, w: this.matt(o).w - 2, d: this.matt(o).d - 2 };
-    this.ankor.push({ id: this.nid++, i: o.id, x: r.x + slump() * r.w, z: r.z + slump() * r.d });
+    this.ankor.push({ id: this.nid++, i: o.id, typ: o.typ, x: r.x + slump() * r.w, z: r.z + slump() * r.d });
   }
   // → { nyckel, ny, mynt }
   taAnka(a, garanterad) {
     const i = this.ankor.indexOf(a); if (i >= 0) this.ankor.splice(i, 1);
     const S = this.S, dag = dagNu(); if (S.nyAnka.dag !== dag) S.nyAnka = { dag, n: 0 };
     const kvar = ANKOR.filter((x) => !S.ankor[x[0]]);
-    if (kvar.length && (garanterad || S.nyAnka.n < 4)) { let s = 0; const v = kvar.map((x) => { const p = [0, 10, 4, 1][x[3]]; s += p; return p; }); let r = slump() * s, j = 0; while ((r -= v[j]) > 0 && j < kvar.length - 1) j++; const k = kvar[j][0]; S.ankor[k] = 1; if (!garanterad) S.nyAnka.n++; this.h('anka', { nyckel: k }); return { nyckel: k, ny: true, sallsynt: kvar[j][3] }; }
+    if (kvar.length && (garanterad || S.nyAnka.n < 4)) { let s = 0; const v = kvar.map((x) => { const p = [0, 10, 4, 1][x[3]] * (a && TRIVS[x[0]] === a.typ ? 5 : 1) * (a?.regn && x[3] > 1 ? 5 : 1); s += p; return p; }); let r = slump() * s, j = 0; while ((r -= v[j]) > 0 && j < kvar.length - 1) j++; const k = kvar[j][0]; S.ankor[k] = 1; if (!garanterad) S.nyAnka.n++; return { nyckel: k, ny: true, sallsynt: kvar[j][3], rad: this.ankrader() }; }
     const b = Math.max(20, Math.round((S.takt || 1) * 12)); S.mynt += b; const har = Object.keys(S.ankor); return { nyckel: har[slump() * har.length | 0] || 'klassisk', ny: false, mynt: b };
   }
+  // en hel rad i albumet (fyra ankor) ger 10 pärlor, en gång per rad → antalet nya hela rader
+  ankrader() { let n = 0; for (let i = 0; i < ANKOR.length; i += 4) if (!this.S.ankrad[i] && ANKOR.slice(i, i + 4).every((a) => this.S.ankor[a[0]])) { this.S.ankrad[i] = 1; this.S.parlor += 10; n++; } return n; }
   torka(s) { const i = this.skrap.indexOf(s); if (i < 0) return 0; this.skrap.splice(i, 1); const b = Math.max(2, Math.round((this.S.takt || 1) * 1.5)); this.S.mynt += b; this.h('stadat', s); return b; }
 }
 const inom = (x, z, ax, az, w, d) => x >= ax && z >= az && x < ax + w && z < az + d;

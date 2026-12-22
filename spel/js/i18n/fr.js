@@ -69,4 +69,8 @@ export default {
   'b.sol': "Île du Soleil",
   'b.snot': "Sources chaudes, neige et pingouins sur une nouvelle île. Ton premier parc continue de gagner.",
   'b.res': "Y aller",
+  'k.radt': "Une rangée complète donne {0} perles",
+  'q.grafik': "Graphismes",
+  'q.mid': "Lisses",
+  'q.low': "Facettés",
 };
