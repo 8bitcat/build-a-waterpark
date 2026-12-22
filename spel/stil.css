@@ -90,3 +90,4 @@ input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-wid
 #malkort .mk { width: 40px; height: 40px; flex: none; object-fit: contain; margin: -4px 2px -4px 0; }
 .vara:has(.marke) { padding-top: 15px; margin-top: 11px; } .vara .marke { top: -8px; }
 .drahar { animation: dragamed 5s forwards; } @keyframes dragamed { 80% { opacity: 1; } 100% { opacity: 0; } }
+.kn { min-width: 50px; }

@@ -105,7 +105,7 @@ try {
   const Y = await ny('Mossy Toad', 'en', TZ_DAG);
   await post('/van', { id: Y.id, kod: X.kod });
   const d6 = await post('/dag', { id: Y.id, dag: idag, stjarnor: 2, tips: 0, ledtradar: 0, nyckel, torr: true });
-  check(d6.push?.[0]?.text === 'Mossy Toad führt gerade sein Fitnessstudio und hat heute 2 Mitglieder eingecheckt. Deine Mitglieder warten!', `sprak 'de-DE' → tysk text: «${d6.push?.[0]?.text}»`);
+  check(d6.push?.[0]?.text === 'Mossy Toad hat gerade den Wasserpark offen und hatte heute 2 Gäste. Deine Gäste warten!', `sprak 'de-DE' → tysk text: «${d6.push?.[0]?.text}»`);
 
   // ---- låna ut en hjälte: /lana + lanad i /vanner (kvar från skalet, oanvänt i 1.0) ----
   check((await post('/lana', { id: A.id, hjalte: { namn: 'Sir Bramble', klass: 'knight', niva: 7 } })).ok, '/lana: A lånar ut riddaren Sir Bramble (nivå 7)');
@@ -160,7 +160,7 @@ try {
   for (const r of tx) console.log(`     ${r.sprak}: ${r.van[1]}  |  ${r.tillbaka}`);
   check((await post('/test/texter', { nyckel, sprak: 'ja' })).sprak === 'en' && (await post('/test/texter', { nyckel, sprak: 'nn-NO' })).sprak === 'nb', 'okänt språk → en, nn/no → nb');
   const pl = await post('/test/texter', { nyckel, sprak: 'pl' });
-  check(pl.van[0].includes('1 członka') && pl.van[1].includes('2 członków') && pl.van[2].includes('5 członków') && pl.van[3].includes('22 członków'), 'polska pluralformer (1, 2, 5, 22)');
+  check(pl.van[0].includes('1 gościa') && pl.van[1].includes('2 gości') && pl.van[2].includes('5 gości') && pl.van[3].includes('22 gości'), 'polska pluralformer (1, 2, 5, 22)');
   const larm = (await post('/test/larm', { nyckel })).larm;
   check(larm > Date.now() - MIN && larm <= Date.now() + H + MIN, `hubbens larm (kom tillbaka-rundan) är satt inom en timme (${larm ? new Date(larm).toISOString() : larm})`);
 
