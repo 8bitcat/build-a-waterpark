@@ -1,0 +1,4 @@
+// Lägger in texterna från tools/nyatexter.txt i alla språkfiler (nyckel ¤ en ¤ sv ¤ …). node tools/textin.mjs [fil]
+import fs from 'fs'; const L = 'en sv de fr es it pt nl da nb fi pl tr id ms'.split(' '), rader = fs.readFileSync(process.argv[2] || 'tools/nyatexter.txt', 'utf8').split('\n').filter((r) => r.trim()).map((r) => r.split('¤').map((x) => x.trim()));
+for (const r of rader) if (r.length !== 16) { console.log('fel antal språk', r[0], r.length - 1); process.exit(1); }
+L.forEach((l, i) => { const f = `spel/js/i18n/${l}.js`; let s = fs.readFileSync(f, 'utf8'); for (const r of rader) { const rad = `'${r[0]}': ${JSON.stringify(r[i + 1])},`, re = new RegExp(`'${r[0].replace('.', '\\.')}':\\s*('(?:[^'\\\\]|\\\\.)*'|"(?:[^"\\\\]|\\\\.)*"),`); s = re.test(s) ? s.replace(re, () => rad) : s.replace(/\};\s*$/, () => `  ${rad}\n};\n`); } fs.writeFileSync(f, s); });

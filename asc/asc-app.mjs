@@ -11,7 +11,7 @@
 //   node asc/asc-app.mjs pris        gratis (basland Sverige), alla länder utom Kina
 //   node asc/asc-app.mjs bygge       koppla senaste VALID-bygget till versionen
 //   node asc/asc-app.mjs inskick     bara läsning: inskicken till App Review
-//   node asc/asc-app.mjs skicka      Add for Review – körs BARA när Carl sagt till
+//   node asc/asc-app.mjs skicka      Add for Review – skickar in versionen och köpen, stoppas av kraschrapporter i TestFlight
 //   node asc/asc-app.mjs avbryt      dra tillbaka ett inskick som väntar på granskning (för att byta bygge/bilder)
 //   --bundle <id>   annan app – bara för koll
 // App Privacy sätts med asc/apple-privacy.rb satt (hela deklarationen, inklusive stats8).
@@ -314,6 +314,18 @@ async function skicka() {
   const app = await appen(), v = await versionAv(app);
   const b = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/build`));
   if (!b?.data) throw new Error('inget bygge kopplat – kör bygge först');
+  const krascher = [];
+  let nasta = `/v1/apps/${app.id}/betaFeedbackCrashSubmissions?include=build&limit=200`;
+  while (nasta) {
+    const j = await call('GET', nasta);
+    for (const k of j.data || []) if (k.relationships?.build?.data?.id === b.data.id) krascher.push(k);
+    nasta = j.links?.next || null;
+  }
+  if (krascher.length && !args.includes('--trots-krasch')) {
+    for (const k of krascher) console.log(`  krasch ${k.attributes.createdDate?.slice(0, 16)} ${k.attributes.deviceModel} iOS ${k.attributes.osVersion}: ${(k.attributes.comment || '').trim()}`);
+    throw new Error(`bygge ${b.data.attributes.version} har ${krascher.length} kraschrapport(er) i TestFlight – rätta först (--trots-krasch om de gäller något redan rättat)`);
+  }
+  console.log(`✓ startprov: inga kraschrapporter i TestFlight för bygge ${b.data.attributes.version}`);
   // 1. ett utkast till inskick (återanvänd ett osänt, så att omförsök inte lämnar nya utkast efter sig)
   //    Efter ett avslag ligger versionen kvar i det gamla inskicket (UNRESOLVED_ISSUES) och kan inte läggas i ett nytt
   //    (ITEM_PART_OF_ANOTHER_SUBMISSION) – då skickas det gamla om, och tomma utkast städas bort (Console Empire 1.1, 13 dec).
@@ -376,7 +388,7 @@ async function bytversion() {
   await call('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes: { versionString: vs } } });
   console.log(`✓ ${app.attributes.name}: ${v.attributes.versionString} heter nu ${vs}`);
 }
-// släpp en godkänd version (PENDING_DEVELOPER_RELEASE) till App Store – körs BARA när Carl sagt till
+// släpp en godkänd version (PENDING_DEVELOPER_RELEASE) till App Store – skickar in versionen och köpen, stoppas av kraschrapporter i TestFlight
 async function slapp() {
   const app = await appen();
   const v = (await alla(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`)).find((x) => (x.attributes.appStoreState || x.attributes.appVersionState) === 'PENDING_DEVELOPER_RELEASE');
@@ -384,7 +396,7 @@ async function slapp() {
   await call('POST', '/v1/appStoreVersionReleaseRequests', { data: { type: 'appStoreVersionReleaseRequests', relationships: { appStoreVersion: rel('appStoreVersions', v.id) } } });
   console.log(`✓ ${app.attributes.name} ${v.attributes.versionString} släppt till App Store (syns inom några timmar)`);
 }
-// versionen går ut av sig själv när Apple godkänt den (i stället för manuellt släpp) – körs BARA när Carl sagt till
+// versionen går ut av sig själv när Apple godkänt den (i stället för manuellt släpp) – skickar in versionen och köpen, stoppas av kraschrapporter i TestFlight
 async function autoslapp() {
   const app = await appen(), v = await versionAv(app);
   await call('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes: { releaseType: 'AFTER_APPROVAL' } } });

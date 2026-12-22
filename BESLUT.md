@@ -31,3 +31,6 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 
 - 22 dec, bygge 3 före inskick (hittat i apprapporten): åkturen börjar framför tornets golv, stödstolparna slutar under rännan, plasket har kameran vågrätt, «Ingen väg hit» ligger inte längre bakom sidoknapparna, inga ord bryts i flikarna (`tools/ordkoll.cjs`, 15 språk).
 - 22 dec (Carl): «kan vi testa att göra detta i en mid poly grafik också ? och hjigh poly?» och spelbart på nätet. Görs som kopia i tornet: rapporter/build-a-waterpark-stilar. 1.0 skickas in med dagens grafik.
+- 22 dec: Stilprov klart: hela spelet spelbart i Low, Mid och High poly på https://kingensdator.taildec823.ts.net/rapport/build-a-waterpark-stilar/ . Rekommenderat val: Mid (samma form och färg, mjukare figurer och vatten, hälften så tungt som High). Appen behåller Low tills Carl har provat på telefonen.
+- 22 dec 21:59: 1.0 bygge 3 inskickad till App Review med alla sex köp (inskick 038d006c-2a24-43b8-be6f-2da31e3687d4). Släpps av sig själv efter godkännande. asc-app.mjs skicka stoppar nu om TestFlight har kraschrapporter för bygget.
+- 22 dec: Tornet skickade rapportens 37 förslag. a1–a3 fanns redan i bygge 3. Resten byggs till TestFlight som 1.0 (4) och går ut som självuppdatering när 1.0 är godkänd. Inskicket rörs inte.
