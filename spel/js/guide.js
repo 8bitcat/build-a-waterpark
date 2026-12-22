@@ -35,7 +35,7 @@ export class Guide {
   sparr(b) { if (!this.pa || b.dataset.a === 'hoppa') return false; const s = this.steg; if (s.rita) return ['avbryt', 'rittorn', 'om', 'golvval'].includes(b.dataset.a); if (b.matches(s.pa)) return false; this.skaka(); return true; }
   tryckt(b) { if (!this.pa || !this.steg.pa || !b.matches(this.steg.pa)) return; if (this.steg.id === 'klar') return; if (this.steg.id === 'ak') { this.vila = true; rot.innerHTML = ''; return; } this.nasta(); }
   // kanan står: nu ska den få en väg från entrén
-  byggt() { if (!this.igang || this.steg.id !== 'klar') return; const k = this.sp.sim.S.kanor.at(-1); if (k.nas || !this.sp.sim.forslag(k).length) this.i++; else setTimeout(() => this.igang && this.sp.bygge.golv('stig', k), 700); this.nasta(); }
+  byggt() { if (!this.igang || this.steg.id !== 'klar') return; const k = this.sp.sim.S.kanor[this.sp.sim.S.kanor.length - 1]; if (k.nas || !this.sp.sim.forslag(k).length) this.i++; else setTimeout(() => this.igang && this.sp.bygge.golv('stig', k), 700); this.nasta(); }
   vag() { if (!this.igang || this.steg.id !== 'vag') return; if (this.sp.sim.S.kanor.some((k) => k.nas)) { this.sp.bygge.avbryt(); this.nasta(); } }
   akt() { if (this.igang && this.steg.id === 'ak') this.nasta(); }
   slut(hoppad) { if (!this.igang) return; this.igang = false; clearTimeout(this.tm); rot.innerHTML = ''; if (hoppad && this.sp.bygge.pa) this.sp.bygge.avbryt(); this.sp.guideKlar(hoppad); }

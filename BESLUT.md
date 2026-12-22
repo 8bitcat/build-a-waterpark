@@ -13,3 +13,16 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - **Köpen:** Hela parken 19,99 $, Solskenspasset 4,99 $, Startpaketet 1,99 $, pärlor 0,99/4,99/9,99 $. Samma nivåer som i mina andra spel.
 - **Likhetskoll 22 dec:** 0–1 % mot alla andra spel utan hjälpfilerna, 21–22 % med dem (gräns 30 %).
 - **Prestanda:** 60 bilder/s med 92 gäster och 6 kanor, 50 ritanrop, 137 000 trianglar (datorns grafikkort).
+
+## Avbockning före inskick (22 dec, mätt med tools/vyer.cjs, spela.cjs, floden.cjs)
+- K1 tryckytor: alla knappar minst 44×44 på 375×607, 390×751 och 430×839 (mätt på de, fi, pl, sv, fr, nl, it, es).
+- K2 säkra ytor: mätt med 93 punkter avdragna. K4/K5: ingen text utanför skärmen eller klippt på något av de åtta språken.
+- K7 kryss uppe till höger på alla rutor. K8 paus med musik, ljud, notiser, guide, språk, köp, support, integritet.
+- K9 en ruta åt gången. K10 målkort med siffror. K11 låsta saker visar «Level N» och säger varför.
+- K13 första kanan 16 s, första belöningen 25 s. K14–K15 guiden: bygg, välj, rita, bygg, väg, åk, mål. Går att hoppa över och öppna från menyn.
+- K22–K23 brist på mynt visar hur lång tid det tar och åktur för mynt, inget köp i guiden eller första passet. Startpaketet från pass 3, 72 timmar.
+- K24 hela butiken syns utan att rulla (se app/store/iap/granskning.jpg). «Most popular» borttaget, eftersom det inte är sant för ett nytt spel. Där står «×2».
+- K26 egen notisfråga före Apples. K27 butiksbilder med rubriker på 15 språk.
+- Flödena (placera, väg, yta, sudda, möblera, mark, personal, uppgradera, sälja, gåva, dagens kana, brist, omstart): alla OK utan konsolfel.
+- iOS 15.0 lägst: ingen kod som kräver nyare.
+- App Privacy: samma som mina andra spel med statistik och kompiskod (7 rader, ingen spårning). Åldersgräns 4+.
