@@ -1,7 +1,7 @@
 // Markens ytor: gräs, snö, sand, stenplattor, trädäck, cafégolv och våtrum. Bilderna målas i kod av ytor.html
 // (node tools/ytor.cjs) och laddas färdiga, så att telefonen slipper måla dem vid varje start.
 import { T } from './form.js';
-const SNITT = {'gras':'#8cd15b','sno':'#edf3fa','sand':'#f1ddad','sten':'#ebd6b0','tra':'#c38d56','cafe':'#f6c1a9','omkl':'#b9e4ec'};
+const SNITT = {'gras':'#8cd15b','sno':'#edf3fa','sand':'#f1ddad','sten':'#ead4ad','tra':'#c38d56','cafe':'#f6c1a9','omkl':'#b9e4ec'};
 const ladd = new T.TextureLoader();
 // tills bilden är inne har ytan bildens medelfärg
 function duk(namn, meter, o = {}) {
