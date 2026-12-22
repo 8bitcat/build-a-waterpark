@@ -25,7 +25,10 @@ export const SAKER = {
   plaskdamm: { slag: 'bad', niva: 1, w: 4, d: 4, pris: 120, intakt: 3, plats: 6, tid: 14, drag: 5, smak: 1, hog: 2.4 },
   toalett: { slag: 'wc', niva: 1, w: 3, d: 2, pris: 90, intakt: 1, plats: 3, tid: 6, drag: 1, hog: 2.4 },
   glass: { slag: 'mat', niva: 1, w: 2, d: 2, pris: 110, intakt: 5, plats: 2, tid: 5, drag: 2, hog: 2.6 },
-  solstol: { slag: 'vila', niva: 2, w: 2, d: 2, pris: 70, intakt: 2, plats: 2, tid: 16, drag: 1, hog: 2.2 },
+  bord: { slag: 'mat', yta: 3, niva: 2, w: 2, d: 2, pris: 85, intakt: 6, plats: 2, tid: 11, drag: 2, hog: 2.2 },
+  skap: { slag: 'omkl', yta: 4, niva: 3, w: 2, d: 1, pris: 140, intakt: 4, plats: 2, tid: 5, drag: 2, hog: 2 },
+  dusch: { slag: 'omkl', yta: 4, niva: 3, w: 2, d: 1, pris: 190, intakt: 5, plats: 2, tid: 6, drag: 2, hog: 2.3 },
+  solstol: { slag: 'vila', yta: 2, niva: 2, w: 2, d: 2, pris: 70, intakt: 2, plats: 2, tid: 16, drag: 1, hog: 2.2 },
   barnpool: { slag: 'bad', niva: 2, w: 5, d: 4, pris: 320, intakt: 5, plats: 8, tid: 18, drag: 7, smak: 1.5, hog: 0.7 },
   burgare: { slag: 'mat', niva: 3, w: 3, d: 2, pris: 420, intakt: 10, plats: 3, tid: 6, drag: 3, hog: 2.8 },
   bubbel: { slag: 'vila', niva: 4, w: 3, d: 3, pris: 650, intakt: 8, plats: 5, tid: 20, drag: 5, hog: 0.9 },
@@ -44,10 +47,15 @@ export const SAKER = {
   sandslott: { slag: 'dekor', niva: 9, w: 2, d: 2, pris: 2200, fint: 22, hog: 2 },
   guldflamingo: { slag: 'dekor', niva: 1, w: 1, d: 1, parlor: 120, fint: 40, hog: 2.2, guld: true },
 };
+// Marken man ritar själv. Gästerna går bara på det här. stig ritas ruta för ruta, ytorna dras ut som en fyrkant.
+export const GOLV = {
+  stig: { nr: 1, niva: 1, pris: 3 }, trall: { nr: 2, niva: 2, pris: 5, yta: true }, cafe: { nr: 3, niva: 2, pris: 7, yta: true }, omkl: { nr: 4, niva: 3, pris: 9, yta: true },
+};
 export const FLIKAR = [
   ['kana', Object.keys(KANOR)],
+  ['golv', Object.keys(GOLV)],
   ['bad', ['plaskdamm', 'barnpool', 'bubbel', 'vagpool', 'hopptorn', 'flod']],
-  ['service', ['toalett', 'glass', 'solstol', 'burgare', 'juice', 'butik']],
+  ['service', ['toalett', 'glass', 'solstol', 'bord', 'skap', 'dusch', 'burgare', 'juice', 'butik']],
   ['dekor', ['palm', 'blommor', 'fackla', 'surfbrador', 'flamingo', 'fontan', 'snacka', 'sandslott', 'guldflamingo']],
 ];
 export const PERSONAL = {
@@ -62,8 +70,8 @@ const n = (mynt, parlor, ...mal) => ({ mynt, parlor, mal });
 export const NIVAER = [
   n(150, 5, ['kanor', 1], ['typ:plaskdamm', 1], ['gaster', 8]),
   n(250, 5, ['typ:glass', 1], ['egnaturer', 1], ['tjanat', 700]),
-  n(400, 6, ['kanor', 2], ['typ:toalett', 1], ['fart', 30]),
-  n(600, 6, ['typ:solstol', 3], ['personal', 1], ['gaster', 60]),
+  n(400, 6, ['typ:bord', 2], ['typ:toalett', 1], ['fart', 30]),
+  n(600, 6, ['typ:solstol', 3], ['personal', 1], ['typ:skap', 2]),
   n(900, 8, ['kantyp:ror', 1], ['ankor', 3], ['tjanat', 6000]),
   n(1400, 8, ['mark', 2], ['typ:burgare', 1], ['kittel', 6]),
   n(2000, 10, ['kantyp:flotte', 1], ['uppgraderat', 3], ['inne', 30]),

@@ -44,16 +44,30 @@ export class Varld {
   }
   marken() {
     if (this._m === this.sim.S.mark) return; this._m = this.sim.S.mark; this.golv.clear(); const m = MARK[this.sim.S.mark], f = new Form();
-    // ljusa plattor i två toner, och ett rep med flöten runt parken
-    for (let x = m[0]; x < m[2]; x += 2) for (let z = m[1]; z < m[3]; z += 2) { const k = ((x + z) / 2) % 2; f.yta(k ? 0xffefcf : 0xf9e3ba, [x, 0, z], [x, 0, z + 2], [x + 2, 0, z + 2], [x + 2, 0, z]); }
+    // klippt gräs i två toner, och ett rep med flöten runt parken
+    for (let x = m[0]; x < m[2]; x += 2) for (let z = m[1]; z < m[3]; z += 2) { const k = ((x + z) / 2) % 2; f.yta(k ? 0xa9e07a : 0x9cd86e, [x, 0, z], [x, 0, z + 2], [x + 2, 0, z + 2], [x + 2, 0, z]); }
     f.lada(0xe6cd9c, (m[0] + m[2]) / 2, -.12, (m[1] + m[3]) / 2, m[2] - m[0] + .5, .115, m[3] - m[1] + .5);
     const st = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.round(l / 2); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; if (z > D - .5 && Math.abs(x - ENTRE.x - .5) < 2.8) continue; f.cyl(0xfffaf0, x, 0, z, .09, .75, .08, 6); f.klot(i % 2 ? 0xff7a59 : 0x2fc4d6, x, .82, z, .15, 1); if (i < n) { const x2 = x0 + (x1 - x0) * (i + 1) / n, z2 = z0 + (z1 - z0) * (i + 1) / n; if (!(z2 > D - .5 && Math.abs(x2 - ENTRE.x - .5) < 2.8)) f.strut(0xfff0d8, V(x, .58, z), V(x2, .58, z2), .035, 4); } } };
     const e = .2; st(m[0] - e, m[1] - e, m[2] + e, m[1] - e); st(m[0] - e, m[1] - e, m[0] - e, m[3] + e); st(m[2] + e, m[1] - e, m[2] + e, m[3] + e); st(m[0] - e, m[3] + e, m[2] + e, m[3] + e); this.golv.add(f.nat());
     const p = []; for (let x = m[0]; x <= m[2]; x++) p.push(x, .02, m[1], x, .02, m[3]); for (let z = m[1]; z <= m[3]; z++) p.push(m[0], .02, z, m[2], .02, z); this.rutnat.geometry.dispose(); this.rutnat.geometry = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3));
   }
+  // ---------- vägarna och ytorna man ritat ----------
+  golven() {
+    const g = this.sim.golv, f = new Form(), at = (x, z) => (x < 0 || z < 0 || x >= W || z >= D ? (z >= D ? 1 : 0) : g[z * W + x]); if (this.gm) this.bort(this.gm);
+    for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+      const n = at(x, z); if (!n) continue; const y = n === 1 ? .045 : .06, q = (c, a, b, d, e, h = y) => f.yta(c, [a, h, b], [a, h, e], [d, h, e], [d, h, b]);
+      if (n === 1) { const s = (x * 7 + z * 13) % 3, C = [0xf7e6c2, 0xefdab0, 0xfbeed2]; q(0xdcc393, x, z, x + 1, z + 1, .03); q(C[s], x + .04, z + .04, x + .48 + s * .02, z + .5); q(C[(s + 1) % 3], x + .54 + s * .02, z + .04, x + .96, z + .5); q(C[(s + 2) % 3], x + .04, z + .55, x + .62 - s * .1, z + .96); q(C[s], x + .67 - s * .1, z + .55, x + .96, z + .96); }
+      else if (n === 2) for (let i = 0; i < 4; i++) q((i + z) % 2 ? 0xd9a066 : 0xcd935a, x, z + i * .25 + .015, x + 1, z + i * .25 + .235);
+      else if (n === 3) for (let i = 0; i < 4; i++) q((i % 2) ^ (i > 1) ? 0xff9f7d : 0xfff3e0, x + (i % 2) * .5, z + (i > 1) * .5, x + (i % 2) * .5 + .5, z + (i > 1) * .5 + .5);
+      else for (let i = 0; i < 4; i++) q((i % 2) ^ (i > 1) ? 0x8fdbe8 : 0xf4fdff, x + (i % 2) * .5, z + (i > 1) * .5, x + (i % 2) * .5 + .5, z + (i > 1) * .5 + .5);
+      // kanter mot annat: sarg runt ytorna, låga väggar runt omklädningsrummet med öppning mot vägen
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = at(x + dx, z + dz); if (u === n) continue; const cx = x + .5 + dx * .5, cz = z + .5 + dz * .5, w = dx ? .1 : 1.04, d = dx ? 1.04 : .1; if (n === 1) { if (!u) f.lada(0xfff6e0, cx, 0, cz, dx ? .1 : 1.02, .075, dx ? 1.02 : .1); } else if (n === 4) { if (u === 1) continue; f.lada(0x35bcd2, cx, 0, cz, w, .95, d); f.lada(0xfffaf0, cx, .95, cz, dx ? .18 : 1.1, .09, dx ? 1.1 : .18); } else if (u !== 1) f.lada(n === 2 ? 0xa87343 : 0xffc93c, cx, 0, cz, w, n === 2 ? .1 : .09, d); }
+    }
+    this.gm = f.p.length ? f.nat() : new T.Group(); this.gm.castShadow = false; this.scen.add(this.gm);
+  }
   // ---------- parkens saker ----------
   synka(nyId) {
-    this.marken(); const kvar = new Set();
+    this.marken(); this.golven(); const kvar = new Set();
     for (const o of [...this.sim.S.saker, ...this.sim.S.kanor]) {
       const nyc = `${o.id}:${o.n || 1}:${o.x}:${o.z}:${o.r || 0}:${o.farg ?? ''}`; kvar.add(o.id); const f = this.nat.get(o.id); if (f?.nyc === nyc) continue; if (f) this.bort(f.g);
       const g = o.streck ? gorKana(o, o.b) : gorSak(o); g.userData.o = o; if (!o.streck) { const m = this.sim.matt(o); g.position.set(o.x + m.w / 2, 0, o.z + m.d / 2); g.rotation.y = [0, -Math.PI / 2, Math.PI, Math.PI / 2][o.r || 0]; }

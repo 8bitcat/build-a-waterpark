@@ -1,11 +1,11 @@
 // Parkens motor: rutnätet, gästerna, köerna, pengarna och uppdragen. Känner inte till grafiken (körs även i Node).
-import { KARTA, ENTRE, MARK, KANOR, SAKER, PERSONAL, UPPG, nivaData, ANKOR, BORTA, HOJD, dagensKana, dagensOk } from './data.js';
+import { KARTA, ENTRE, GOLV, MARK, KANOR, SAKER, PERSONAL, UPPG, nivaData, ANKOR, BORTA, HOJD, dagensKana, dagensOk } from './data.js';
 import { rakna, kanpris, POOL } from './kana.js';
 
 const W = KARTA.w, D = KARTA.d, I = (x, z) => z * W + x, slump = Math.random, mellan = (a, b) => a + slump() * (b - a);
 export const dagNu = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const nyttSpel = () => ({ v: 1, mynt: 500, parlor: 10, niva: 0, tjanat: 0, gaster: 0, egnaturer: 0, dagenskanor: 0, mark: 0, saker: [], kanor: [], ankor: {}, nyAnka: { dag: '', n: 0 }, personal: {},
-  gava: { dag: '', serie: 0 }, svit: 0, sviten: '', frys: 1, kop: {}, tx: [], dagens: '', takt: 0, t: Date.now(), start: Date.now(), pass: 0, dagar: 0, guide: 0, tips: {}, nid: 1, sett: {}, namn: '', betyg: 0 });
+  gava: { dag: '', serie: 0 }, svit: 0, sviten: '', frys: 1, kop: {}, tx: [], dagens: '', takt: 0, t: Date.now(), start: Date.now(), pass: 0, dagar: 0, guide: 0, tips: {}, nid: 1, golv: '', sett: {}, namn: '', betyg: 0 });
 
 const SORT = { barn: { smak: 2, skala: 0.74 }, familj: { smak: 4.2, skala: 0.98 }, ton: { smak: 7.4, skala: 0.92 } };
 export class Sim {
@@ -16,13 +16,35 @@ export class Sim {
   }
   // ---------- rutnätet ----------
   bygglage() {
+    if (!this.golv) { this.golv = new Uint8Array(W * D); if (this.S.golv) for (let i = 0; i < W * D; i++) this.golv[i] = +this.S.golv[i] || 0; else for (let z = D - 5; z < D; z++) for (const x of [ENTRE.x, ENTRE.x + 1]) this.golv[I(x, z)] = 1; }
     this.upp = new Int32Array(W * D); this.tak = new Float32Array(W * D).fill(99); this.falt = new Map(); this.avst = new Map(); this.obj = new Map();
     for (const s of this.S.saker) this.lagg(s);
     for (const k of this.S.kanor) { k.b = rakna(k.typ, k.h, k.streck); this.laggKana(k); }
     for (const o of this.obj.values()) o.in = this.ingang(o);
-    for (const k of this.S.kanor) { k.ut = this.narmasteFria(k.b.pool.x + 1, k.b.pool.z + POOL.d) || k.in; k.kovag = this.kovag(k); }
-    this.mata();
+    this.vagar(); this.mata();
   }
+  // gästerna går bara på det spelaren har ritat. Det som inte nås av någon väg hamnar i this.utanVag
+  vagar() {
+    this.falt.clear(); const f = this.faltTill(ENTRE.x, ENTRE.z); this.utanVag = [];
+    for (const o of this.obj.values()) { o.nas = this.nar(o.in, f); if (!o.nas && (o.streck || SAKER[o.typ].slag !== 'dekor')) this.utanVag.push(o); }
+    for (const k of this.S.kanor) { k.ut = (k.nas && this.narmasteFria(k.b.pool.x + 1.5, k.b.pool.z + 1.5, 7)) || k.in; k.kovag = this.kovag(k); }
+    this.S.golv = Array.from(this.golv).join('');
+  }
+  nar(p, f) { return p.x >= 0 && p.z >= 0 && p.x < W && p.z < D && f[I(p.x, p.z)] >= 0; }
+  gangbar(i) { return this.golv[i] > 0; }
+  // kortaste vägen att rita från det man redan har till en ruta (förslaget som prickas ut)
+  forslag(o) {
+    const f = this.faltTill(ENTRE.x, ENTRE.z), fran = new Int32Array(W * D).fill(-2), p = o.in, ko = [I(p.x, p.z)]; if (!this.mark(p.x, p.z)) return []; fran[ko[0]] = -1;
+    for (let n = 0; n < ko.length; n++) { const c = ko[n]; if (f[c] >= 0) { const v = []; for (let i = c; i >= 0; i = fran[i]) v.push([i % W, (i / W) | 0]); return v; } const cx = c % W, cz = (c / W) | 0; for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const nx = cx + dx, nz = cz + dz, i = I(nx, nz); if (nx < 0 || nz < 0 || nx >= W || nz >= D || fran[i] !== -2 || this.upp[i] || !this.mark(nx, nz)) continue; fran[i] = c; ko.push(i); } }
+    return [];
+  }
+  // lägg golv (nr 0 = sudda) på rutor. Betalar mellanskillnaden, suddat ger pengarna tillbaka. → antal lagda, eller -1 om pengarna tog slut
+  laggGolv(rutor, typ) {
+    const nr = typ ? GOLV[typ].nr : 0, P = [0, ...Object.values(GOLV).map((g) => g.pris)]; let n = 0, slut = false;
+    for (const [x, z] of rutor) { if (!this.mark(x, z)) continue; const i = I(x, z), g = this.golv[i]; if (g === nr || (!nr && Math.abs(x - ENTRE.x - .5) < 1 && z > D - 3)) continue; const o = this.upp[i] && this.obj.get(this.upp[i]); if (o && (nr < 2 || o.streck)) { if (nr || o.streck || SAKER[o.typ].yta) continue; } const pr = P[nr] - P[g]; if (pr > this.S.mynt) { slut = true; break; } this.S.mynt -= pr; this.golv[i] = nr; n++; }
+    if (n) { this.vagar(); this.h('golv', { n, typ }); } return slut ? -1 : n;
+  }
+  golvpris(rutor, typ) { const P = [0, ...Object.values(GOLV).map((g) => g.pris)], nr = GOLV[typ].nr; return rutor.reduce((s, [x, z]) => { const i = I(x, z); return this.mark(x, z) && this.golv[i] !== nr && !this.obj.get(this.upp[i])?.streck ? s + P[nr] - P[this.golv[i]] : s; }, 0); }
   mata() {
     let a = 0, f = 0;
     for (const s of this.S.saker) { const d = SAKER[s.typ]; a += (d.drag || 0) * (1 + 0.15 * ((s.n || 1) - 1)); f += d.fint || 0; }
@@ -51,14 +73,14 @@ export class Sim {
     const a = new Int16Array(W * D).fill(-1), ko = [I(x, z)]; if (!this.mark(x, z)) return a; a[ko[0]] = 0;
     for (let n = 0; n < ko.length; n++) {
       const c = ko[n], cx = c % W, cz = (c / W) | 0;
-      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, nz = cz + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= D || !this.mark(nx, nz)) continue; const i = I(nx, nz); if (a[i] < 0 && !spar[i]) { a[i] = a[c] + 1; ko.push(i); } }
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, nz = cz + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= D || !this.mark(nx, nz)) continue; const i = I(nx, nz); if (a[i] < 0 && !spar[i] && this.golv[i]) { a[i] = a[c] + 1; ko.push(i); } }
     }
     return a;
   }
   faltTill(x, z) { const k = I(x, z); let f = this.falt.get(k); if (!f) { if (this.falt.size > 90) this.falt.clear(); f = this.bredd(x, z); this.falt.set(k, f); } return f; }
-  narmasteFria(x, z) {
+  narmasteFria(x, z, r = 4) {
     const f = this.faltTill(ENTRE.x, ENTRE.z); let b = null, bd = 1e9;
-    for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const nx = Math.floor(x) + i, nz = Math.floor(z) + j; if (nx < 0 || nz < 0 || nx >= W || nz >= D || f[I(nx, nz)] < 0) continue; const d = Math.hypot(i, j); if (d < bd) { bd = d; b = { x: nx, z: nz }; } }
+    for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const nx = Math.floor(x) + i, nz = Math.floor(z) + j; if (nx < 0 || nz < 0 || nx >= W || nz >= D || f[I(nx, nz)] < 0) continue; const d = Math.hypot(i, j); if (d < bd) { bd = d; b = { x: nx, z: nz }; } }
     return b;
   }
   kovag(k) {
@@ -71,17 +93,15 @@ export class Sim {
     const d = SAKER[s.typ], ru = this.rutor(s), spar = this.upp.slice();
     if (utan) for (let i = 0; i < spar.length; i++) if (spar[i] === utan) spar[i] = 0;
     for (const [x, z] of ru) { if (x < 0 || z < 0 || x >= W || z >= D || !this.mark(x, z)) return 'mark'; if (spar[I(x, z)]) return 'upptaget'; if (this.tak[I(x, z)] < d.hog + .2) return 'lagt'; if (Math.abs(x - ENTRE.x) < 2 && z > D - 4) return 'entre'; }
-    for (const [x, z] of ru) spar[I(x, z)] = 999999;
-    return this.allaNas(spar, d.slag === 'dekor' ? [] : [this.ingang(s)], utan);
+    for (const [x, z] of ru) if (this.golv[I(x, z)] === 1) return 'stig';
+    if (d.yta && ru.some(([x, z]) => this.golv[I(x, z)] !== d.yta)) return 'yta' + d.yta;
+    if (d.slag !== 'dekor') { const p = this.ingang(s); if (!this.mark(p.x, p.z) || spar[I(p.x, p.z)]) return 'ingang'; }
+    return this.spart(ru, utan) ? 'ingang' : null;
   }
-  allaNas(spar, extra, utan = 0) {
-    const f = this.bredd(ENTRE.x, ENTRE.z, spar), ok = (p) => p && p.x >= 0 && p.z >= 0 && p.x < W && p.z < D && f[I(p.x, p.z)] >= 0;
-    for (const p of extra) if (!ok(p)) return 'ingang';
-    for (const o of this.obj.values()) if (o.id !== utan && SAKER[o.typ]?.slag !== 'dekor' && !ok(o.in)) return 'spärrar'.normalize('NFD').replace(/[^a-z]/g, '');
-    return null;
-  }
+  // står något på rutan framför en annan saks ingång?
+  spart(ru, utan) { for (const o of this.obj.values()) if (o.id !== utan && (o.streck || SAKER[o.typ].slag !== 'dekor') && ru.some(([x, z]) => x === o.in.x && z === o.in.z)) return true; return false; }
   provaTorn(x, z) {
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { if (!this.mark(x + i, z + j)) return 'mark'; if (this.upp[I(x + i, z + j)]) return 'upptaget'; if (this.tak[I(x + i, z + j)] < 90) return 'lagt'; if (Math.abs(x + i - ENTRE.x) < 2 && z + j > D - 4) return 'entre'; }
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { if (!this.mark(x + i, z + j)) return 'mark'; if (this.upp[I(x + i, z + j)]) return 'upptaget'; if (this.golv[I(x + i, z + j)] === 1) return 'stig'; if (this.tak[I(x + i, z + j)] < 90) return 'lagt'; if (Math.abs(x + i - ENTRE.x) < 2 && z + j > D - 4) return 'entre'; }
     if (!this.mark(x, z + 2) || this.upp[I(x, z + 2)]) return 'ingang';
     return null;
   }
@@ -94,15 +114,14 @@ export class Sim {
       const i = I(x, z), o = this.upp[i] && this.obj.get(this.upp[i]);
       if (o) { const hog = o.streck ? (inom(x, z, o.x, o.z, 2, 2) ? o.h + 3 : 1) : SAKER[o.typ].hog; if (p.y - .4 < hog) return 'upptaget'; }
       if (this.tak[i] < 90) for (const a of this.S.kanor) if (a.b) for (const q of a.b.p) if (Math.abs(q.x - p.x) < 1.6 && Math.abs(q.z - p.z) < 1.6 && Math.abs(q.y - p.y) < 1.4) return 'annan';
-      if (p.y - .35 < 1.75 && !torn.has(i)) spar[i] = 999999;
+      if (p.y - .35 < 1.75 && !torn.has(i)) { if (this.golv[i] === 1) return 'stig'; spar[i] = 999999; }
       if (x === k.x && z === k.z + 2 && p.y < 2.2) return 'ingang';
     }
     for (let i = 0; i < POOL.w; i++) for (let j = 0; j < POOL.d; j++) {
       const x = b.pool.x + i, z = b.pool.z + j; if (!this.mark(x, z)) return 'poolmark'; const c = I(x, z);
-      if (this.upp[c] || torn.has(c)) return 'pool'; if (this.tak[c] < 2.2) return 'pool'; if (Math.abs(x - ENTRE.x) < 2 && z > D - 4) return 'entre'; spar[c] = 999999;
+      if (this.upp[c] || torn.has(c)) return 'pool'; if (this.golv[c] === 1) return 'stig'; if (this.tak[c] < 2.2) return 'pool'; if (Math.abs(x - ENTRE.x) < 2 && z > D - 4) return 'entre'; spar[c] = 999999;
     }
-    const f = this.allaNas(spar, [{ x: k.x, z: k.z + 2 }]); if (f) return f;
-    return null;
+    const ru = []; for (let i = 0; i < W * D; i++) if (spar[i] === 999999) ru.push([i % W, (i / W) | 0]); return this.spart(ru, 0) ? 'ingang' : null;
   }
   // ---------- bygga ----------
   kostnad(typ) { return SAKER[typ].parlor ? { parlor: SAKER[typ].parlor } : { mynt: SAKER[typ].pris }; }
@@ -138,12 +157,13 @@ export class Sim {
     const id = borta || 0; this.bygglage();
     for (const g of this.gaster) {
       if (g.mal && (g.mal === id || !this.obj.has(g.mal))) { this.lamna(g); }
-      if (g.fas === 'ga' || g.fas === 'ko' || g.fas === 'hem' || g.fas === 'fri') { const cx = Math.floor(g.x), cz = Math.floor(g.z); if (!this.mark(cx, cz) || this.upp[I(cx, cz)]) { const n = this.narmasteFria(g.x, g.z); if (n) { g.x = n.x + .5; g.z = n.z + .5; } } }
+      if (g.fas === 'ga' || g.fas === 'ko' || g.fas === 'hem' || g.fas === 'fri') { const cx = Math.floor(g.x), cz = Math.floor(g.z); if (!this.mark(cx, cz) || this.upp[I(cx, cz)] || !this.golv[I(cx, cz)]) { const n = this.narmasteFria(g.x, g.z); if (n) { g.x = n.x + .5; g.z = n.z + .5; } } }
     }
     this.skrap = this.skrap.filter((s) => !this.upp[I(Math.floor(s.x), Math.floor(s.z))]);
-    for (const f of this.folk) { const n = this.narmasteFria(f.x, f.z); if (n && (this.upp[I(Math.floor(f.x), Math.floor(f.z))])) { f.x = n.x + .5; f.z = n.z + .5; } f.till = null; }
+    for (const f of this.folk) { const n = this.narmasteFria(f.x, f.z); if (n && (this.upp[I(Math.floor(f.x), Math.floor(f.z))] || !this.golv[I(Math.floor(f.x), Math.floor(f.z))])) { f.x = n.x + .5; f.z = n.z + .5; } f.till = null; }
     this.ankor = this.ankor.filter((a) => this.obj.has(a.i));
   }
+  andratGolv() { for (const g of this.gaster) if (['ga', 'ko', 'hem', 'fri', 'vanta'].includes(g.fas)) { const cx = Math.floor(g.x), cz = Math.floor(g.z); if (cz < D && !this.golv[I(cx, cz)]) { const n = this.narmasteFria(g.x, g.z, 9) || ENTRE; g.x = n.x + .5; g.z = n.z + .5; } const o = this.obj.get(g.mal); if (o && !o.nas) this.lamna(g); } this.skrap = this.skrap.filter((s) => this.golv[I(Math.floor(s.x), Math.floor(s.z))]); }
   lamna(g) { const o = this.obj.get(g.mal); if (o) { if (o.kon) o.kon = o.kon.filter((x) => x !== g); if (g.fas === 'inne' && o.inne > 0) o.inne--; } if (g.fas !== 'ga' && g.fas !== 'ko' && g.fas !== 'fri') { const n = this.narmasteFria(g.x, g.z); if (n) { g.x = n.x + .5; g.z = n.z + .5; } } g.y = 0; g.mal = 0; g.fas = g.kvar > 0 ? 'fri' : 'hem'; g.tid = 0.2; }
   // ---------- pengar ----------
   get mult() { return (this.S.kop.solpass ? 2 : 1) * (1 + 0.06 * (this.S.personal.badvakt || 0)); }
@@ -168,7 +188,7 @@ export class Sim {
     if (alla && !this.nivaVantar) { this.nivaVantar = true; this.h('nivaklar', { niva: this.S.niva + 1, ...nivaData(this.S.niva) }); }
   }
   taNiva() { if (!this.nivaVantar) return null; const N = nivaData(this.S.niva); for (const k in this.S.sett) if (k.startsWith('m' + this.S.niva + '_')) delete this.S.sett[k]; this.S.niva++; this.S.mynt += N.mynt; this.S.parlor += N.parlor; this.nivaVantar = false; return N; }
-  last(typ) { const d = KANOR[typ] || SAKER[typ] || PERSONAL[typ]; if (typ === 'ragnbage' && this.S.kop.allt) return 0; return d.niva > this.S.niva + 1 ? d.niva : 0; }
+  last(typ) { const d = KANOR[typ] || SAKER[typ] || GOLV[typ] || PERSONAL[typ]; if (typ === 'ragnbage' && this.S.kop.allt) return 0; return d.niva > this.S.niva + 1 ? d.niva : 0; }
   // ---------- gästerna ----------
   nyGast() {
     const r = slump(), kan = this.S.kanor, snitt = kan.length ? kan.reduce((s, k) => s + k.b.kittel, 0) / kan.length : 2;
@@ -179,12 +199,13 @@ export class Sim {
   valj(g) {
     const L = []; let behov = null;
     if (g.kiss > 72) behov = 'wc'; else if (g.hunger > 68) behov = 'mat'; else if (g.trott > 78) behov = 'vila';
-    if (behov && !this.S.saker.some((s) => SAKER[s.typ].slag === behov)) { this.saknas[behov] = (this.saknas[behov] || 0) + 1; g.humor -= behov === 'wc' ? 14 : 7; if (behov === 'wc') g.kiss = 35; else if (behov === 'mat') g.hunger = 30; else g.trott = 30; this.h('saknas', { behov, g }); behov = null; }
+    if (behov && !this.S.saker.some((s) => s.nas && SAKER[s.typ].slag === behov)) { this.saknas[behov] = (this.saknas[behov] || 0) + 1; g.humor -= behov === 'wc' ? 14 : 7; if (behov === 'wc') g.kiss = 35; else if (behov === 'mat') g.hunger = 30; else g.trott = 30; this.h('saknas', { behov, g }); behov = null; }
     for (const o of this.obj.values()) {
+      if (!o.nas) continue;
       if (o.streck) { if (behov || (o.kon?.length || 0) >= 11) continue; const passar = Math.max(.12, 1 - Math.abs(o.b.kittel - g.smak) / 5.5); L.push([o, (2 + o.b.kul) * passar * Math.pow(.45, g.gjort[o.id] || 0) / (1 + (o.kon?.length || 0) * .12)]); continue; }
-      const d = SAKER[o.typ]; if (d.slag === 'dekor') continue; if (behov ? d.slag !== behov : d.slag === 'wc' || d.slag === 'mat') continue;
+      const d = SAKER[o.typ]; if (d.slag === 'dekor') continue; if (behov ? d.slag !== behov : d.slag === 'wc' || d.slag === 'mat' || (d.slag === 'omkl' && g.bytt)) continue;
       if ((o.inne || 0) + (o.pavag || 0) >= this.plats(o)) { if (behov) L.push([o, .2]); continue; }
-      L.push([o, (d.slag === 'bad' ? 2 + d.drag * .22 * Math.max(.3, 1 - Math.abs((d.smak || 3) - g.smak) / 8) : d.slag === 'shop' ? 1.6 : d.slag === 'vila' ? .5 + g.trott / 40 : 3) * Math.pow(.4, g.gjort[o.id] || 0)]);
+      L.push([o, (d.slag === 'bad' ? 2 + d.drag * .22 * Math.max(.3, 1 - Math.abs((d.smak || 3) - g.smak) / 8) : d.slag === 'omkl' ? 5 : d.slag === 'shop' ? 1.6 : d.slag === 'vila' ? .5 + g.trott / 40 : 3) * Math.pow(.4, g.gjort[o.id] || 0)]);
     }
     if (!L.length) return null;
     let s = L.reduce((a, b) => a + b[1], 0) * slump(); for (const [o, v] of L) if ((s -= v) <= 0) return o; return L[L.length - 1][0];
@@ -207,7 +228,7 @@ export class Sim {
     this.tid += dt; const S = this.S;
     // nya gäster
     this.spawnT -= dt;
-    if (this.spawnT <= 0 && this.obj.size && (S.kanor.length || S.saker.some((s) => SAKER[s.typ].slag === 'bad'))) { const T = Math.min(110, this.tackning * (S.fest > Date.now() ? 1.6 : 1)); this.spawnT = Math.max(.4, 85 / T) * mellan(.6, 1.3); if (this.gaster.length < T) this.nyGast(); }
+    if (this.spawnT <= 0 && this.obj.size && (S.kanor.some((k) => k.nas) || S.saker.some((s) => s.nas && SAKER[s.typ].slag === 'bad'))) { const T = Math.min(110, this.tackning * (S.fest > Date.now() ? 1.6 : 1)); this.spawnT = Math.max(.4, 85 / T) * mellan(.6, 1.3); if (this.gaster.length < T) this.nyGast(); }
     for (const k of S.kanor) this.stegKana(k, dt);
     for (let i = this.gaster.length - 1; i >= 0; i--) { const g = this.gaster[i]; g.gar = 0; this.stegGast(g, dt); if (g.borta) this.gaster.splice(i, 1); }
     this.stegFolk(dt);
@@ -252,7 +273,7 @@ export class Sim {
     }
   }
   gaIn(g, o) { o.inne = (o.inne || 0) + 1; g.fas = 'inne'; g.tid = 0; g.lt = mellan(.8, 1.25); g.px = slump(); g.pz = slump(); o.nr = ((o.nr || 0) + 1) % 64; g.nr = o.nr; }
-  betala(g, o) { const d = SAKER[o.typ]; this.tjana(d.intakt * (1 + UPPG.intakt * ((o.n || 1) - 1)), o.in.x + .5, 1.8, o.in.z + .5, o); g.gjort[o.id] = (g.gjort[o.id] || 0) + 1; if (d.slag === 'wc') g.kiss = 0; else if (d.slag === 'mat') { g.hunger = 0; g.humor += 7; } else if (d.slag === 'vila') { g.trott = 0; g.humor += 7; g.kvar--; } else { g.humor += 7; g.kvar--; } if (d.slag === 'bad') g.trott += 6; }
+  betala(g, o) { const d = SAKER[o.typ]; this.tjana(d.intakt * (1 + UPPG.intakt * ((o.n || 1) - 1)), o.in.x + .5, 1.8, o.in.z + .5, o); g.gjort[o.id] = (g.gjort[o.id] || 0) + 1; if (d.slag === 'wc') g.kiss = 0; else if (d.slag === 'omkl') { g.bytt = 1; g.humor += 9; } else if (d.slag === 'mat') { g.hunger = 0; g.humor += 7; } else if (d.slag === 'vila') { g.trott = 0; g.humor += 7; g.kvar--; } else { g.humor += 7; g.kvar--; } if (d.slag === 'bad') g.trott += 6; }
   // ---------- personalen ----------
   stegFolk(dt) {
     const vill = []; for (const t in PERSONAL) for (let i = 0; i < (this.S.personal[t] || 0); i++) vill.push(t);

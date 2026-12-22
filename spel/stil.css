@@ -11,6 +11,7 @@ svg { display: block; }
 .gomd { display: none !important; }
 #lappar, #flyg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 #lappar b { position: absolute; left: 0; top: 0; font: 800 17px Baloo; color: #fff; -webkit-text-stroke: 4px #b8741a; paint-order: stroke fill; will-change: transform; }
+.vagtips { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 3px 12px 4px 5px; border-radius: 22px; background: #ff5d5d; color: #fff; font-weight: 800; font-size: 14px; line-height: 1; box-shadow: inset 0 0 0 2.5px #fff9, 0 3px 0 #c93838; max-width: 170px; text-align: left; } .vagtips img { width: 30px; height: 30px; flex: none; }
 #flyg { z-index: 60; } #flyg img { position: absolute; width: 30px; height: 30px; left: -15px; top: -15px; }
 
 /* ---------- knappar ---------- */

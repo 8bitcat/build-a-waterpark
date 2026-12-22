@@ -36,7 +36,7 @@ class Spel {
     document.getElementById('tona').classList.add('bort'); startaUppdatering(); setTimeout(() => (this.ny ? this.startaGuide() : this.valkommen()), 350);
   }
   mitten() { const l = [...this.sim.S.kanor.map((k) => ({ x: k.b.pool.x + 2, z: k.b.pool.z + 2 })), ...this.sim.S.saker]; return l.length ? { x: l.reduce((a, o) => a + o.x, 0) / l.length, z: l.reduce((a, o) => a + o.z, 0) / l.length } : { x: 18, z: 34 }; }
-  spara() { if (this.nollad) return; const S = this.sim.S; S.t = Date.now(); minne.spara(SPARFIL, { ...S, saker: S.saker.map(({ id, typ, x, z, r, n, tj }) => ({ id, typ, x, z, r, n, tj })), kanor: S.kanor.map(({ id, typ, x, z, h, streck, farg, n, pris, namn, tj }) => ({ id, typ, x, z, h, streck, farg, n, pris, namn, tj })) }); }
+  spara() { if (this.nollad) return; const S = this.sim.S; S.t = Date.now(); minne.spara(SPARFIL, { ...S, golv: S.golv, saker: S.saker.map(({ id, typ, x, z, r, n, tj }) => ({ id, typ, x, z, r, n, tj })), kanor: S.kanor.map(({ id, typ, x, z, h, streck, farg, n, pris, namn, tj }) => ({ id, typ, x, z, h, streck, farg, n, pris, namn, tj })) }); }
   nySession() { const S = this.sim.S, d = dagNu(); S.pass++; if (S.sistDag !== d) { S.sistDag = d; S.dagar++; } this.brister = 0; if (S.pass === 1) stat8('start', STATS_APP, { version: VERSION }); else if (!this.statPa) stat8('start', STATS_APP, { version: VERSION, befintlig: S.start < Date.now() - DYGN }); this.statPa = true; }
   // ---------- händelserna ur simuleringen ----------
   vid_mynt(d) { if (this.ui && !this.tyst && !this.akt.pa) this.ui.lapp('+' + tal(d.b), d.x, d.y, d.z); }
@@ -46,13 +46,13 @@ class Spel {
   vid_nivaklar(d) { if (!this.ui) return; stat('niva_klar', { niva: d.niva }); if (d.niva === 1) stat('forsta_vinst'); }
   vid_saknas(d) { if (!this.ui || this.guide?.pa || Date.now() - (this._sn || 0) < 7e4 || this.tid < 30) return; this._sn = Date.now(); const k = { wc: 'toalett', mat: 'glass', vila: 'solstol' }[d.behov]; if (this.sim.last(k)) return; this.ui.besked('s-' + k, t('h.saknas', this.ui.nam(k)), 'tillmal', 'typ:' + k); }
   vid_dagens() { const m = this.dagensPris(); setTimeout(() => this.ui.visa(`${bild('dagens', 'stor-bild')}<h2>${t('d.klart')}</h2><div class="vinst"><b>${bild('mynt')}${tal(m)}</b><b>${bild('parla')}15</b></div>${'<button class="kn stor bred" data-a="rut">' + t('m.hamta') + '</button>'}`, { ljud: 'fanfar', fest: 1, kryss: false }).then((r) => { this.sim.S.mynt += m; this.sim.S.parlor += 15; this.ui.flyg('mynt', r.x, r.y); this.ui.flyg('parla', r.x, r.y, 5); gladStund('dagens', this.sim.S.dagar); }), 900); stat('dagens_kana'); }
-  vid_stadat() {} vid_mark() { this.varld.synka(); const m = this.varld; ljud('fanfar'); m.akTill(18, 30 - this.sim.S.mark * 3, 46); this.fira(); stat('mark', { n: this.sim.S.mark }); }
+  vid_golv() { this.sim.gaster.length && this.sim.andratGolv?.(); } vid_stadat() {} vid_mark() { this.varld.synka(); const m = this.varld; ljud('fanfar'); m.akTill(18, 30 - this.sim.S.mark * 3, 46); this.fira(); stat('mark', { n: this.sim.S.mark }); }
   vid_anstalld(d) { ljud('vissla'); this.ui.besked('p-' + d.t, t('p.valkommen', this.ui.nam(d.t))); }
   vid_uppgraderat({ o }) { this.varld.synka(); ljud('kop'); const p = this.varld.nat.get(o.id)?.g.position; if (o.streck) this.varld.konfetti(o.x + 1, o.h + 1, o.z + 1, 40); else this.varld.konfetti(p.x, 2, p.z, 40); }
   vid_rivet() { this.varld.synka(); ljud('bygg', 1, .7); this.spara(); }
   nybyggt(o) {
     this.varld.synka(o.id); this.varld.puff(o.x + 1, 0, o.z + 1, 1.6, 26); ljud('bygg'); skaka(18); this.spara(); if (o.streck) { this.varld.konfetti(o.x + 1, o.h + 2, o.z + 1); setTimeout(() => ljud('jubel', .6), 250); stat('kana_byggd', { typ: o.typ, n: this.sim.S.kanor.length }); const p = o.b.pool; this.varld.akTill((o.x + 1 + p.x + 2) / 2, (o.z + p.z + 2) / 2, 30); }
-    for (let i = 0; i < 4 && this.sim.gaster.length < 5; i++) { const g = this.sim.nyGast(); g.z -= i * .7; } this.guide?.byggt();
+    for (let i = 0; i < 4 && this.sim.gaster.length < 5; i++) { const g = this.sim.nyGast(); g.z -= i * .7; } if (this.guide?.igang) this.guide.byggt(); else if (this.sim.utanVag.includes(o) && !this.bygge.pa) this.ui.besked('g-stig', t('y.behov'), 'vagtill', o.id);
   }
   tryck(p) {
     if (this.bygge.pa || this.guide?.pa || this.ui.oppet) return; const h = this.varld.traff(p.x, p.y); if (!h) return;

@@ -1,6 +1,6 @@
 // Gränssnittet: räknarna, arken nerifrån, rutorna och allt som flyger. Ritas i DOM med spelets egna bilder.
 import { t, tal, dec, LANG, SPRAK, bytSprak } from './i18n.js';
-import { KANOR, SAKER, FLIKAR, PERSONAL, UPPG, MARK, ANKOR, DAGLIGA, nivaData, dagensKana } from './data.js';
+import { KANOR, SAKER, GOLV, FLIKAR, PERSONAL, UPPG, MARK, ANKOR, DAGLIGA, nivaData, dagensKana } from './data.js';
 import { dagNu } from './sim.js';
 import { VAROR, prisFor } from './shop.js';
 import { ljud, ljudVal, ljudSatt, vackLjud } from './ljud.js';
@@ -19,7 +19,7 @@ export const G = {   // små tecken, ritade för hand
   snurra: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M18 2.6v5h-5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const namnPa = (k) => t((KANOR[k] ? 'k.' : 's.') + k);
+const namnPa = (k) => t((KANOR[k] ? 'k.' : GOLV[k] ? 'y.' : 's.') + k);
 export const prislapp = (p, rad, klass = '') => `<span class="pris ${rad ? '' : 'rod'} ${klass}">${bild(p.parlor ? 'parla' : 'mynt')}${tal(p.parlor || p.mynt || 0)}</span>`;
 const stapel = (a, b) => `<span class="stapel"><i style="width:${Math.max(3, Math.min(100, a / Math.max(1, b) * 100))}%"></i></span>`;
 const kn = (a, text, k = '', d = '') => `<button class="kn ${k}" data-a="${a}" ${d ? `data-d="${d}"` : ''}>${text}</button>`;
@@ -59,12 +59,18 @@ export class Granssnitt {
     pr('#i-gava', S.gava.dag !== dag); pr('#i-dagens', S.dagens !== dag && S.niva > 0 && !minne.las('sagdagens-' + dag)); pr('#i-ankor', Object.keys(S.ankor).length > (S.tips.ankor || 0)); pr('#n-personal', ['badvakt', 'stadare', 'maskot'].some((p) => !sim.last(p) && !(S.personal[p] > 0) && S.mynt >= sim.persPris(p))); pr('#n-butik', this.spel.startErbjudande() && !this.visat.butik);
     pr('#n-bygg', this.nyaLas().length);
   }
-  nyaLas() { const S = this.S; return FLIKAR.flatMap((f) => f[1]).filter((k) => { const d = KANOR[k] || SAKER[k]; return d.niva > 1 && d.niva <= S.niva + 1 && !S.tips['sedd-' + k]; }); }
+  nyaLas() { const S = this.S; return FLIKAR.flatMap((f) => f[1]).filter((k) => { const d = KANOR[k] || SAKER[k] || GOLV[k]; return d.niva > 1 && d.niva <= S.niva + 1 && !S.tips['sedd-' + k]; }); }
   malText(m) { const [a, b] = m.typ.split(':'); if (a === 'typ' || a === 'kantyp') return t('m.typ', m.a, namnPa(b)); return m.typ === 'kittel' ? t('m.kittel', dec(m.a)) : t('m.' + a, m.a); }
   malSiffra(m) { const f = m.typ === 'kittel' ? dec : tal; return `${f(m.v)}/${f(m.a)}`; }
   // ---------- det som flyger ----------
   lapp(text, x, y, z) { const f = this.lappar.find((q) => q.l <= 0); if (!f) return; f.b.textContent = text; f.x = x; f.y = y; f.z = z; f.l = 1; }
-  ritaLappar(dt, v) { for (const f of this.lappar) { if (f.l <= 0) continue; f.l -= dt * .95; if (f.l <= 0) { f.b.style.opacity = 0; continue; } const p = v.skarm(f.x, f.y + (1 - f.l) * 1.5, f.z); f.b.style.transform = `translate(${p.x | 0}px,${p.y | 0}px) translate(-50%,-50%) scale(${f.l > .85 ? .7 + (1 - f.l) * 3 : 1.15})`; f.b.style.opacity = p.bak ? 0 : Math.min(1, f.l * 3); } }
+  // «Ingen väg hit» svävar över det som gästerna inte kan nå
+  ritaVagtips(v) {
+    const l = this.spel.bygge.pa || this.spel.akt.pa || this.oppet || this.spel.guide?.pa ? [] : this.spel.sim.utanVag.slice(0, 4), h = $('#lappar'); this.vt ||= [];
+    while (this.vt.length < l.length) { const b = document.createElement('button'); b.className = 'vagtips'; b.dataset.a = 'vagtill'; b.innerHTML = `${bild('g-stig')}<span>${t('y.hit')}</span>`; h.append(b); this.vt.push(b); }
+    this.vt.forEach((b, i) => { const o = l[i]; b.style.display = o ? '' : 'none'; if (!o) return; b.dataset.d = o.id; const p = v.skarm(o.in.x + .5, 1.4, o.in.z + .5); b.style.transform = `translate(${Math.max(70, Math.min(innerWidth - 70, p.x)) | 0}px,${Math.max(190, Math.min(innerHeight - 150, p.y)) | 0}px) translate(-50%,-100%)`; });
+  }
+  ritaLappar(dt, v) { this.ritaVagtips(v); for (const f of this.lappar) { if (f.l <= 0) continue; f.l -= dt * .95; if (f.l <= 0) { f.b.style.opacity = 0; continue; } const p = v.skarm(f.x, f.y + (1 - f.l) * 1.5, f.z); f.b.style.transform = `translate(${p.x | 0}px,${p.y | 0}px) translate(-50%,-50%) scale(${f.l > .85 ? .7 + (1 - f.l) * 3 : 1.15})`; f.b.style.opacity = p.bak ? 0 : Math.min(1, f.l * 3); } }
   flyg(sort, x, y, n = 8) {
     const mal = $(sort === 'parla' ? '#r-parla' : sort === 'mynt' ? '#r-mynt' : '#i-ankor'), r = mal.getBoundingClientRect(), tx = r.left + 22, ty = r.top + 22;
     for (let i = 0; i < n; i++) { const m = document.createElement('img'); m.src = `assets/ikon/${sort === 'anka' ? 'anka-klassisk' : sort}.png`; $('#flyg').append(m); const a = Math.random() * 6.28, d = 30 + Math.random() * 46; m.animate([{ transform: `translate(${x}px,${y}px) scale(.3)` }, { transform: `translate(${x + Math.cos(a) * d}px,${y + Math.sin(a) * d}px) scale(1.15)`, offset: .35 }, { transform: `translate(${tx}px,${ty}px) scale(.7)` }], { duration: 620 + i * 45, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'both' }).onfinish = () => { m.remove(); if (i % 2 === 0) ljud(sort === 'anka' ? 'anka' : 'mynt', .5, 1 + i * .03); mal.classList.remove('hopp'); void mal.offsetWidth; mal.classList.add('hopp'); }; }
@@ -84,12 +90,12 @@ export class Granssnitt {
   stang() { if (!this.oppet) return; this.oppet = null; ark.classList.remove('oppen'); $('#hud').classList.remove('undan'); this.spel.pausad = false; this.spel.varld.pilar(null); setTimeout(() => { if (!this.oppet) ark.innerHTML = ''; }, 230); setTimeout(() => this.nasta(), 260); }
 
   ark_bygg(lys) {
-    const S = this.S, sim = this.spel.sim, fl = [...FLIKAR.map((f) => f[0]), 'mark'], ik = { kana: 'k-oppen', bad: 's-plaskdamm', service: 's-glass', dekor: 's-palm', mark: 'mark' }; if (lys && !fl.includes(lys)) this.flik = FLIKAR.find((f) => f[1].includes(lys))?.[0] || 'kana'; else if (lys) this.flik = lys;
+    const S = this.S, sim = this.spel.sim, fl = [...FLIKAR.map((f) => f[0]), 'mark'], ik = { kana: 'k-oppen', golv: 'g-stig', bad: 's-plaskdamm', service: 's-glass', dekor: 's-palm', mark: 'mark' }; if (lys && !fl.includes(lys)) this.flik = FLIKAR.find((f) => f[1].includes(lys))?.[0] || 'kana'; else if (lys) this.flik = lys;
     const extra = `<div class="flikar">${fl.map((f) => `<button class="${f === this.flik ? 'vald' : ''} ${this.nyaLas().some((k) => FLIKAR.find((q) => q[0] === f)?.[1].includes(k)) ? 'prick' : ''}" style="position:relative" data-a="flik" data-d="${f}">${bild(ik[f])}${t('f.' + f)}</button>`).join('')}</div>`;
     let inne;
     if (this.flik === 'mark') { const m = MARK[S.mark + 1], a = MARK[S.mark], y = (q) => (q[2] - q[0]) * (q[3] - q[1]); inne = m ? `<div class="post">${bild('mark')}<span class="tx">${t('b.mark')}<small>${t('b.markt', y(m) - y(a))}</small></span>${kn('mark', prislapp({ mynt: m[4] }, S.mynt >= m[4]), 'gron')}</div><p class="not">${t('b.markn', S.mark + 1, MARK.length)}</p>` : `<p class="not">${t('b.markslut')}</p>`; }
     else {
-      const l = FLIKAR.find((f) => f[0] === this.flik)[1]; inne = `<div class="rutnat">${l.map((k) => { const kan = KANOR[k], d = kan || SAKER[k], last = sim.last(k), ny = !last && this.nyaLas().includes(k), p = kan ? { mynt: kan.bas } : sim.kostnad(k); return `<button class="kort ${last ? 'last' : ''} ${k === lys ? 'lys' : ''}" data-a="valj" data-d="${k}">${ny ? `<span class="ny">${t('b.ny')}</span>` : ''}${bild((kan ? 'k-' : 's-') + k)}<span class="na">${namnPa(k)}</span>${last ? `<span class="pris last">${t('b.niva', last)}</span>` : kan ? `<small>${t('b.fran')}</small>${prislapp(p, S.mynt >= p.mynt)}` : `<small>${d.fint ? t('b.fint', d.fint) : t('b.intakt', d.intakt)}</small>${prislapp(p, sim.rad(p))}`}</button>`; }).join('')}</div>`;
+      const l = FLIKAR.find((f) => f[0] === this.flik)[1]; inne = `${this.flik === 'golv' ? `<p class="not" style="margin-top:0">${t('y.om')}</p>` : ''}<div class="rutnat">${l.map((k) => { const kan = KANOR[k], gv = GOLV[k], d = kan || gv || SAKER[k], last = sim.last(k), ny = !last && this.nyaLas().includes(k), p = kan ? { mynt: kan.bas } : gv ? { mynt: gv.pris } : sim.kostnad(k); return `<button class="kort ${last ? 'last' : ''} ${k === lys ? 'lys' : ''}" data-a="valj" data-d="${k}">${ny ? `<span class="ny">${t('b.ny')}</span>` : ''}${bild(this.ikon(k))}<span class="na">${namnPa(k)}</span>${last ? `<span class="pris last">${t('b.niva', last)}</span>` : kan ? `<small>${t('b.fran')}</small>${prislapp(p, S.mynt >= p.mynt)}` : gv ? `<small>${t('y.perruta')}</small>${prislapp(p, S.mynt >= p.mynt)}` : `<small>${d.fint ? t('b.fint', d.fint) : t('b.intakt', d.intakt)}</small>${prislapp(p, sim.rad(p))}`}</button>`; }).join('')}</div>`;
       this._sedda = l;
     }
     return [t('b.rub'), 'bygg', inne, extra];
@@ -106,8 +112,8 @@ export class Granssnitt {
     const S = this.S, sim = this.spel.sim, N = nivaData(S.niva), M = sim.mal(), nya = this.lasesUpp(S.niva + 2);
     return [t('m.rub', S.niva + 1), 'mal', `${M.map((m) => `<div class="post ${m.klar ? 'klar' : ''}">${bild(this.malBild(m))}<span class="tx">${this.malText(m)}${stapel(m.v, m.a)}<small>${this.malSiffra(m)}</small></span>${m.klar ? `<span class="bock">${G.bock}</span>` : kn('tillmal', t('m.visa'), 'aqua', m.typ)}</div>`).join('')}<div class="vinst"><b>${bild('mynt')}${tal(N.mynt)}</b><b>${bild('parla')}${N.parlor}</b></div>${sim.nivaVantar ? kn('taniva', t('m.hamta'), 'stor bred') : `${nya.length ? `<p class="mell" style="text-align:center">${t('m.nasta', S.niva + 2)}</p><div class="nytt">${nya.map((k) => `<div>${bild(this.ikon(k))}${this.nam(k)}</div>`).join('')}</div>` : ''}`}`];
   }
-  ikon(k) { return PERSONAL[k] ? 'p-' + k : (KANOR[k] ? 'k-' : 's-') + k; } nam(k) { return PERSONAL[k] ? t('p.' + k) : namnPa(k); }
-  lasesUpp(n) { return [...Object.keys(KANOR), ...Object.keys(SAKER), ...Object.keys(PERSONAL)].filter((k) => (KANOR[k] || SAKER[k] || PERSONAL[k]).niva === n && n > 1); }
+  ikon(k) { return PERSONAL[k] ? 'p-' + k : (KANOR[k] ? 'k-' : GOLV[k] ? 'g-' : 's-') + k; } nam(k) { return PERSONAL[k] ? t('p.' + k) : namnPa(k); }
+  lasesUpp(n) { return [...Object.keys(KANOR), ...Object.keys(GOLV), ...Object.keys(SAKER), ...Object.keys(PERSONAL)].filter((k) => (KANOR[k] || GOLV[k] || SAKER[k] || PERSONAL[k]).niva === n && n > 1); }
   malBild(m) { const [a, b] = m.typ.split(':'); return b ? this.ikon(b) : { kanor: 'k-oppen', gaster: 'gast', tjanat: 'mynt', egnaturer: 'aktur', ankor: 'anka-klassisk', fart: 'aktur', kittel: 'aktur', langd: 'k-oppen', personal: 'personal', mark: 'mark', inne: 'gast', fint: 's-flamingo', dagenskanor: 'dagens', uppgraderat: 'stjarna' }[a]; }
   ark_akval() { const l = this.S.kanor; return [t('a.valj'), 'aktur', l.length ? `${this.spel.akVarde() ? '' : `<p class="not">${t('a.vila', Math.ceil(this.spel.akVila() / 1000))}</p>`}${l.map((k) => `<div class="post">${bild('k-' + k.typ)}<span class="tx">${esc(k.namn || namnPa(k.typ))}<small>${Math.round(k.b.fart)} ${t('v.kmh')} · ${Math.round(k.b.langd)} ${t('v.meter')} · ${t('v.kittel')} ${dec(k.b.kittel)}</small></span>${kn('ak', t('o.ak'), 'gron', k.id)}</div>`).join('')}` : `<p class="not">${t('a.ingen')}</p>${kn('tillmal', t('h.bygg'), 'stor bred', 'kanor')}`]; }
   ark_personal() { const S = this.S, sim = this.spel.sim; return [t('p.rub'), 'personal', Object.keys(PERSONAL).map((k) => { const n = S.personal[k] || 0, m = PERSONAL[k].max, last = sim.last(k), p = sim.persPris(k); return `<div class="post">${bild('p-' + k)}<span class="tx">${t('p.' + k)} ${last ? '' : `${n}/${m}`}<small>${t('p.' + k + 't')}</small></span>${last ? `<span class="pris last">${t('b.niva', last)}</span>` : n >= m ? `<span class="bock">${G.bock}</span>` : kn('anstall', prislapp({ mynt: p }, S.mynt >= p), 'gron', k)}</div>`; }).join('')]; }
@@ -135,7 +141,7 @@ export class Granssnitt {
       bygg: () => { u.oppnaArk('bygg'); }, flik: (d) => { u.sett(); u.flik = d; u.oppnaArk('bygg', d); u.rita(true); }, mal: () => (sp.sim.nivaVantar ? u.gor.taniva() : u.oppnaArk('mal')), personal: ark1('personal'), gava: ark1('gava'), dagens: ark1('dagens'), ankor: ark1('ankor'), paus: ark1('paus'), sprak: ark1('sprak'), fler: ark1('fler'),
       vanner: () => { u.oppnaArk('vanner'); vanner.lista().then((l) => { u._v = l; if (u.oppet === 'vanner' && document.activeElement?.tagName !== 'INPUT') u.rita(); }); },
       butik: (d) => { stat8('butik', d === 'mynt' || d === 'parlor' ? 'raknare' : d || 'knapp'); u.oppnaArk('butik'); if (sp.startErbjudande()) stat('erbjudande_visat', { id: 'startpaket' }); },
-      valj: (k) => { u.sett(); const l = sp.sim.last(k); if (l) { u.besked(u.ikon(k), t('b.last', l, u.nam(k)), 'mal'); ljud('oj'); return; } const p = KANOR[k] ? { mynt: KANOR[k].bas } : sp.sim.kostnad(k); if (!KANOR[k] && !sp.sim.rad(p)) return sp.brist(p); u.stang(); KANOR[k] ? sp.bygge.kana(k) : sp.bygge.sak(k); },
+      valj: (k) => { u.sett(); const l = sp.sim.last(k); if (l) { u.besked(u.ikon(k), t('b.last', l, u.nam(k)), 'mal'); ljud('oj'); return; } if (GOLV[k]) { u.stang(); return sp.bygge.golv(k); } const p = KANOR[k] ? { mynt: KANOR[k].bas } : sp.sim.kostnad(k); if (!KANOR[k] && !sp.sim.rad(p)) return sp.brist(p); u.stang(); KANOR[k] ? sp.bygge.kana(k) : sp.bygge.sak(k); },
       mark: () => { const m = MARK[sp.sim.S.mark + 1]; if (!sp.sim.kopMark()) return sp.brist({ mynt: m[4] }); u.stang(); },
       tillmal: (d) => sp.tillMal(d), taniva: () => sp.taNiva(), akval: () => { const l = u.S.kanor; if (l.length === 1) sp.ak(l[0]); else u.oppnaArk('akval'); }, ak: (id) => { const k = u.S.kanor.find((q) => q.id === +id); u.stang(); if (k) sp.ak(k); },
       upp: () => { const o = u.arg; if (!sp.sim.uppgradera(o)) return sp.brist({ mynt: sp.sim.uppgPris(o) }); u.rita(); }, flytta: () => { const o = u.arg; u.stang(); sp.bygge.flytta(o); },
@@ -149,6 +155,7 @@ export class Granssnitt {
       lagg: async () => { const f = $('#vkod'), kod = vanner.kodUrLank(f.value) || f.value; const r = await vanner.laggTill(kod); u.besked('vanner', r.ok ? t('w.ok') : t({ egen: 'w.egen', full: 'w.full', nat: 'w.natlos' }[r.fel] || 'w.felkod')); if (r.ok) { u._v = r; ljud('fanfar'); u.rita(); } }, bortvan: async (k) => { const r = await vanner.taBort(k); if (r.ok) { u._v = vanner.cachad(); u.rita(); } },
       vax: (k) => { if (k === 'notis') notis.vaxla(!notis.notiserPa()); else ljudSatt(k, !ljudVal()[k]); u.rita(); }, guide: () => { u.stang(); sp.startaGuide(true); }, bytsprak: (l) => { sp.spara(); bytSprak(l); }, betyg: () => satteBetyg(), lank: (d) => oppna(`${WEB}spel/${d}.html`),
       spel: (id) => { const a = u._f.find((q) => String(q.id) === id); stat8('flerSpel', String(a.namn).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 30)); oppna(a.url || `https://apps.apple.com/app/id${id}?pt=129555837&ct=${STATS_APP}-flerspel&mt=8`); },
+      golvval: (k) => sp.bygge.golvVal(k), golvyta: (n) => { const k = Object.keys(GOLV)[n - 1]; sp.bygge.avbryt(); sp.bygge.golv(k); }, vagtill: (id) => { const o = sp.sim.obj.get(+id); u.stang(); if (o) sp.bygge.golv('stig', o); },
       avbryt: () => sp.bygge.avbryt(), vrid: () => sp.bygge.vrid(), klarbygg: () => sp.bygge.klar(), rittorn: () => sp.bygge.tornLage(), om: () => sp.bygge.om(), farg: (d) => sp.bygge.farg(+d), avak: () => sp.akt.slut(true),
       nastasteg: () => sp.guide?.nasta(), hoppa: () => sp.guide?.slut(true),
     };

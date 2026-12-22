@@ -1,0 +1,22 @@
+{
+  "music": {
+    "park": "music/park.m4a",
+    "aktur": "music/aktur.m4a"
+  },
+  "sfx": {
+    "plask": "sfx/plask.m4a",
+    "plums": "sfx/plums.m4a",
+    "fors": "sfx/fors.m4a",
+    "anka": "sfx/anka.m4a",
+    "bygg": "sfx/bygg.m4a",
+    "rita": "sfx/rita.m4a",
+    "vissla": "sfx/vissla.m4a",
+    "mynt": "sfx/mynt.m4a",
+    "kop": "sfx/kop.m4a",
+    "gava": "sfx/gava.m4a",
+    "klick": "sfx/klick.m4a",
+    "oj": "sfx/oj.m4a",
+    "fanfar": "sfx/fanfar.m4a",
+    "jubel": "sfx/jubel.m4a"
+  }
+}
