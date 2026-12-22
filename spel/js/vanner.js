@@ -135,6 +135,10 @@ export const vanner = {
       return this.cachad();
     } catch { return this.cachad(); }
   },
+  // kompisens kana, min delade kana och veckans kana
+  async kana(kod) { return anrop('GET', `/kana?id=${encodeURIComponent(this.id())}&kod=${siffror(kod)}`); },
+  async delaKana(kana, mynt) { return this.kod() ? anrop('POST', '/kana', { id: this.id(), kana, mynt }) : null; },
+  async vecka(v, kana) { if (!this.kod()) await this.reg(); return kana ? anrop('POST', '/vecka', { id: this.id(), v, kana }) : anrop('GET', `/vecka?id=${encodeURIComponent(this.id())}&v=${v}`); },
   cachad() {
     const c = lasJson('vanner');
     return c && Array.isArray(c.vanner) ? { kod: c.kod || this.kod(), vanner: c.vanner, t: c.t || 0, cachad: true } : null;

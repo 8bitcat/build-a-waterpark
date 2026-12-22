@@ -20,6 +20,8 @@
 // Tysta timmar 21–08 i mottagarens tid (spelens notisregel).
 // Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang (parkens nivå), streak, dagens resultat och när appen senast
 // hördes av. Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
+import { KANOR, BITAR, MARK, veckansKana, veckaNu, VECKMARK } from '../../spel/js/data.js';
+import { rakna } from '../../spel/js/kana.js';
 import { DurableObject } from 'cloudflare:workers';
 
 const APP_ID = '6850816303'; // App Store-id (Apple ID för Build a Water Park: Slide Sim i ASC)
@@ -112,6 +114,18 @@ function handelse(env) {
   return h.start <= h.end ? h : { ...HANDELSE };
 }
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
+
+// ---------- kanorna: servern räknar om dem med spelets egen kod, så att kitteln inte kan hittas på ----------
+const veckaOk = (v, nu) => [-7, 0, 7].some((d) => veckaNu(nu + d * DAG) === v) && Math.abs(nu) > 0;
+function kanaRen(k, mark = 4) {
+  if (!k || typeof k !== 'object' || !Object.hasOwn(KANOR, k.typ) || !Array.isArray(k.streck) || k.streck.length < 3 || k.streck.length > 121) return null;
+  const tal = (v, a, b) => { v = Math.round(+v); return Number.isFinite(v) && v >= a && v <= b ? v : null; }, x = tal(k.x, 0, 34), z = tal(k.z, 0, 42), h = tal(k.h, 3, 14), M = MARK[mark]; if (x === null || z === null || h === null) return null;
+  const streck = []; for (const p of k.streck) { const a = Math.round(+p?.[0] * 100) / 100, b = Math.round(+p?.[1] * 100) / 100; if (!(a >= M[0] && a <= M[2] && b >= M[1] && b <= M[3])) return null; streck.push([a, b]); }
+  if (Math.hypot(streck[0][0] - x - 1, streck[0][1] - z - 1) > 1.5) return null;
+  const bitar = (Array.isArray(k.bitar) ? k.bitar : []).slice(0, 3).filter((b, i, l) => Object.hasOwn(BITAR, b?.t) && +b.f > 0 && +b.f < 1 && l.findIndex((q) => q?.t === b.t) === i).map((b) => ({ t: b.t, f: Math.round(+b.f * 1000) / 1000 }));
+  const r = rakna(k.typ, h, streck, bitar); if (r.fel || !(r.kittel >= 0)) return null;
+  return { typ: k.typ, x, z, h, farg: tal(k.farg, 0, 11) ?? 0, n: tal(k.n, 1, 5) ?? 1, streck, bitar, kittel: Math.round(r.kittel * 100) / 100 };
+}
 
 // ---------- tvätt av indata ----------
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0)));
@@ -241,6 +255,11 @@ export default {
         return new Response(landning(kod), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
       }
       if (sok === '/handelse') return svar(handelse(env));
+      if (sok === '/kana' || sok === '/vecka') {
+        const id = url.searchParams.get('id') || ''; if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id' }, 400);
+        if (sok === '/kana') { const kod = url.searchParams.get('kod') || ''; return svar(KOD_RE.test(kod) ? await hub.kana(id, kod) : { ok: false, fel: 'kod' }); }
+        const v = url.searchParams.get('v') || ''; return svar(veckaOk(v, nu) ? await hub.vecka(id, v) : { ok: false, fel: 'vecka' });
+      }
       if (sok === '/vanner') {
         const id = url.searchParams.get('id') || '', dag = url.searchParams.get('dag') || '';
         if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', kod: null, vanner: [] }, 400);
@@ -316,6 +335,15 @@ export default {
       if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, r.stjarnor, r.push));
       return svar({ ok: true });
     }
+    if (sok === '/kana') {
+      const k = kanaRen(d.kana); if (!k) return svar({ ok: false, fel: 'kana' });
+      return svar(await hub.delaKana(id, JSON.stringify(k), heltal(d.mynt, 0, 999), nu));
+    }
+    if (sok === '/vecka') {
+      const v = String(d.v || ''); if (!veckaOk(v, nu)) return svar({ ok: false, fel: 'vecka' });
+      const m = veckansKana(v), k = kanaRen({ ...d.kana, typ: m.typ, h: m.h, x: m.x, z: m.z, bitar: [] }, VECKMARK); if (!k) return svar({ ok: false, fel: 'kana' });
+      return svar(await hub.veckaIn(id, v, k.kittel, nu));
+    }
     if (sok === '/lana') {
       const h = d.hjalte == null ? null : hjalteRen(d.hjalte);
       if (d.hjalte != null && !h) return svar({ ok: false, fel: 'hjalte' });
@@ -358,7 +386,10 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS tack (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
         klass TEXT NOT NULL, hjalte TEXT, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0);
-      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);`);
+      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);
+      CREATE TABLE IF NOT EXISTS kanor (kod TEXT PRIMARY KEY, kana TEXT NOT NULL, mynt INTEGER NOT NULL, t INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS vecka (v TEXT NOT NULL, kod TEXT NOT NULL, kittel REAL NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (v, kod));
+      CREATE INDEX IF NOT EXISTS vecka_topp ON vecka (v, kittel);`);
   }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
@@ -410,11 +441,11 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.lan_namn, s.lan_klass, s.lan_niva
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.lan_namn, s.lan_klass, s.lan_niva, (SELECT 1 FROM kanor k WHERE k.kod = s.kod) AS kana
       FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
       kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak,
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
-      inne: nu - s.sedd < INNE,
+      inne: nu - s.sedd < INNE, kana: !!s.kana,
       lanad: s.lan_klass ? { namn: s.lan_namn, klass: s.lan_klass, niva: s.lan_niva } : null,
     }));
   }
@@ -471,6 +502,31 @@ export class Hub extends DurableObject {
     }
     return { ok: true, namn: jag.namn, stjarnor: s, push };
   }
+  // min bästa kana, som kompisarna får åka
+  delaKana(id, kana, mynt, nu) {
+    const jag = this.jag(id, nu, false); if (!jag) return { ok: false, fel: 'id' };
+    const f = this.rad('SELECT kana, mynt, t FROM kanor WHERE kod = ?', jag.kod); if (f && f.kana === kana && f.mynt === mynt) return { ok: true };
+    if (f && nu - f.t < 5000) return { ok: false, fel: 'grans' };
+    this.sql.exec('INSERT INTO kanor (kod, kana, mynt, t) VALUES (?, ?, ?, ?) ON CONFLICT (kod) DO UPDATE SET kana = excluded.kana, mynt = excluded.mynt, t = excluded.t', jag.kod, kana, mynt, nu); return { ok: true };
+  }
+  kana(id, kod) {
+    const jag = this.jag(id, 0, false); if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    const r = this.rad('SELECT k.kana, k.mynt, s.namn FROM kanor k JOIN spelare s ON s.kod = k.kod WHERE k.kod = ?', kod); return r ? { ok: true, namn: r.namn, mynt: r.mynt, kana: JSON.parse(r.kana) } : { ok: false, fel: 'ingen' };
+  }
+  // veckans kana: högst kittel vinner, bara ens bästa räknas
+  veckaIn(id, v, kittel, nu) {
+    const jag = this.jag(id, nu, false); if (!jag) return { ok: false, fel: 'id' };
+    const f = this.rad('SELECT kittel FROM vecka WHERE v = ? AND kod = ?', v, jag.kod); if (!f || kittel > f.kittel) this.sql.exec('INSERT INTO vecka (v, kod, kittel, t) VALUES (?, ?, ?, ?) ON CONFLICT (v, kod) DO UPDATE SET kittel = excluded.kittel, t = excluded.t', v, jag.kod, kittel, nu);
+    return { ...this.vecka(id, v), kittel };
+  }
+  vecka(id, v) {
+    const jag = this.jag(id, 0, false), antal = this.rad('SELECT COUNT(*) AS n FROM vecka WHERE v = ?', v).n, min = jag && this.rad('SELECT kittel, t FROM vecka WHERE v = ? AND kod = ?', v, jag.kod);
+    const lista = this.rader('SELECT w.kod, w.kittel, s.namn FROM vecka w JOIN spelare s ON s.kod = w.kod WHERE w.v = ? ORDER BY w.kittel DESC, w.t LIMIT 20', v).map((r, i) => ({ plats: i + 1, namn: r.namn, kittel: r.kittel, jag: !!jag && r.kod === jag.kod }));
+    const plats = min ? this.rad('SELECT COUNT(*) AS n FROM vecka WHERE v = ? AND (kittel > ? OR (kittel = ? AND t < ?))', v, min.kittel, min.kittel, min.t).n + 1 : null;
+    if (min && plats > 20) lista.push({ plats, namn: jag.namn, kittel: min.kittel, jag: true });
+    return { ok: true, v, antal, plats, lista };
+  }
   // hjälten som spelaren lånar ut till vännerna (null = ingen)
   lana(id, h, nu) {
     const jag = this.jag(id, nu);
@@ -504,6 +560,8 @@ export class Hub extends DurableObject {
     if (r) {
       this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod);
       this.sql.exec('DELETE FROM tack WHERE till = ? OR fran = ?', r.kod, r.kod);
+      this.sql.exec('DELETE FROM kanor WHERE kod = ?', r.kod);
+      this.sql.exec('DELETE FROM vecka WHERE kod = ?', r.kod);
       this.sql.exec('DELETE FROM spelare WHERE id = ?', id);
     }
     return { ok: true };
@@ -513,6 +571,8 @@ export class Hub extends DurableObject {
   rensa(nu) {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM tack WHERE till IN (SELECT kod FROM spelare WHERE sedd < ?) OR fran IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
+    this.sql.exec('DELETE FROM kanor WHERE kod IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM);
+    this.sql.exec('DELETE FROM vecka WHERE t < ?', nu - 35 * DAG);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
     this.sql.exec('DELETE FROM tack WHERE hamtad = 1 AND t < ?', nu - 2 * DAG);
   }

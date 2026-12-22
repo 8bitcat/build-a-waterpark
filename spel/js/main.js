@@ -5,6 +5,7 @@ import { Granssnitt, bild } from './ui.js';
 import { Bygge } from './bygge.js';
 import { Aktur } from './aktur.js';
 import { Guide } from './guide.js';
+import { Arena } from './arena.js';
 import { KANOR, SAKER, PERSONAL, DAGLIGA, ANKOR, MARK, dagensFynd } from './data.js';
 import { t, tal, dec } from './i18n.js';
 import * as butik from './shop.js';
@@ -21,7 +22,7 @@ class Spel {
   constructor() {
     const sparad = minne.las(SPARFIL), S = Object.assign(nyttSpel(), sparad || {}); S.fest ||= 0; S.idag ||= { dag: '', n: 0 }; S.takt ||= 0; this.ny = !sparad; this.bortaMs = sparad ? Date.now() - S.t : 0;
     this.pausad = false; this.brister = 0; this.akt = { pa: false }; this.bygge = { pa: null }; this.akKlar = 0;
-    this.sim = new Sim(S, (n, d) => this['vid_' + n]?.(d)); this.varld = new Varld(document.getElementById('park'), this.sim); this.bygge = new Bygge(this); this.akt = new Aktur(this.varld, this.sim, (n, d) => this['ak_' + n]?.(d)); this.ui = new Granssnitt(this);
+    this.sim = new Sim(S, (n, d) => this['vid_' + n]?.(d)); this.varld = new Varld(document.getElementById('park'), this.sim); this.bygge = new Bygge(this); this.akt = new Aktur(this.varld, this.sim, (n, d) => this['ak_' + n]?.(d)); this.ui = new Granssnitt(this); this.arena = new Arena(this);
     this.varld.pa.tryck = (p) => this.tryck(p); this.nySession(); butik.koppla({ ge: (k) => this.ge(k), har: (id) => S.tx.includes(id), bokford: (id) => { S.tx.push(id); this.spara(); }, ager: (k) => this.ager(k) }); butik.oppnaButiken((k) => { if (k) this.ui.besked('butik', t('i.' + k)); if (this.ui.oppet === 'butik') this.ui.rita(); });
     // parken ska leva redan vid start: kör fram gästerna tyst
     if (!this.ny) for (let i = 0; i < 260; i++) this.sim.steg(.25); this.tyst = false;
@@ -115,15 +116,15 @@ class Spel {
   taNiva() {
     const S = this.sim.S, N = this.sim.taNiva(); if (!N) return; this.ui.stang(); const nya = this.ui.lasesUpp(S.niva + 1); this.spara();
     this.ui.visa(`${bild('pokal', 'stor-bild')}<h2>${t('m.niva', S.niva + 1)}</h2><div class="vinst"><b>${bild('mynt')}${tal(N.mynt)}</b><b>${bild('parla')}${N.parlor}</b></div>${nya.length ? `<p>${t('m.nytt')}</p><div class="nytt">${nya.map((k) => `<div>${bild(this.ui.ikon(k))}${this.ui.nam(k)}</div>`).join('')}</div>` : ''}<button class="kn stor bred" data-a="rut" data-d="${nya[0] || ''}">${nya[0] ? t('m.prova') : t('q.fortsatt')}</button>`, { ljud: 'fanfar', fest: 1 }).then((r) => {
-      this.ui.flyg('mynt', r.x, r.y, 10); this.ui.flyg('parla', r.x, r.y, 5); if (gladStund('niva', S.dagar)) return; if (r.v) setTimeout(() => (PERSONAL[r.v] ? this.ui.oppnaArk('personal') : this.tillMal('typ:' + r.v)), 700);
+      this.ui.flyg('mynt', r.x, r.y, 10); this.ui.flyg('parla', r.x, r.y, 5); if (this.arena.bjudProv()) return; if (gladStund('niva', S.dagar)) return; if (r.v) setTimeout(() => (PERSONAL[r.v] ? this.ui.oppnaArk('personal') : this.tillMal('typ:' + r.v)), 700);
     });
   }
   // ---------- åkturen ----------
   akVila() { return Math.max(0, (this.sim.S.akT || 0) + 9e4 - Date.now()); }
   akVarde() { return this.akVila() <= 0; }
-  ak(k) {
+  ak(k, o) {
     if (this.akt.pa || !k?.b?.p.length) return; this.ui.stang(); const tn = document.getElementById('tona'); tn.classList.add('tom'); tn.classList.remove('bort'); ljud('vissla'); musik('aktur'); document.getElementById('hud').classList.add('undan'); this.fullt = this.akVarde();
-    setTimeout(() => { const v = Math.max(1, Math.round(this.sim.akpris(k) * .45 * this.sim.mult * (this.fullt ? 1 : .2))); this.akt.start(k, v, this.fullt && Math.random() < .3 && Object.keys(this.sim.S.ankor).length < ANKOR.length, { ring: this.sim.S.ring || 0, skugga: k.sk?.length > 4 ? k.sk : null }); tn.classList.add('bort'); }, 210);
+    setTimeout(() => { const v = Math.max(1, Math.round(this.sim.akpris(k) * .45 * this.sim.mult * (this.fullt ? 1 : .2))); this.akt.start(k, o ? 1 : v, !o && this.fullt && Math.random() < .3 && Object.keys(this.sim.S.ankor).length < ANKOR.length, { ring: this.sim.S.ring || 0, skugga: k.sk?.length > 4 ? k.sk : null, fro: o?.fro }); tn.classList.add('bort'); }, 210);
   }
   ak_ankmodell() { const m = gorAnka('klassisk').nat(); m.castShadow = false; return m; }
   ak_start() { const l = document.getElementById('lage'); l.innerHTML = `<div class="akhud"><div class="fartvind"></div><div class="rakn">${bild('mynt')}<b>0</b></div><span class="stapel"><i style="width:0;transition:none"></i></span><button class="stang" data-a="avak" aria-label="${t('a.stang')}"></button><div class="drahar">${t('a.dra')}</div><div class="kmh">0<small> ${t('v.kmh')}</small></div></div>`; l.querySelector('.stang').innerHTML = '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 4l14 14M18 4L4 18" stroke="#0a4a66" stroke-width="5" stroke-linecap="round"/></svg>'; this.dr = l.querySelector('.drahar'); this.kmh = l.querySelector('.kmh'); this.akn = l.querySelector('.rakn b'); this.st = l.querySelector('.stapel i'); this.vind = l.querySelector('.fartvind'); }
@@ -136,8 +137,8 @@ class Spel {
   ak_anka() { ljud('anka'); }
   ak_plask() { forsLjud(null); ljud('plask'); ljud('jubel', .5); }
   ak_slut(d) {
-    forsLjud(null); musik('park'); document.getElementById('lage').innerHTML = ''; document.getElementById('hud').classList.remove('undan'); const S = this.sim.S; if (d.avbruten) { stat('tur_avbruten', { typ: d.k.typ }); this.guide?.akt(); return; }
-    S.egnaturer++; if (this.fullt) S.akT = Date.now(); const v = this.akt.varde, bas = Math.max(5, v * 5), alla = d.tagna === d.antal && d.antal > 0, forsta = S.egnaturer === 1, k = d.k, st = !d.antal ? 1 : alla ? 3 : d.tagna >= d.antal * .75 ? 2 : d.tagna >= d.antal * .4 ? 1 : 0, eget = (k.rek === undefined || d.tagna > k.rek), forut = k.rek, sum = d.tagna * v + bas + (alla ? bas * 2 : 0) + d.rader * v * 2 + d.knuffar * 10 + (forsta ? 100 : 0), b = d.k.b, rek = b.fart > (S.rekord || 0); if (rek) S.rekord = b.fart; S.mynt += sum; S.tjanat += sum; if (eget) { k.rek = d.tagna; k.sk = d.logg.slice(0, 160); } k.st = Math.max(k.st || 0, st); stat('egen_tur', { n: S.egnaturer, st }); if (S.egnaturer === 1) stat('forsta_beloning');
+    forsLjud(null); musik('park'); document.getElementById('lage').innerHTML = ''; if (this.arena.pa) { this.arena.klar(d); return; } document.getElementById('hud').classList.remove('undan'); const S = this.sim.S; if (d.avbruten) { stat('tur_avbruten', { typ: d.k.typ }); this.guide?.akt(); return; }
+    S.egnaturer++; if (this.fullt) S.akT = Date.now(); const v = this.akt.varde, bas = Math.max(5, v * 5), alla = d.tagna === d.antal && d.antal > 0, forsta = S.egnaturer === 1, k = d.k, st = !d.antal ? 1 : alla ? 3 : d.tagna >= d.antal * .75 ? 2 : d.tagna >= d.antal * .4 ? 1 : 0, eget = (k.rek === undefined || d.tagna > k.rek), forut = k.rek, sum = d.tagna * v + bas + (alla ? bas * 2 : 0) + d.rader * v * 2 + d.knuffar * 10 + (forsta ? 100 : 0), b = d.k.b, rek = b.fart > (S.rekord || 0); if (rek) S.rekord = b.fart; S.mynt += sum; S.tjanat += sum; if (eget) { k.rek = d.tagna; k.sk = d.logg.slice(0, 160); this.arena.dela(); } k.st = Math.max(k.st || 0, st); stat('egen_tur', { n: S.egnaturer, st }); if (S.egnaturer === 1) stat('forsta_beloning');
     this.ui.vm = S.mynt - sum; const nara = !forsta && k.st < 3; this.guide && (this.guide.vila = true); this.ui.visa(`${bild('aktur', 'stor-bild')}<h2>${t(forsta ? 'a.forsta' : alla ? 'a.alla' : eget && forut !== undefined ? 'a.rekord' : 'a.klart')}</h2>${this.ui.stjarnor(st)}<div class="varden" style="grid-template-columns:1fr 1fr 1fr"><div>${Math.round(b.fart)}<small>${t('v.kmh')}</small></div><div>${d.tagna}/${d.antal}<small>${t('a.mynt')}</small></div><div>${dec(d.tid)}<small>${t('a.tid')}</small></div></div>${forut === undefined ? '' : `<p class="not">${t('a.basta', k.rek, d.antal)}</p>`}<div class="vinst"><b>${bild('mynt')}+${tal(sum)}</b></div>${nara ? `<button class="kn gron stor bred" data-a="rut" data-d="igen">${t('a.igen')}</button>` : ''}<button class="kn ${nara ? 'sand' : 'stor'} bred" data-a="rut">${t('m.hamta')}</button>${forsta || nara ? '' : `<button class="kn aqua bred" data-a="rut" data-d="igen">${t('a.igen')}</button>`}`, { ljud: 'fanfar', fest: 1 }).then((r) => {
       this.ui.flyg('mynt', r.x, r.y, 12); this.spara(); if (r.v === 'igen') { setTimeout(() => this.ak(d.k), 300); return; } if (d.anka) setTimeout(() => this.ankfynd(this.sim.taAnka(null, true), { x: innerWidth / 2, y: innerHeight / 2 }), 500);
       if (this.guide?.igang) { this.guide.akt(); return; } if (S.egnaturer >= 2 && notis.kanFraga()) this.fragaNotis(); else if (alla || rek) gladStund('akt', S.dagar);

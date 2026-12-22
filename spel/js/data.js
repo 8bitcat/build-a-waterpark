@@ -105,6 +105,11 @@ export const ANKOR = [
 export const TRIVS = { klassisk: 'oppen', kapten: 'barnpool', snorkel: 'vagpool', blomma: 'flod', solis: 'bubbel', mint: 'barnpool', kock: 'oppen', randig: 'ror', pirat: 'vagpool', cowboy: 'flotte', party: 'bubbel', groda: 'flod', viking: 'flotte', trollkarl: 'ror', bi: 'flod', drottning: 'bubbel', haj: 'vagpool', astronaut: 'stup', ninja: 'stup', enhorning: 'ragnbage', robot: 'ror', guld: 'puckel', spoke: 'ror', regnbage: 'ragnbage' };
 const fro = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; return (h ^ (h >>> 15)) >>> 0; };
 export { fro };
+// Veckans kana: samma torn, höjd och kantyp för alla. Veckan är ISO-veckan i UTC. Används även av servern.
+export const VECKMARK = 2;
+export function veckaNu(t = Date.now()) { const d = new Date(t); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); const j = Date.UTC(d.getUTCFullYear(), 0, 1); return `${d.getUTCFullYear()}-W${String(Math.ceil(((d - j) / 864e5 + 1) / 7)).padStart(2, '0')}`; }
+export const veckaKvar = (t = Date.now()) => 8 - (new Date(t).getUTCDay() || 7);
+export function veckansKana(v) { const h = fro('vecka' + v), typ = ['oppen', 'ror', 'flotte', 'stup', 'puckel'][h % 5]; return { typ, h: 8 + (h >>> 5) % 6, x: 7 + (h >>> 9) % 20, z: 18 + (h >>> 14) % 6, farg: (h >>> 18) % 6 }; }
 // Dagens fynd i butiken: en färg, en badring eller en anka man saknar → { k, parlor } eller null
 export function dagensFynd(dag, S) {
   const l = [8, 9, 10, 11].map((i) => ['farg' + i, 45]).concat([1, 2, 3, 4].map((i) => ['ring' + i, 30]), ANKOR.map((a) => ['anka-' + a[0], [0, 30, 45, 60][a[3]]])).filter(([k]) => !(k.startsWith('anka-') ? S.ankor[k.slice(5)] : S.agda?.[k]));

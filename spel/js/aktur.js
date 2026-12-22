@@ -31,7 +31,7 @@ export class Aktur {
   // punkt på banan: s = meter från toppen, u = sidled −1…1, h = höjd över botten
   punkt(s, u, h) { const i = klamp(s / .5, 0, this.r.length - 1.001), n = Math.floor(i), f = i - n, a = this.r[n], b = this.r[n + 1], L = (x, y) => x.clone().lerp(y, f), v = u * this.vid; const p = L(a.p, b.p), sid = L(a.s, b.s).normalize(), upp = L(a.u, b.u).normalize(), fram = L(a.t, b.t).normalize(); const ner = sid.clone().multiplyScalar(-Math.sin(v)).addScaledVector(upp, Math.cos(v)); p.addScaledVector(sid, Math.sin(v) * this.R).addScaledVector(upp, (1 - Math.cos(v)) * this.R - .1).addScaledVector(ner, h); return { p, upp: ner, fram, sid }; }
   laggMynt(anka) {
-    this.mynt = []; const L = this.b.langd; let u = 0, fas = Math.random() * 6;
+    this.mynt = []; const L = this.b.langd; let u = 0, fas = this.o.fro ? this.o.fro * 2.1 : Math.random() * 6;
     for (let s = 5; s < L - 3; s += 5.2) { fas += 1.15; const u2 = Math.sin(fas) * .72; const g = this.grupp.length; let n = 0; for (let j = 0; j < 5 && s + j * .62 < L - 2; j++) { this.mynt.push({ s: s + j * .62, u: u + (u2 - u) * j / 4, g }); n++; } this.grupp.push({ n, t: 0 }); u = u2; }
     if (anka) { const m = this.mynt[Math.floor(this.mynt.length * .7)]; if (m) { m.anka = 1; this.grupp[m.g].n--; } }
     const f = new Form(); f.cyl(0xffc93c, 0, -.03, 0, .15, .06, .15, 12, Math.PI / 2); f.cyl(0xfff0a8, 0, -.035, 0, .09, .07, .09, 10, Math.PI / 2); const g = f.geo(); g.translate(0, 0, 0);

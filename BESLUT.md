@@ -37,3 +37,4 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - 22 dec (Carl): «går det att ha både mig och low?» Ja, samma modeller ritas i båda. Rekommenderat val: båda i bygge 1.0 (4) med Grafik Mid/Low i menyn, Mid som förval och Low automatiskt om telefonen inte orkar.
 - 22 dec, bygge 4: u1–u7, m1–m8, a4 (gästen framför åker långsammare och knuffas), a5, a7 (repris från den fria sidan), s2 (eget spöke), s4, p2, p4, p6 klara och provkörda.
 - 22 dec, bygge 4: a6 (flaggor, lampor, strålar, guldkant per nivå), a8 (våta fotspår, zz i solstolen), a9 (kväll 100 s av 7 min), a10 (badvakten räddar en anka), s7 (regn och värmebölja 45 s, var 4–7 min) klara.
+- 22 dec, bygge 4: s3 klar: tunnel (nivå 3), hopp (nivå 5), virvel (nivå 7), en av varje per kana, dras längs kanan. Pris från 120, 260 och 520 mynt.

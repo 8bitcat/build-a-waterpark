@@ -22,7 +22,7 @@ function gras(v) {
 const lasLag = () => { try { return localStorage.getItem('wp_lag') === '1'; } catch { return false; } };
 export class Varld {
   constructor(duk, sim) {
-    this.sim = sim; this.duk = duk;
+    this.sim = this.egen = sim; this.duk = duk;
     const r = this.r = new T.WebGLRenderer({ canvas: duk, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = .92; r.outputColorSpace = T.SRGBColorSpace;
     const s = this.scen = new T.Scene(); s.background = new T.Color(0x9fe0f7); s.fog = new T.Fog(0x9fe0f7, 70, 170);
@@ -106,6 +106,13 @@ export class Varld {
     this.stam.synka(); this.r.shadowMap.needsUpdate = true; if (HIGH) gras(this);
   }
   nyAnka() { const m = gorAnka('klassisk').nat(); m.scale.setScalar(.8); return m; }
+  // byt till en annan park (arenan) utan att bygga om den egna; null = tillbaka
+  bytPark(sim) {
+    const syn = (u, v) => { for (const f of u.nat.values()) f.g.visible = v; for (const m of [...u.ankM.values(), ...u.skrM.values()]) m.visible = v; if (u.gm) u.gm.visible = v; };
+    if (sim) { this.und = { nat: this.nat, gm: this.gm, ankM: this.ankM, skrM: this.skrM, sim: this.sim, mal: this.mal.clone(), avst: this.avst, gir: this.gir }; syn(this.und, false); this.nat = new Map(); this.ankM = new Map(); this.skrM = new Map(); this.gm = null; }
+    else { if (!this.und) return; for (const f of this.nat.values()) this.bort(f.g); if (this.gm) this.bort(this.gm); const u = this.und; this.und = null; Object.assign(this, { nat: u.nat, gm: u.gm, ankM: u.ankM, skrM: u.skrM, avst: u.avst, gir: u.gir }); this.mal.copy(u.mal); syn(u, true); }
+    this.sim = this.gub.sim = sim || this.egen; this._m = this._fm = undefined; this.byggt = []; this.till = null; if (sim) this.synka(); else { this.marken(); this.stam.synka(); }
+  }
   bort(g) { this.scen.remove(g); g.traverse((n) => { n.geometry?.dispose(); }); }
   // ---------- skissen när man bygger ----------
   spoke(g, ok) { this.ingenSpoke(); if (!g) return; this.sp = g; this.scen.add(g); this.spFarg(ok); }
