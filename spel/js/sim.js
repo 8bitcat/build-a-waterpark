@@ -207,7 +207,7 @@ export class Sim {
     this.tid += dt; const S = this.S;
     // nya gäster
     this.spawnT -= dt;
-    if (this.spawnT <= 0 && this.obj.size && (S.kanor.length || S.saker.some((s) => SAKER[s.typ].slag === 'bad'))) { this.spawnT = Math.max(.55, 85 / this.tackning) * mellan(.6, 1.3); if (this.gaster.length < this.tackning) this.nyGast(); }
+    if (this.spawnT <= 0 && this.obj.size && (S.kanor.length || S.saker.some((s) => SAKER[s.typ].slag === 'bad'))) { const T = Math.min(110, this.tackning * (S.fest > Date.now() ? 1.6 : 1)); this.spawnT = Math.max(.4, 85 / T) * mellan(.6, 1.3); if (this.gaster.length < T) this.nyGast(); }
     for (const k of S.kanor) this.stegKana(k, dt);
     for (let i = this.gaster.length - 1; i >= 0; i--) { const g = this.gaster[i]; g.gar = 0; this.stegGast(g, dt); if (g.borta) this.gaster.splice(i, 1); }
     this.stegFolk(dt);

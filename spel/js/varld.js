@@ -9,7 +9,7 @@ export class Varld {
   constructor(duk, sim) {
     this.sim = sim; this.duk = duk;
     const r = this.r = new T.WebGLRenderer({ canvas: duk, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.18; r.outputColorSpace = T.SRGBColorSpace;
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = .92; r.outputColorSpace = T.SRGBColorSpace;
     const s = this.scen = new T.Scene(); s.background = new T.Color(0x9fe0f7); s.fog = new T.Fog(0x9fe0f7, 70, 170);
     this.kam = new T.PerspectiveCamera(34, 1, .15, 400); this.mal = V(18, 0, 36); this.avst = 30; this.gir = 0; this.lut = .92; this.till = null; this.fri = true;
     this.himmel = new T.HemisphereLight(0xe4f6ff, 0xd9b98a, 1.75); s.add(this.himmel);
@@ -25,7 +25,7 @@ export class Varld {
     const f = new Form(), slump = (() => { let a = 7; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
     // ön: tre rundade skivor
     const oe = (r, y, h, c, n = 40) => { const s = new T.Shape(); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = 1 + .05 * Math.sin(a * 3 + 1) + .035 * Math.sin(a * 7), x = Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), .55) * (W / 2 + r) * b, z = Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), .55) * (D / 2 + r) * b; i ? s.lineTo(x, z) : s.moveTo(x, z); } f.lagg(new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }), c, W / 2, y + h, D / 2 + 1, Math.PI / 2); };
-    oe(10, -1.4, .62, 0x7fdce8); oe(7.5, -1.2, .75, 0xf0dca8); oe(5.5, -.9, .82, 0xf8e8bd);
+    oe(10, -1.4, .62, 0x7fdce8); oe(7.5, -1.2, .75, 0xf0dca8); oe(5.5, -.9, .8, 0x8fd66a);
     // entrén: brygga, port och biljettkur
     const ex = ENTRE.x + .5; for (let i = 0; i < 22; i++) f.lada(i % 2 ? 0xd9a066 : 0xcb9157, ex, -.1, D + .4 + i * .55, 3.6, .14, .5); for (const x of [-1.9, 1.9]) for (let i = 0; i < 5; i++) { f.cyl(0xb97d48, ex + x, -1.6, D + 1 + i * 2.7, .13, 2.4, .13, 6); f.klot(0xfffaf0, ex + x, .86, D + 1 + i * 2.7, .16, 0); if (i < 4) f.strut(0xfffaf0, V(ex + x, .6, D + 1 + i * 2.7), V(ex + x, .6, D + 3.7 + i * 2.7), .035, 4); }
     for (const x of [-2.1, 2.1]) { f.cyl(0xff7a59, ex + x, 0, D - .2, .26, 3.1, .22, 9); for (let i = 0; i < 3; i++) f.cyl(0xfffaf0, ex + x, .45 + i, D - .2, .27, .35, .25, 9); f.klot(0xffc93c, ex + x, 3.3, D - .2, .34, 1); }
@@ -98,9 +98,11 @@ export class Varld {
   plask(x, y, z, n = 22) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 2.4; this.part(x, y, z, Math.cos(a) * v, 2.5 + Math.random() * 3.4, Math.sin(a) * v, .75, Math.random() < .5 ? 0xffffff : 0x9fe8ff, 1 + Math.random() * .9); } }
   puff(x, y, z, w = 1, n = 18) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283; this.part(x + Math.cos(a) * w, y + .15, z + Math.sin(a) * w, Math.cos(a) * 1.6, .7 + Math.random(), Math.sin(a) * 1.6, .6, 0xfff3d8, 2 + Math.random() * 1.6, .5); } }
   konfetti(x, y, z, n = 60) { const c = [0xff5a5f, 0xffc93c, 0x3ddc97, 0x2f9bff, 0xb07bff]; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = Math.random() * 3.2; this.part(x, y, z, Math.cos(a) * v, 4 + Math.random() * 5, Math.sin(a) * v, 1.7, c[i % 5], 1.2, 6); } }
+  // panelen längst ner täcker en bit av parken: flytta upp bilden lika mycket
+  skiftaVy(dt) { const h = this.fri ? (document.querySelector('#lage .panel')?.offsetHeight || document.querySelector('#ark.lag .ark')?.offsetHeight || 0) / 2 : 0; this.sk = (this.sk || 0) + (h - (this.sk || 0)) * Math.min(1, dt * 8); const w = innerWidth, H = innerHeight; if (this.sk > 1) this.kam.setViewOffset(w, H, 0, this.sk, w, H); else if (this.kam.view) this.kam.clearViewOffset(); }
   // ---------- varje bild ----------
   rita(dt, t, akt) {
-    TID.value = t; const k = this.kam;
+    TID.value = t; const k = this.kam; this.skiftaVy(dt);
     if (this.till && this.fri) { const u = 1 - Math.exp(-dt * 5); this.mal.x += (this.till.x - this.mal.x) * u; this.mal.z += (this.till.z - this.mal.z) * u; this.avst += (this.till.avst - this.avst) * u; if (Math.hypot(this.till.x - this.mal.x, this.till.z - this.mal.z) < .05 && Math.abs(this.till.avst - this.avst) < .1) this.till = null; }
     else if (this.P.size === 0 && (this.fartX || this.fartZ)) { this.mal.x += this.fartX * dt; this.mal.z += this.fartZ * dt; const b = Math.exp(-dt * 5); this.fartX *= b; this.fartZ *= b; if (Math.hypot(this.fartX, this.fartZ) < .1) this.fartX = this.fartZ = 0; this.inom(); }
     if (this.fri) { const lut = .74 + Math.min(.3, (this.avst - 12) / 130), h = Math.sin(lut) * this.avst, l = Math.cos(lut) * this.avst; k.position.set(this.mal.x + Math.sin(this.gir) * l, h, this.mal.z + Math.cos(this.gir) * l); k.lookAt(this.mal.x, .6, this.mal.z); }

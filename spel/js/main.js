@@ -1,0 +1,128 @@
+// Startar parken, sparar den och binder ihop världen, gränssnittet, köpen och åkturen.
+import { Sim, nyttSpel, dagNu } from './sim.js';
+import { Varld, gorAnka } from './varld.js';
+import { Granssnitt, bild } from './ui.js';
+import { Bygge } from './bygge.js';
+import { Aktur } from './aktur.js';
+import { Guide } from './guide.js';
+import { KANOR, SAKER, PERSONAL, DAGLIGA, ANKOR } from './data.js';
+import { t, tal, dec } from './i18n.js';
+import * as butik from './shop.js';
+import * as notis from './notify.js';
+import { gladStund } from './rate.js';
+import { startaUppdatering } from './appupdate.js';
+import { ljud, musik, forsLjud, vackLjud } from './ljud.js';
+import { FRAGA, stat, stat8, minne, skaka } from './telefon.js';
+import { VERSION, STATS_APP } from './config.js';
+
+const SPARFIL = 'park', ENG = ['allt', 'solpass', 'startpaket'], DYGN = 864e5;
+class Spel {
+  constructor() {
+    const sparad = minne.las(SPARFIL), S = Object.assign(nyttSpel(), sparad || {}); S.fest ||= 0; S.idag ||= { dag: '', n: 0 }; S.takt ||= 0; this.ny = !sparad; this.bortaMs = sparad ? Date.now() - S.t : 0;
+    this.pausad = false; this.brister = 0; this.akt = { pa: false }; this.bygge = { pa: null }; this.akKlar = 0;
+    this.sim = new Sim(S, (n, d) => this['vid_' + n]?.(d)); this.varld = new Varld(document.getElementById('park'), this.sim); this.bygge = new Bygge(this); this.akt = new Aktur(this.varld, this.sim, (n, d) => this['ak_' + n]?.(d)); this.ui = new Granssnitt(this);
+    this.varld.pa.tryck = (p) => this.tryck(p); this.nySession(); butik.koppla({ ge: (k) => this.ge(k), har: (id) => S.tx.includes(id), bokford: (id) => { S.tx.push(id); this.spara(); }, ager: (k) => this.ager(k) }); butik.oppnaButiken((k) => { if (k) this.ui.besked('butik', t('i.' + k)); if (this.ui.oppet === 'butik') this.ui.rita(); });
+    // parken ska leva redan vid start: kör fram gästerna tyst
+    if (!this.ny) for (let i = 0; i < 260; i++) this.sim.steg(.25); this.tyst = false;
+    const m = this.mitten(); this.varld.mal.set(m.x, 0, m.z); this.varld.avst = 34;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.spara(); this.gomd = Date.now(); if (this.akt.pa) this.akt.slut(true); } else { const b = Date.now() - (this.gomd || Date.now()); if (b > 18e5) { this.bortaMs = b; this.nySession(); this.valkommen(); } } }); addEventListener('pagehide', () => this.spara());
+    notis.startaNotiser({ lage: () => { const b = this.sim.borta(1e12); return { fullt: Date.now() + b.max * 1000, summa: tal(b.mynt) }; }, jag: () => ({ namn: S.namn, svit: S.svit, rang: S.niva + 1, idag: S.idag.dag === dagNu() ? S.idag.n : 0 }), oppnad: () => {} });
+    document.addEventListener('change', (e) => { if (e.target.id === 'vnamn') { S.namn = e.target.value.trim().slice(0, 16); this.spara(); notis.sagTill(); } });
+    let f = performance.now(), t0 = 0, sp = 0, seg = 0; const varv = (nu) => {
+      requestAnimationFrame(varv); const dt = Math.min(.1, (nu - f) / 1000); f = nu; t0 += dt; this.tid = t0; seg += ((dt > .026 ? 1 : 0) - seg) * .01; if (seg > .6 && this.varld.kval !== 0) { this.varld.kval = 0; this.varld.r.setPixelRatio(Math.min(1.4, devicePixelRatio)); this.varld.sol.shadow.mapSize.set(1024, 1024); this.varld.sol.shadow.map?.dispose(); this.varld.sol.shadow.map = null; }
+      if (!this.pausad) this.sim.steg(dt * (this.akt.pa ? .6 : 1)); this.akt.steg?.(dt, t0); this.varld.rita(this.pausad ? 0 : dt, t0, this.akt.pa ? null : undefined); this.ui.uppdatera(dt); this.ui.ritaLappar(dt, this.varld); this.guide?.stall(); if ((sp += dt) > 6) { sp = 0; this.spara(); }
+    }; requestAnimationFrame(varv);
+    const vack = () => { vackLjud(); }; addEventListener('pointerdown', vack); addEventListener('touchend', vack);
+    document.getElementById('tona').classList.add('bort'); startaUppdatering(); setTimeout(() => (this.ny ? this.startaGuide() : this.valkommen()), 350);
+  }
+  mitten() { const l = [...this.sim.S.kanor.map((k) => ({ x: k.b.pool.x + 2, z: k.b.pool.z + 2 })), ...this.sim.S.saker]; return l.length ? { x: l.reduce((a, o) => a + o.x, 0) / l.length, z: l.reduce((a, o) => a + o.z, 0) / l.length } : { x: 18, z: 34 }; }
+  spara() { if (this.nollad) return; const S = this.sim.S; S.t = Date.now(); minne.spara(SPARFIL, { ...S, saker: S.saker.map(({ id, typ, x, z, r, n, tj }) => ({ id, typ, x, z, r, n, tj })), kanor: S.kanor.map(({ id, typ, x, z, h, streck, farg, n, pris, namn, tj }) => ({ id, typ, x, z, h, streck, farg, n, pris, namn, tj })) }); }
+  nySession() { const S = this.sim.S, d = dagNu(); S.pass++; if (S.sistDag !== d) { S.sistDag = d; S.dagar++; } this.brister = 0; if (S.pass === 1) stat8('start', STATS_APP, { version: VERSION }); else if (!this.statPa) stat8('start', STATS_APP, { version: VERSION, befintlig: S.start < Date.now() - DYGN }); this.statPa = true; }
+  // ---------- händelserna ur simuleringen ----------
+  vid_mynt(d) { if (this.ui && !this.tyst && !this.akt.pa) this.ui.lapp('+' + tal(d.b), d.x, d.y, d.z); }
+  vid_plask(d) { if (!this.ui) return; this.varld.plask(d.x, .3, d.z); const p = this.varld.skarm(d.x, 0, d.z); if (!this.akt.pa && p.x > 0 && p.x < innerWidth && p.y > 0 && p.y < innerHeight) ljud('plask', .22, .9 + Math.random() * .3); }
+  vid_gast() { const S = this.sim.S, d = dagNu(); if (!this.ui) return; if (S.idag.dag !== d) S.idag = { dag: d, n: 0 }; S.idag.n++; }
+  vid_mal() { if (!this.ui) return; ljud('gava', .7); this.ui.besked('mal', t('m.klart'), 'mal'); }
+  vid_nivaklar(d) { if (!this.ui) return; stat('niva_klar', { niva: d.niva }); if (d.niva === 1) stat('forsta_vinst'); }
+  vid_saknas(d) { if (!this.ui || this.guide?.pa || Date.now() - (this._sn || 0) < 7e4 || this.tid < 30) return; this._sn = Date.now(); const k = { wc: 'toalett', mat: 'glass', vila: 'solstol' }[d.behov]; if (this.sim.last(k)) return; this.ui.besked('s-' + k, t('h.saknas', this.ui.nam(k)), 'tillmal', 'typ:' + k); }
+  vid_dagens() { const m = this.dagensPris(); setTimeout(() => this.ui.visa(`${bild('dagens', 'stor-bild')}<h2>${t('d.klart')}</h2><div class="vinst"><b>${bild('mynt')}${tal(m)}</b><b>${bild('parla')}15</b></div>${'<button class="kn stor bred" data-a="rut">' + t('m.hamta') + '</button>'}`, { ljud: 'fanfar', fest: 1, kryss: false }).then((r) => { this.sim.S.mynt += m; this.sim.S.parlor += 15; this.ui.flyg('mynt', r.x, r.y); this.ui.flyg('parla', r.x, r.y, 5); gladStund('dagens', this.sim.S.dagar); }), 900); stat('dagens_kana'); }
+  vid_stadat() {} vid_mark() { this.varld.synka(); const m = this.varld; ljud('fanfar'); m.akTill(18, 30 - this.sim.S.mark * 3, 46); this.fira(); stat('mark', { n: this.sim.S.mark }); }
+  vid_anstalld(d) { ljud('vissla'); this.ui.besked('p-' + d.t, t('p.valkommen', this.ui.nam(d.t))); }
+  vid_uppgraderat({ o }) { this.varld.synka(); ljud('kop'); const p = this.varld.nat.get(o.id)?.g.position; if (o.streck) this.varld.konfetti(o.x + 1, o.h + 1, o.z + 1, 40); else this.varld.konfetti(p.x, 2, p.z, 40); }
+  vid_rivet() { this.varld.synka(); ljud('bygg', 1, .7); this.spara(); }
+  nybyggt(o) {
+    this.varld.synka(o.id); this.varld.puff(o.x + 1, 0, o.z + 1, 1.6, 26); ljud('bygg'); skaka(18); this.spara(); if (o.streck) { this.varld.konfetti(o.x + 1, o.h + 2, o.z + 1); setTimeout(() => ljud('jubel', .6), 250); stat('kana_byggd', { typ: o.typ, n: this.sim.S.kanor.length }); const p = o.b.pool; this.varld.akTill((o.x + 1 + p.x + 2) / 2, (o.z + p.z + 2) / 2, 30); }
+    for (let i = 0; i < 4 && this.sim.gaster.length < 5; i++) { const g = this.sim.nyGast(); g.z -= i * .7; } this.guide?.byggt();
+  }
+  tryck(p) {
+    if (this.bygge.pa || this.guide?.pa || this.ui.oppet) return; const h = this.varld.traff(p.x, p.y); if (!h) return;
+    if (h.skrap) { const b = this.sim.torka(h.skrap); this.varld.puff(h.skrap.x, .1, h.skrap.z, .4, 10); this.ui.flyg('mynt', p.x, p.y, 3); ljud('plums'); void b; return; }
+    if (h.anka) { this.ankfynd(this.sim.taAnka(h.anka, !Object.keys(this.sim.S.ankor).length), p); return; }
+    if (h.o) { ljud('klick'); this.ui.oppnaArk('sak', h.o); const m = h.o.streck ? { w: 2, d: 2 } : this.sim.matt(h.o), x = h.o.x + m.w / 2, z = h.o.z + m.d / 2; this.varld.akTill(x, z, Math.min(this.varld.avst, 30)); this.varld.pilar({ x, y: (h.o.streck ? h.o.h + 4 : SAKER[h.o.typ].hog + 1), z }); }
+  }
+  ankfynd(r, p) { ljud('anka'); if (!r.ny) { this.ui.flyg('mynt', p.x, p.y, 6); return; } stat('anka', { n: Object.keys(this.sim.S.ankor).length }); this.ui.visa(`${bild('anka-' + r.nyckel, 'stor-bild')}<h2>${t('ank.' + r.nyckel)}</h2><p>${t('k.ny', Object.keys(this.sim.S.ankor).length, ANKOR.length)}</p><button class="kn stor bred" data-a="rut">${t('k.album')}</button>`, { ljud: 'gava', fest: 1 }).then((q) => { this.sim.S.tips.ankor = Object.keys(this.sim.S.ankor).length; this.ui.flyg('anka', q.x, q.y - 80, 1); }); }
+  fira() { const m = this.varld.mal; for (const d of [-3, 0, 3]) this.varld.konfetti(m.x + d, 4, m.z + d * .4, 45); }
+  // ---------- pengar och köp ----------
+  ager(k) { const K = this.sim.S.kop; return !!(K[k] || (K.allt && ENG.includes(k) && k !== 'startpaket')); }
+  ge(k) { const S = this.sim.S, v = butik.VAROR[k]; if (v.en && S.kop[k]) return; if (v.en) S.kop[k] = Date.now(); if (k === 'allt') S.kop.solpass ||= Date.now(); S.mynt += v.mynt || 0; S.parlor += v.parlor || 0; if (k === 'allt' || k === 'startpaket') S.guld = (S.guld || 0) + 1; if (S.guld > 0) this.guldplats(); ljud('fanfar'); this.fira(); if (v.parlor) this.ui?.flyg('parla', innerWidth / 2, innerHeight / 2, 12); if (v.mynt) this.ui?.flyg('mynt', innerWidth / 2, innerHeight / 2, 10); this.spara(); }
+  // guldflamingon ställs ut direkt på närmaste lediga plats vid entrén, så att köpet syns
+  guldplats() { const S = this.sim.S; while (S.guld > 0) { let b = null, bd = 1e9; for (let x = 0; x < 36; x++) for (let z = 0; z < 44; z++) { const d = Math.hypot(x - 18, z - 38); if (d < bd && d > 2 && !this.sim.provaSak({ typ: 'guldflamingo', x, z, r: 0 })) { bd = d; b = { typ: 'guldflamingo', x, z, r: 0 }; } } if (!b) return; S.guld--; const o = this.sim.bygg(b, true); if (o) { this.varld.synka(o.id); this.varld.konfetti(b.x, 2, b.z, 50); } } }
+  async kopa(k, plats) { return butik.kop(k, plats); }
+  aterstall() { return butik.aterstall(); }
+  startErbjudande() { const S = this.sim.S; if (S.kop.startpaket || S.pass < 3 || S.niva < 1) return 0; S.spT ||= Date.now(); return Math.max(0, S.spT + 72 * 36e5 - Date.now()); }
+  brist(p) {
+    const S = this.sim.S; if (this.guide?.igang && p.mynt) { S.mynt = Math.max(S.mynt, p.mynt); this.bygge.klar(); return; }
+    const parl = !!p.parlor, fattas = (p.parlor || p.mynt) - (parl ? S.parlor : S.mynt); stat('pengar_racker_inte', { vad: parl ? 'parlor' : 'mynt' }); ljud('oj'); const minuter = Math.max(1, Math.ceil(fattas / Math.max(1, (S.takt || .5) * 60)));
+    const txt = parl ? t('r.parlor', fattas) : t('r.mynt', fattas) + ' ' + (minuter < 180 ? t('r.tid', minuter) : ''); if (this.brister++ || S.pass < 2) { this.ui.besked(parl ? 'parla' : 'mynt', txt); return; }
+    const vag = !parl && S.kanor.length && this.akVarde(); this.ui.stang(); if (this.bygge.pa) this.bygge.avbryt(); this.ui.visa(`${bild(parl ? 'handfull' : 'sack', 'stor-bild')}<h2>${t(parl ? 'r.rubp' : 'r.rubm')}</h2><p>${txt}</p>${vag ? `<button class="kn gron stor bred" data-a="rut" data-d="ak">${bild('aktur')}${t('r.ak')}</button>` : ''}<button class="kn gul stor bred" data-a="rut" data-d="butik">${bild('butik')}${t('h.butik')}</button>`).then((r) => { if (r.v === 'ak') this.ui.gor.akval(); if (r.v === 'butik') this.ui.gor.butik('brist'); });
+  }
+  gavVarde(typ, n) { const S = this.sim.S, b = 1 + Math.min(1, Math.max(0, S.svit - 1) * .1); return typ === 'mynt' ? Math.round(n * b * Math.max(1, (S.takt || 0) * 1.2) / 10) * 10 : n; }
+  taGava(knapp) {
+    const S = this.sim.S, d = dagNu(); if (S.gava.dag === d) return; const igar = dagNu(Date.now() - DYGN), [typ, n] = DAGLIGA[S.gava.serie % 7]; S.svit = S.sviten === igar ? S.svit + 1 : 1; S.sviten = d; const v = this.gavVarde(typ, n), r = knapp.getBoundingClientRect(); S.gava = { dag: d, serie: S.gava.serie + 1 }; stat('gava', { dag: S.gava.serie });
+    if (typ === 'anka') { this.ui.stang(); setTimeout(() => this.ankfynd(this.sim.taAnka(null, true), { x: innerWidth / 2, y: innerHeight / 2 }), 260); } else { S[typ] += v; this.ui.flyg(typ === 'mynt' ? 'mynt' : 'parla', r.left + r.width / 2, r.top, 12); ljud('gava'); this.ui.rita(); } this.spara();
+  }
+  dagensPris() { return Math.max(400, Math.round((this.sim.S.takt || 0) * 600 / 50) * 50); }
+  // ---------- mål och nivåer ----------
+  tillMal(typ) {
+    const [a, b] = String(typ).split(':'), u = this.ui; if (a === 'typ' || a === 'kantyp') return u.oppnaArk('bygg', b), u.rita(true); if (['kanor', 'fart', 'kittel', 'langd'].includes(a)) return u.oppnaArk('bygg', 'kana'), u.rita(true);
+    if (a === 'egnaturer') { u.stang(); return u.gor.akval(); } if (a === 'personal') return u.oppnaArk('personal'); if (a === 'mark') return u.oppnaArk('bygg', 'mark'), u.rita(true); if (a === 'dagenskanor') return u.oppnaArk('dagens'); if (a === 'fint') return u.oppnaArk('bygg', 'dekor'), u.rita(true);
+    u.stang(); if (a === 'ankor') { const n = this.sim.ankor[0]; if (n) { this.varld.akTill(n.x, n.z, 18); this.varld.pilar({ x: n.x, y: 2.2, z: n.z }); setTimeout(() => this.varld.pilar(null), 5000); } return u.besked('anka-klassisk', t(n ? 'k.dar' : 'k.vanta')); } if (a === 'uppgraderat') return u.besked('stjarna', t('h.upptips')); u.besked('gast', t('h.gasttips'));
+  }
+  taNiva() {
+    const S = this.sim.S, N = this.sim.taNiva(); if (!N) return; this.ui.stang(); const nya = this.ui.lasesUpp(S.niva + 1); this.spara();
+    this.ui.visa(`${bild('pokal', 'stor-bild')}<h2>${t('m.niva', S.niva + 1)}</h2><div class="vinst"><b>${bild('mynt')}${tal(N.mynt)}</b><b>${bild('parla')}${N.parlor}</b></div>${nya.length ? `<p>${t('m.nytt')}</p><div class="nytt">${nya.map((k) => `<div>${bild(this.ui.ikon(k))}${this.ui.nam(k)}</div>`).join('')}</div>` : ''}<button class="kn stor bred" data-a="rut" data-d="${nya[0] || ''}">${nya[0] ? t('m.prova') : t('q.fortsatt')}</button>`, { ljud: 'fanfar', fest: 1 }).then((r) => {
+      this.ui.flyg('mynt', r.x, r.y, 10); this.ui.flyg('parla', r.x, r.y, 5); if (gladStund('niva', S.dagar)) return; if (r.v) setTimeout(() => (PERSONAL[r.v] ? this.ui.oppnaArk('personal') : this.tillMal('typ:' + r.v)), 700);
+    });
+  }
+  // ---------- åkturen ----------
+  akVila() { return Math.max(0, (this.sim.S.akT || 0) + 9e4 - Date.now()); }
+  akVarde() { return this.akVila() <= 0; }
+  ak(k) {
+    if (this.akt.pa || !k?.b?.p.length) return; this.ui.stang(); const tn = document.getElementById('tona'); tn.classList.add('tom'); tn.classList.remove('bort'); ljud('vissla'); musik('aktur'); document.getElementById('hud').classList.add('undan'); this.fullt = this.akVarde();
+    setTimeout(() => { const v = Math.max(1, Math.round(this.sim.akpris(k) * .45 * this.sim.mult * (this.fullt ? 1 : .2))); this.akt.start(k, v, this.fullt && Math.random() < .3 && Object.keys(this.sim.S.ankor).length < ANKOR.length); tn.classList.add('bort'); }, 210);
+  }
+  ak_ankmodell() { const m = gorAnka('klassisk').nat(); m.castShadow = false; return m; }
+  ak_start() { const l = document.getElementById('lage'); l.innerHTML = `<div class="akhud"><div class="fartvind"></div><div class="rakn">${bild('mynt')}<b>0</b></div><span class="stapel"><i style="width:0;transition:none"></i></span><button class="stang" data-a="avak" aria-label="${t('a.stang')}"></button><div class="drahar">${t('a.dra')}</div><div class="kmh">0<small> ${t('v.kmh')}</small></div></div>`; l.querySelector('.stang').innerHTML = '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 4l14 14M18 4L4 18" stroke="#0a4a66" stroke-width="5" stroke-linecap="round"/></svg>'; this.dr = l.querySelector('.drahar'); this.kmh = l.querySelector('.kmh'); this.akn = l.querySelector('.rakn b'); this.st = l.querySelector('.stapel i'); this.vind = l.querySelector('.fartvind'); }
+  ak_hud(d) { this.kmh.firstChild.data = Math.round(d.fart); this.st.style.width = d.del * 100 + '%'; this.vind.style.opacity = Math.max(0, d.v - .35) * .9; if (d.del > .28 && this.dr) { this.dr.remove(); this.dr = null; } if ((this._fl = (this._fl || 0) + 1) % 8 === 0) forsLjud(Math.min(1, d.v)); }
+  ak_mynt(d) { this.akn.textContent = tal(d.n * this.akt.varde); ljud('mynt', .55, 1 + Math.min(.8, d.n * .02)); skaka(5); } ak_anka() { ljud('anka'); }
+  ak_plask() { forsLjud(null); ljud('plask'); ljud('jubel', .5); }
+  ak_slut(d) {
+    forsLjud(null); musik('park'); document.getElementById('lage').innerHTML = ''; document.getElementById('hud').classList.remove('undan'); const S = this.sim.S; if (d.avbruten) { this.guide?.akt(); return; }
+    S.egnaturer++; if (this.fullt) S.akT = Date.now(); const v = this.akt.varde, bas = Math.max(5, v * 5), alla = d.tagna === d.antal && d.antal > 0, sum = d.tagna * v + bas + (alla ? bas * 2 : 0), b = d.k.b, rek = b.fart > (S.rekord || 0); if (rek) S.rekord = b.fart; S.mynt += sum; S.tjanat += sum; stat('egen_tur', { n: S.egnaturer }); if (S.egnaturer === 1) stat('forsta_beloning');
+    this.ui.vm = S.mynt - sum; const forsta = S.egnaturer === 1; this.guide && (this.guide.vila = true); this.ui.visa(`${bild('aktur', 'stor-bild')}<h2>${t(alla ? 'a.alla' : 'a.klart')}</h2><div class="varden" style="grid-template-columns:1fr 1fr 1fr"><div>${Math.round(b.fart)}<small>${t('v.kmh')}</small></div><div>${d.tagna}/${d.antal}<small>${t('a.mynt')}</small></div><div>${dec(b.kittel)}<small>${t('v.kittel')}</small></div></div><div class="vinst"><b>${bild('mynt')}+${tal(sum)}</b></div><button class="kn stor bred" data-a="rut">${t('m.hamta')}</button>${forsta ? '' : `<button class="kn aqua bred" data-a="rut" data-d="igen">${t('a.igen')}</button>`}`, { ljud: 'fanfar', fest: 1 }).then((r) => {
+      this.ui.flyg('mynt', r.x, r.y, 12); this.spara(); if (r.v === 'igen') { setTimeout(() => this.ak(d.k), 300); return; } if (d.anka) setTimeout(() => this.ankfynd(this.sim.taAnka(null, true), { x: innerWidth / 2, y: innerHeight / 2 }), 500);
+      if (this.guide?.igang) { this.guide.akt(); return; } if (S.egnaturer >= 2 && notis.kanFraga()) this.fragaNotis(); else if (alla || rek) gladStund('akt', S.dagar);
+    });
+  }
+  fragaNotis() { this.ui.visa(`${bild('notis', 'stor-bild')}<h2>${t('n.rub')}</h2><p>${t('n.text')}</p><button class="kn gron stor bred" data-a="rut" data-d="ja">${t('n.ja')}</button><button class="kn sand bred" data-a="rut" data-d="nej">${t('n.nej')}</button>`, { kryss: false }).then((r) => (r.v === 'ja' ? notis.fragaApple() : notis.nejTack())); }
+  // ---------- start ----------
+  startaGuide(om) { this.guide?.slut(); this.guide = new Guide(this, om); }
+  guideKlar(hoppad) { const S = this.sim.S; if (!S.guide) { S.guide = 1; stat('intro_klar', { hoppad: hoppad ? 1 : 0 }); } this.spara(); setTimeout(() => this.ui.nasta(), 400); }
+  // högst en ruta av sig själv per start: pengarna man tjänat, annars startpaketet
+  valkommen() {
+    if (this.guide?.igang) return; const S = this.sim.S; if (!S.guide) return this.startaGuide(); const b = this.sim.borta(this.bortaMs); this.bortaMs = 0;
+    if (b.mynt > 20) { this.ui.visa(`${bild('sack', 'stor-bild')}<h2>${t('z.rub')}</h2><p>${t('z.text', Math.max(1, Math.round(b.s / 60)))}</p><div class="vinst"><b>${bild('mynt')}+${tal(b.mynt)}</b></div><button class="kn stor bred" data-a="rut">${t('m.hamta')}</button>${this.ager('solpass') || S.pass < 3 ? '' : `<p class="not">${t('z.tips')}</p>`}`, { ljud: 'gava', kryss: false }).then((r) => { S.mynt += b.mynt; S.tjanat += b.mynt; this.ui.flyg('mynt', r.x, r.y, 14); this.spara(); }); return; }
+    const e = this.startErbjudande(); if (e && !S.tips.sp) { S.tips.sp = 1; stat('erbjudande_visat', { id: 'startpaket' }); this.ui.visa(`${bild('startpaket', 'stor-bild')}<h2>${t('i.startpaket')}</h2><p>${t('i.startpakett')}</p><p class="not">${t('i.timmar', Math.ceil(e / 36e5))}</p><button class="kn gul stor bred" data-a="rut" data-d="kop">${butik.prisFor('startpaket')}</button>`).then(async (r) => { if (r.v === 'kop') { const x = await this.kopa('startpaket', 'erbjudande'); if (x !== 'ok') this.ui.besked('butik', t({ webb: 'i.webb', vantar: 'i.vantar', avbrutet: 'i.avbrutet' }[x] || 'i.fel')); } }); }
+  }
+}
+const spel = new Spel(); if (FRAGA.has('prov')) Object.assign(window, { spel, KANOR });

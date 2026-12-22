@@ -1,0 +1,7 @@
+// Kontrollerar språkfilerna: alla nycklar, samma {n}, rätt antal pluralformer, och att alla t('…') i koden finns.
+import fs from 'fs'; const D = new URL('../spel/js/', import.meta.url), en = (await import(D + 'i18n/en.js')).default; let fel = 0; const F = (...a) => { fel++; console.log(...a); };
+const kod = fs.readdirSync(D).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(new URL(f, D), 'utf8')).join('\n'); for (const m of kod.matchAll(/\bt\('([a-zåäö]+\.[a-zA-Z]+)'[,)]/g)) if (!(m[1] in en)) F('saknas i en:', m[1]);
+for (const l of 'sv de fr es it pt nl da nb fi pl tr id ms'.split(' ')) { let o; try { o = (await import(D + `i18n/${l}.js`)).default; } catch (e) { F(l, 'saknas', e.message.slice(0, 80)); continue; }
+  for (const k in en) { const v = o[k]; if (v === undefined) { F(l, 'saknar', k); continue; } const nr = (s) => [...new Set(s.match(/\{\d\}/g) || [])].sort().join(); const p = v.split('|').length, ep = en[k].split('|').length; if (ep > 1 && p !== (l === 'pl' ? 3 : 2)) F(l, k, 'fel antal former', p); if (ep === 1 && p > 1) F(l, k, 'ska inte böjas'); if (nr(v) !== nr(en[k])) F(l, k, 'platshållare', nr(v), nr(en[k])); }
+  for (const k in o) if (!(k in en)) F(l, 'okänd', k); const lika = Object.keys(en).filter((k) => o[k] === en[k] && en[k].length > 12 && l !== 'sv'); if (lika.length) console.log(l, 'samma som engelskan:', lika.join(' ')); }
+console.log(fel ? fel + ' fel' : 'språken ok', Object.keys(en).length, 'texter'); process.exit(fel ? 1 : 0);
