@@ -1,0 +1,13 @@
+{
+ "van1": "{n} har vannparken åpen akkurat nå og har hatt {k} gjest i dag. Gjestene dine venter!",
+ "van2": "{n} har vannparken åpen akkurat nå og har hatt {k} gjester i dag. Gjestene dine venter!",
+ "tillbaka": "Kassa er full og gjestene venter. Kom tilbake til vannparken din!",
+ "bild": [
+  "Tegn din egen vannsklie",
+  "Kjør den så selv",
+  "Bygg parken slik du vil",
+  "Hold gjestene fornøyde",
+  "En ny sklieutfordring hver dag",
+  "Samle 24 badeender"
+ ]
+}

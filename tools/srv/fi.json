@@ -1,0 +1,13 @@
+{
+ "van1": "{n} pitää juuri nyt vesipuistoaan auki, ja tänään siellä on käynyt {k} vieras. Vieraasi odottavat!",
+ "van2": "{n} pitää juuri nyt vesipuistoaan auki, ja tänään siellä on käynyt {k} vierasta. Vieraasi odottavat!",
+ "tillbaka": "Kassa on täysi ja vieraat odottavat. Tule takaisin vesipuistoosi!",
+ "bild": [
+  "Piirrä oma vesiliukumäki",
+  "Laske se sitten itse",
+  "Rakenna puisto omalla tavallasi",
+  "Pidä vieraat tyytyväisinä",
+  "Joka päivä uusi mäkihaaste",
+  "Kerää 24 kylpyankkaa"
+ ]
+}

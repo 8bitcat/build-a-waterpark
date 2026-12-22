@@ -1,0 +1,14 @@
+{
+ "van1": "{n} ma teraz otwarty aquapark i ma dziś już {k} gościa. Twoi goście czekają!",
+ "van2": "{n} ma teraz otwarty aquapark i ma dziś już {k} gości. Twoi goście czekają!",
+ "van3": "{n} ma teraz otwarty aquapark i ma dziś już {k} gości. Twoi goście czekają!",
+ "tillbaka": "Kasa pełna, a goście czekają. Wróć do swojego aquaparku!",
+ "bild": [
+  "Narysuj własną zjeżdżalnię",
+  "A potem zjedź nią",
+  "Zbuduj park po swojemu",
+  "Dbaj o zadowolenie gości",
+  "Codziennie nowe wyzwanie",
+  "Zbierz 24 gumowe kaczki"
+ ]
+}

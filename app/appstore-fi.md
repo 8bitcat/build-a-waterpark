@@ -49,7 +49,7 @@ Saatavilla 15 kielellä.
 
 **Keywords**
 ```
-vesipuisto,uimahalli,allas,uinti,kesä,huvipuisto,tycoon,rakentaminen,hallinta,lomakylä,ankka,3d,ranta
+vesipuisto,uimahalli,allas,uinti,kesä,huvipuisto,tycoon,rakentaminen,hallinta,loma,ankka,3d,ranta
 ```
 
 **Support URL**

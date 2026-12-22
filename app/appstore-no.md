@@ -49,7 +49,7 @@ Tilgjengelig på 15 språk.
 
 **Keywords**
 ```
-vannpark,badeland,basseng,svømme,sommer,fornøyelsespark,tycoon,bygge,drift,feriested,badeand,3d,strand
+vannpark,badeland,basseng,svømme,sommer,fornøyelsespark,tycoon,bygge,drift,feriested,and,3d,strand
 ```
 
 **Support URL**

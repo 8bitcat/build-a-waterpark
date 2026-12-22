@@ -60,13 +60,41 @@ const TITEL = 'Water Park';
 const TEXT = {
   // kompispush («din kompis har öppet nu»): {namn} har haft {k} gäster i dag
   van: {
-//VAN
+    en: (n, k) => (k === 1 ? `${n} has a water park open right now and has had ${k} guest today. Your guests are waiting!` : `${n} has a water park open right now and has had ${k} guests today. Your guests are waiting!`),
+    sv: (n, k) => (k === 1 ? `${n} har öppet i sin vattenpark just nu och har haft ${k} gäst i dag. Dina gäster väntar!` : `${n} har öppet i sin vattenpark just nu och har haft ${k} gäster i dag. Dina gäster väntar!`),
+    de: (n, k) => (k === 1 ? `${n} hat gerade den Wasserpark offen und hatte heute ${k} Gast. Deine Gäste warten!` : `${n} hat gerade den Wasserpark offen und hatte heute ${k} Gäste. Deine Gäste warten!`),
+    fr: (n, k) => (k === 1 ? `${n} a ouvert son parc aquatique en ce moment et a reçu ${k} visiteur aujourd’hui. Tes visiteurs t’attendent !` : `${n} a ouvert son parc aquatique en ce moment et a reçu ${k} visiteurs aujourd’hui. Tes visiteurs t’attendent !`),
+    es: (n, k) => (k === 1 ? `${n} tiene su parque acuático abierto ahora mismo y hoy ha recibido ${k} visitante. ¡Tus visitantes te esperan!` : `${n} tiene su parque acuático abierto ahora mismo y hoy ha recibido ${k} visitantes. ¡Tus visitantes te esperan!`),
+    it: (n, k) => (k === 1 ? `${n} ha il parco acquatico aperto proprio ora e oggi ha avuto ${k} ospite. I tuoi ospiti ti aspettano!` : `${n} ha il parco acquatico aperto proprio ora e oggi ha avuto ${k} ospiti. I tuoi ospiti ti aspettano!`),
+    pt: (n, k) => (k === 1 ? `${n} está com o parque aquático aberto agora e hoje recebeu ${k} visitante. Seus visitantes estão esperando!` : `${n} está com o parque aquático aberto agora e hoje recebeu ${k} visitantes. Seus visitantes estão esperando!`),
+    nl: (n, k) => (k === 1 ? `${n} heeft nu het waterpark open en had vandaag ${k} gast. Je gasten wachten!` : `${n} heeft nu het waterpark open en had vandaag ${k} gasten. Je gasten wachten!`),
+    da: (n, k) => (k === 1 ? `${n} har åbent i sit vandland lige nu og har haft ${k} gæst i dag. Dine gæster venter!` : `${n} har åbent i sit vandland lige nu og har haft ${k} gæster i dag. Dine gæster venter!`),
+    nb: (n, k) => (k === 1 ? `${n} har vannparken åpen akkurat nå og har hatt ${k} gjest i dag. Gjestene dine venter!` : `${n} har vannparken åpen akkurat nå og har hatt ${k} gjester i dag. Gjestene dine venter!`),
+    fi: (n, k) => (k === 1 ? `${n} pitää juuri nyt vesipuistoaan auki, ja tänään siellä on käynyt ${k} vieras. Vieraasi odottavat!` : `${n} pitää juuri nyt vesipuistoaan auki, ja tänään siellä on käynyt ${k} vierasta. Vieraasi odottavat!`),
+    pl: (n, k) => plPl(k, `${n} ma teraz otwarty aquapark i ma dziś już ${k} gościa. Twoi goście czekają!`, `${n} ma teraz otwarty aquapark i ma dziś już ${k} gości. Twoi goście czekają!`, `${n} ma teraz otwarty aquapark i ma dziś już ${k} gości. Twoi goście czekają!`),
+    tr: (n, k) => (k === 1 ? `${n} şu an su parkını açtı ve bugün ${k} misafir ağırladı. Misafirlerin seni bekliyor!` : `${n} şu an su parkını açtı ve bugün ${k} misafir ağırladı. Misafirlerin seni bekliyor!`),
+    id: (n, k) => (k === 1 ? `${n} sedang membuka taman airnya dan sudah kedatangan ${k} pengunjung hari ini. Pengunjungmu menunggu!` : `${n} sedang membuka taman airnya dan sudah kedatangan ${k} pengunjung hari ini. Pengunjungmu menunggu!`),
+    ms: (n, k) => (k === 1 ? `${n} sedang membuka taman airnya sekarang dan sudah menerima ${k} pelawat hari ini. Pelawat anda menunggu!` : `${n} sedang membuka taman airnya sekarang dan sudah menerima ${k} pelawat hari ini. Pelawat anda menunggu!`),
   },
   // tackpush: används inte av Water Park
   tack: { en: (n, g) => `${n} says thanks! (${g})` },
   // kom tillbaka (efter 3, 7 och 14 dagar utan spel)
   tillbaka: {
-//TILLBAKA
+    en: () => "The till is full and your guests are waiting. Come back to your water park!",
+    sv: () => "Kassan är full och dina gäster väntar. Kom tillbaka till din vattenpark!",
+    de: () => "Die Kasse ist voll und deine Gäste warten. Komm zurück in deinen Wasserpark!",
+    fr: () => "La caisse est pleine et tes visiteurs t’attendent. Reviens dans ton parc aquatique !",
+    es: () => "La caja está llena y tus visitantes te esperan. ¡Vuelve a tu parque acuático!",
+    it: () => "La cassa è piena e i tuoi ospiti ti aspettano. Torna nel tuo parco acquatico!",
+    pt: () => "O caixa está cheio e seus visitantes estão esperando. Volte para o seu parque aquático!",
+    nl: () => "De kassa is vol en je gasten wachten. Kom terug naar je waterpark!",
+    da: () => "Kassen er fuld, og dine gæster venter. Kom tilbage til dit vandland!",
+    nb: () => "Kassa er full og gjestene venter. Kom tilbake til vannparken din!",
+    fi: () => "Kassa on täysi ja vieraat odottavat. Tule takaisin vesipuistoosi!",
+    pl: () => "Kasa pełna, a goście czekają. Wróć do swojego aquaparku!",
+    tr: () => "Kasa doldu, misafirlerin bekliyor. Su parkına geri dön!",
+    id: () => "Kasir sudah penuh dan pengunjungmu menunggu. Ayo kembali ke taman airmu!",
+    ms: () => "Kaunter sudah penuh dan pelawat anda menunggu. Kembalilah ke taman air anda!",
   },
 };
 // Spelets händelse: Water Park 1.0 har ingen. Standardsvaret är därför id 'none' med datum långt fram, så att

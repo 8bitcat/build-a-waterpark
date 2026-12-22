@@ -1,0 +1,13 @@
+{
+ "van1": "{n} está com o parque aquático aberto agora e hoje recebeu {k} visitante. Seus visitantes estão esperando!",
+ "van2": "{n} está com o parque aquático aberto agora e hoje recebeu {k} visitantes. Seus visitantes estão esperando!",
+ "tillbaka": "O caixa está cheio e seus visitantes estão esperando. Volte para o seu parque aquático!",
+ "bild": [
+  "Desenhe seu próprio toboágua",
+  "Depois desça nele",
+  "Monte o parque do seu jeito",
+  "Deixe os visitantes felizes",
+  "Um desafio novo todo dia",
+  "Colecione 24 patinhos"
+ ]
+}

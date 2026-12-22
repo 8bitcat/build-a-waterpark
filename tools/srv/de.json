@@ -1,0 +1,13 @@
+{
+ "van1": "{n} hat gerade den Wasserpark offen und hatte heute {k} Gast. Deine Gäste warten!",
+ "van2": "{n} hat gerade den Wasserpark offen und hatte heute {k} Gäste. Deine Gäste warten!",
+ "tillbaka": "Die Kasse ist voll und deine Gäste warten. Komm zurück in deinen Wasserpark!",
+ "bild": [
+  "Male deine eigene Wasserrutsche",
+  "Und rutsch sie dann selbst",
+  "Bau den Park, wie du willst",
+  "Halte deine Gäste bei Laune",
+  "Jeden Tag eine neue Aufgabe",
+  "Sammle 24 Badeenten"
+ ]
+}
