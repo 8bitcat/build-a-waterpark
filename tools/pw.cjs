@@ -1,6 +1,6 @@
 // Gemensam provmiljö: egen filserver på ledig port, Edge med grafikkortet, och inga anrop släpps ut på nätet.
 const fs = require('fs'), path = require('path'), http = require('http');
-const PW = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
+const PW = require(fs.existsSync('C:/GamesProjects/_pw/node_modules/playwright') ? 'C:/GamesProjects/_pw/node_modules/playwright' : 'D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = path.join(__dirname, '..', 'spel'), TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.m4a': 'audio/mp4' };
 exports.UT = path.join(__dirname, 'out'); fs.mkdirSync(exports.UT, { recursive: true });
 exports.starta = async ({ w = 390, h = 844, dpr = 2, locale = 'en-US' } = {}) => {
