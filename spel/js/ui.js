@@ -68,7 +68,7 @@ export class Granssnitt {
   ritaVagtips(v) {
     const l = this.spel.bygge.pa || this.spel.akt.pa || this.oppet || this.spel.guide?.pa ? [] : this.spel.sim.utanVag.slice(0, 4), h = $('#lappar'); this.vt ||= [];
     while (this.vt.length < l.length) { const b = document.createElement('button'); b.className = 'vagtips'; b.dataset.a = 'vagtill'; b.innerHTML = `${bild('g-stig')}<span>${t('y.hit')}</span>`; h.append(b); this.vt.push(b); }
-    this.vt.forEach((b, i) => { const o = l[i]; b.style.display = o ? '' : 'none'; if (!o) return; b.dataset.d = o.id; const p = v.skarm(o.in.x + .5, 1.4, o.in.z + .5); b.style.transform = `translate(${Math.max(70, Math.min(innerWidth - 70, p.x)) | 0}px,${Math.max(190, Math.min(innerHeight - 150, p.y)) | 0}px) translate(-50%,-100%)`; });
+    this.vt.forEach((b, i) => { const o = l[i]; b.style.display = o ? '' : 'none'; if (!o) return; b.dataset.d = o.id; const p = v.skarm(o.in.x + .5, 1.4, o.in.z + .5); b.style.transform = `translate(${Math.max(70, Math.min(innerWidth - 146, p.x)) | 0}px,${Math.max(190, Math.min(innerHeight - 150, p.y)) | 0}px) translate(-50%,-100%)`; });
   }
   ritaLappar(dt, v) { this.ritaVagtips(v); for (const f of this.lappar) { if (f.l <= 0) continue; f.l -= dt * .95; if (f.l <= 0) { f.b.style.opacity = 0; continue; } const p = v.skarm(f.x, f.y + (1 - f.l) * 1.5, f.z); f.b.style.transform = `translate(${p.x | 0}px,${p.y | 0}px) translate(-50%,-50%) scale(${f.l > .85 ? .7 + (1 - f.l) * 3 : 1.15})`; f.b.style.opacity = p.bak ? 0 : Math.min(1, f.l * 3); } }
   flyg(sort, x, y, n = 8) {

@@ -28,3 +28,6 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - App Privacy: samma som mina andra spel med statistik och kompiskod (7 rader, ingen spårning). Åldersgräns 4+.
 
 - 22 dec: Safaris motor slutade visa 3D-världen när ritytans storlek ändrades under spel (den automatiska kvalitetssänkningen). Ytan sätts nu en gång vid start; långsam telefon får enklare skuggor direkt och lägre upplösning från nästa start. Bygge 1 har felet, bygge 2 är rättat.
+
+- 22 dec, bygge 3 före inskick (hittat i apprapporten): åkturen börjar framför tornets golv, stödstolparna slutar under rännan, plasket har kameran vågrätt, «Ingen väg hit» ligger inte längre bakom sidoknapparna, inga ord bryts i flikarna (`tools/ordkoll.cjs`, 15 språk).
+- 22 dec (Carl): «kan vi testa att göra detta i en mid poly grafik också ? och hjigh poly?» och spelbart på nätet. Görs som kopia i tornet: rapporter/build-a-waterpark-stilar. 1.0 skickas in med dagens grafik.
