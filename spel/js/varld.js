@@ -5,6 +5,7 @@ import { Folk } from './folk.js';
 import { KARTA, MARK, SAKER, ENTRE, FARGER, KANOR } from './data.js';
 import { rakna } from './kana.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), W = KARTA.w, D = KARTA.d;
+const lasLag = () => { try { return localStorage.getItem('wp_lag') === '1'; } catch { return false; } };
 export class Varld {
   constructor(duk, sim) {
     this.sim = sim; this.duk = duk;
@@ -18,7 +19,13 @@ export class Varld {
     this.omgivning(); this.partiklar(); this.ankM = new Map(); this.skrM = new Map(); this.byggt = [];
     this.fingrar(); this.storlek(); addEventListener('resize', () => this.storlek()); this.synka();
   }
-  storlek() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.kam.updateProjectionMatrix(); }
+  storlek() {
+    // Safari slutar visa duken när dess storlek ändras under spel. Ytan sätts därför en gång, och senare byten sträcks med CSS.
+    const w = innerWidth, h = innerHeight; if (!w || !h) return; this.kam.aspect = w / h; this.kam.updateProjectionMatrix(); if (this.matt) return; this.matt = true;
+    this.r.setPixelRatio(Math.min(lasLag() ? 1.4 : 2, devicePixelRatio || 1)); this.r.setSize(w, h, false);
+  }
+  // Långsam telefon: enklare skuggor direkt, lägre upplösning från nästa start.
+  sank() { this.kval = 0; try { localStorage.setItem('wp_lag', '1'); } catch {} const sk = this.sol.shadow; sk.mapSize.set(1024, 1024); sk.map?.dispose(); sk.map = null; }
   // ---------- ön ----------
   omgivning() {
     const hav = new T.Mesh(new T.PlaneGeometry(500, 500).rotateX(-Math.PI / 2), VATTEN.hav); hav.position.set(18, -.9, 20); hav.receiveShadow = true; this.scen.add(hav);

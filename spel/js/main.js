@@ -29,7 +29,7 @@ class Spel {
     if (!S.namn) { S.namn = 'x'; this.nyttNamn(); }
     notis.startaNotiser({ lage: () => { const b = this.sim.borta(1e12); return { fullt: Date.now() + b.max * 1000, summa: tal(b.mynt) }; }, jag: () => ({ namn: S.namn, svit: S.svit, rang: S.niva + 1, idag: S.idag.dag === dagNu() ? S.idag.n : 0 }), oppnad: () => {} });
     let f = performance.now(), t0 = 0, sp = 0, seg = 0; const varv = (nu) => {
-      requestAnimationFrame(varv); const dt = Math.min(.1, (nu - f) / 1000); f = nu; t0 += dt; this.tid = t0; seg += ((dt > .026 ? 1 : 0) - seg) * .01; if (seg > .6 && this.varld.kval !== 0) { this.varld.kval = 0; this.varld.r.setPixelRatio(Math.min(1.4, devicePixelRatio)); this.varld.sol.shadow.mapSize.set(1024, 1024); this.varld.sol.shadow.map?.dispose(); this.varld.sol.shadow.map = null; }
+      requestAnimationFrame(varv); const dt = Math.min(.1, (nu - f) / 1000); f = nu; t0 += dt; this.tid = t0; seg += ((dt > .026 ? 1 : 0) - seg) * .01; if (seg > .6 && this.varld.kval !== 0) this.varld.sank();
       if (!this.pausad) this.sim.steg(dt * (this.akt.pa ? .6 : 1)); this.akt.steg?.(dt, t0); this.varld.rita(this.pausad ? 0 : dt, t0, this.akt.pa ? null : undefined); this.ui.uppdatera(dt); this.ui.ritaLappar(dt, this.varld); this.guide?.stall(); if ((sp += dt) > 6) { sp = 0; this.spara(); }
     }; requestAnimationFrame(varv);
     const vack = () => { vackLjud(); }; addEventListener('pointerdown', vack); addEventListener('touchend', vack);

@@ -26,3 +26,5 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - Flödena (placera, väg, yta, sudda, möblera, mark, personal, uppgradera, sälja, gåva, dagens kana, brist, omstart): alla OK utan konsolfel.
 - iOS 15.0 lägst: ingen kod som kräver nyare.
 - App Privacy: samma som mina andra spel med statistik och kompiskod (7 rader, ingen spårning). Åldersgräns 4+.
+
+- 22 dec: Safaris motor slutade visa 3D-världen när ritytans storlek ändrades under spel (den automatiska kvalitetssänkningen). Ytan sätts nu en gång vid start; långsam telefon får enklare skuggor direkt och lägre upplösning från nästa start. Bygge 1 har felet, bygge 2 är rättat.
