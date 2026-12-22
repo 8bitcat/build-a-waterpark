@@ -15,6 +15,7 @@ const DEL = {   // geometrin i figurens mått (vuxen ≈ 1,25 m), vit → färga
   arm: vit((f) => { f.cyl(0xffffff, 0, -.33, 0, .045, .33, .055, 6); f.klot(0xffffff, 0, -.35, 0, .055, 1); }),
   ben: vit((f) => { f.cyl(0xffffff, 0, -.38, 0, .055, .38, .07, 6); f.lada(0xffffff, 0, -.4, .03, .11, .05, .17); }),
   ring: vit((f) => { f.lagg(new T.TorusGeometry(.33, .11, 6, 12), (x, y) => (Math.floor(Math.atan2(y, x) / 1.0472 + 6) % 2 ? 0xffffff : 0xff6a5a), 0, .52, 0, Math.PI / 2); }),
+  krona: vit((f) => { f.cyl(0xffffff, 0, 1.27, 0, .16, .12, .185, 12); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; f.lagg(new T.ConeGeometry(.055, .15, 5), 0xffffff, Math.cos(a) * .16, 1.44, Math.sin(a) * .16); f.klot(0xffffff, Math.cos(a) * .165, 1.53, Math.sin(a) * .165, .035, 0); } }),
   keps: vit((f) => { f.lagg(new T.SphereGeometry(.262, 9, 4, 0, 6.2832, 0, 1.45), 0xffffff, 0, 1.07, 0); f.lada(0xffffff, 0, 1.07, .27, .3, .03, .2); }),
 };
 if (!LOW) {   // rundade kroppar: svarvad bål, hals, händer, fötter, ansikte med mun och näsa
@@ -35,12 +36,12 @@ export class Folk {
     this.bubblor = [];
   }
   stil(g) { if (g.stil) return g.stil; const r = (n) => Math.floor(((g.fro ?? Math.random()) * 9973 * n) % 1 * 1e4), f = g.fro === undefined ? (g.fro = Math.random()) : g.fro; const a = (i, l) => l[Math.floor((f * 7919 * (i + 3)) % 1 * l.length)];
-    return (g.stil = g.typ === 'badvakt' ? { hud: a(1, HUD), har: a(2, HAR), byxa: 0xe8303a, kropp: 0xffd21f, keps: 0xe8303a, lang: 0 } : g.typ === 'stadare' ? { hud: a(1, HUD), har: a(2, HAR), byxa: 0x2b6cb0, kropp: 0x5fd0b0, keps: 0x2b6cb0, lang: 0 } : g.typ === 'maskot' ? { hud: 0xff8fb0, har: 0xff8fb0, byxa: 0xffc93c, kropp: 0xff8fb0, keps: 0, lang: 0, stor: 1.35 } : { hud: a(1, HUD), har: a(2, HAR), byxa: a(4, KLA), kropp: f * 100 % 1 < .5 ? a(4, KLA) : a(1, HUD), lang: f * 1000 % 1 < .5, ring: g.sort === 'barn' && f * 31 % 1 < .6 }); }
+    return (g.stil = g.typ === 'badvakt' ? { hud: a(1, HUD), har: a(2, HAR), byxa: 0xe8303a, kropp: 0xffd21f, keps: 0xe8303a, lang: 0 } : g.typ === 'stadare' ? { hud: a(1, HUD), har: a(2, HAR), byxa: 0x2b6cb0, kropp: 0x5fd0b0, keps: 0x2b6cb0, lang: 0 } : g.typ === 'maskot' ? { hud: 0xff8fb0, har: 0xff8fb0, byxa: 0xffc93c, kropp: 0xff8fb0, keps: 0, lang: 0, stor: 1.35 } : { hud: a(1, HUD), har: a(2, HAR), byxa: a(4, KLA), kropp: f * 100 % 1 < .5 ? a(4, KLA) : a(1, HUD), lang: f * 1000 % 1 < .5, vip: g.vip, ring: g.sort === 'barn' && f * 31 % 1 < .6 }); }
   // ställ en figur: pos, riktning, pose {ben, arm, luta, ligg, y}
   satt(i, g, x, y, z, rikt, pose, st) {
     const sk = (g.skala || 1) * (st.stor || 1); E.set(pose.luta || 0, rikt, pose.rulla || 0, 'YXZ'); Q.setFromEuler(E); B.compose(V.set(x, y, z), Q, S.set(sk, sk * (pose.tryck || 1), sk));
     const N = this.n, lag = (k, farg) => { const m = N[k]; if (farg === null) return; m.setMatrixAt(m.count, B); m.setColorAt(m.count, C.set(farg)); m.count++; };
-    lag('kropp', st.kropp); lag('byxa', st.byxa); lag('huvud', st.hud); lag('oga', 0xffffff); if (st.keps) lag('keps', st.keps); else lag('har', st.har); if (st.lang) lag('langt', st.har); if (pose.ring || (st.ring && !pose.utanring)) lag('ring', 0xffffff);
+    lag('kropp', st.kropp); lag('byxa', st.byxa); lag('huvud', st.hud); lag('oga', 0xffffff); if (st.keps) lag('keps', st.keps); else lag('har', st.har); if (st.lang) lag('langt', st.har); if (st.vip) lag('krona', 0xffd23f); if (pose.ring || (st.ring && !pose.utanring)) lag('ring', 0xffffff);
     for (const s of [-1, 1]) {
       E.set(pose.ben ? pose.ben * s + (pose.benA || 0) : pose.benA || 0, 0, 0); M.compose(V.set(s * .085, .41, 0), Q.setFromEuler(E), S.set(1, 1, 1)).premultiply(B); const b = N.ben; b.setMatrixAt(b.count, M); b.setColorAt(b.count, C.set(st.hud)); b.count++;
       E.set((pose.arm || 0) * -s + (pose.armA || 0), 0, s * (pose.armU || .16)); M.compose(V.set(s * .205, .75, 0), Q.setFromEuler(E), S.set(1, 1, 1)).premultiply(B); const a = N.arm; a.setMatrixAt(a.count, M); a.setColorAt(a.count, C.set(st.hud)); a.count++;
@@ -80,6 +81,8 @@ export class Folk {
       case 'barnpool': return ut((g.px - .5) * 3.2 + k * .25, -.32 + Math.sin(t * 2 + g.id) * .05, (g.pz - .5) * 2.1, a + k, { ring: 1, armU: 1.2 + s * .3 });
       case 'bubbel': { const q = g.nr % 5 / 5 * 6.283; return ut(Math.cos(q) * .78, .12, Math.sin(q) * .78, -q - Math.PI / 2, { armU: 1.15, utanring: 1 }); }
       case 'vagpool': { const z = -1.9 + g.pz * 4.4, x = (g.px - .5) * 6; return ut(x, -.42 + this.vaghojd(z, t), z, Math.PI + k * .5, { ring: g.id % 3 === 0, armU: 1.5 + s * .5, luta: -.1 }); }
+      case 'solsang': { const x = g.nr % 2 ? .5 : -.5, r = g.nr % 4 > 1 ? 1 : 0; return ut(x, .42 + r * .05, r ? .15 : -.15, r ? Math.PI : 0, { luta: -1.25, benA: -.25, armU: 1.4 + Math.sin(t + g.id) * .1, utanring: 1 }); }
+      case 'piratskepp': { const n = g.nr % 5; if (n === 0) return ut(.2, 2.02, -.9, t * .4 + g.id, { armU: 2.2 + s * .5, utanring: 1 }); const u = (t * .22 + g.id * .37) % 1; if (n === 1) { if (u < .45) return ut(-1.6 + Math.sin(t) * .1, 1.95, -.9, Math.PI / 2, { armU: 1.6 + s * .4, utanring: 1 }); const e = Math.min(1, (u - .45) / .2); return ut(2.0 + e * 1.35, 1.9 - e * 2.05, .1 + e * .9, .9, { luta: -.5, benA: -1.35, armU: 2.6, utanring: 1 }); } const q = a + t * .3 * (g.pz > .5 ? 1 : -1); return ut(Math.cos(q) * (2.8 + g.pz * .6), -.24 + Math.sin(t * 2 + g.id) * .05, Math.sin(q) * (1.9 + g.pz * .5), -q + (g.pz > .5 ? 0 : Math.PI), { ring: g.id % 3 === 0, armU: 1.7 + s * .5 }); }
       case 'solstol': { const x = g.nr % 2 ? .55 : -.55; return ut(x, .28, -.12, 0, { luta: -1.05, benA: -.45, armU: .3, utanring: 1 }); }
       case 'bord': { const h = g.nr % 2 ? 1 : -1; return ut(h * .7, .0, .1, -h * Math.PI / 2, { benA: -1.4, armA: -.5 + Math.max(0, Math.sin(t * 2.4 + g.id)) * -1.1, armU: .2, utanring: 1 }); }
       case 'dusch': return ut(g.nr % 2 ? .48 : -.48, .05, .05, t * .8 + g.id, { armU: 2.5 + s * .3, utanring: 1 });

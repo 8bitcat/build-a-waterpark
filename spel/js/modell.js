@@ -69,6 +69,37 @@ export const RITA = {
   snacka(g, f) { f.cyl(STEN, 0, 0, 0, .9, .16, .8, 10); for (let i = 0; i < 9; i++) { const a = -1.15 + i * .2875; f.lagg(new T.ConeGeometry(.17, 1.35, 5), i % 2 ? 0xffb3c8 : 0xffd3de, Math.sin(a) * .62, .3 + Math.cos(a) * .62, -.15 - Math.abs(a) * .05, .2, 0, Math.PI - a, 1, 1, .6); } f.klot(VIT, 0, .42, .3, .26, 2); f.lagg(new T.SphereGeometry(.75, 9, 4, 0, 6.283, 0, 1.3), 0xffc4d4, 0, .55, .25, Math.PI, 0, 0, 1, .45, .75); },
   sandslott(g, f) { f.rundlada(0xf2dca0, 0, 0, 0, 1.85, .22, 1.85, .4); f.lada(0xe8c988, 0, .2, 0, 1.1, .6, 1.1); for (const x of [-.6, .6]) for (const z of [-.6, .6]) { f.cyl(0xeed292, x, .2, z, .27, .95, .23, 8); for (let i = 0; i < 4; i++) f.lada(0xe8c988, x + Math.cos(i * 1.57) * .19, 1.13, z + Math.sin(i * 1.57) * .19, .11, .13, .11); } f.cyl(0xf2dca0, 0, .8, 0, .34, .75, .28, 8); f.lagg(new T.ConeGeometry(.36, .5, 8), 0xe0bb74, 0, 1.78, 0); f.cyl(VIT, 0, 1.9, 0, .02, .5, .02, 4); f.lada(KORALL, .16, 2.2, 0, .3, .18, .03); f.rundlada(0x9a7440, 0, .22, .56, .32, .42, .04, .02); },
 };
+Object.assign(RITA, {
+  // solsäng med tak och gardiner: fyra kuddar, två och två
+  solsang(g, f) {
+    f.rundlada(TRA, 0, 0, 0, 2.9, .12, 2.9, .3); f.rundlada(VIT, 0, .12, 0, 2.3, .26, 2.3, .3); f.rundlada(0xfff3dc, 0, .36, 0, 2.15, .1, 2.15, .3); for (const x of [-.5, .5]) for (const z of [-.8, .8]) f.rundlada(x * z > 0 ? AQUA : KORALL, x, .44, z, .72, .16, .36, .12);
+    for (const x of [-1.3, 1.3]) for (const z of [-1.3, 1.3]) { f.cyl(TRAM, x, .1, z, .07, 2.4, .07, 8); f.klot(VIT, x, 1.5, z, .17, 1, .8, 2.6, .8); f.ring(GUL, x, 1.3, z, .12, .035); f.klot(VIT, x, .85, z, .15, 1, .9, 2.4, .9); }
+    f.lada(TRA, 0, 2.45, -1.3, 2.8, .1, .1); f.lada(TRA, 0, 2.45, 1.3, 2.8, .1, .1); f.lada(TRA, -1.3, 2.45, 0, .1, .1, 2.8); f.lada(TRA, 1.3, 2.45, 0, .1, .1, 2.8); for (let i = 0; i < 6; i++) f.lada(i % 2 ? VIT : AQUA, -1.25 + i * .5, 2.54, 0, .5, .09, 2.9);
+    for (let i = 0; i < 6; i++) for (const z of [-1.45, 1.45]) f.klot(i % 2 ? VIT : AQUA, -1.25 + i * .5, 2.5, z, .25, 1, 1, .8, .3);
+  },
+  // piratskeppet: strandat i en egen bassäng, med kana från däcket
+  piratskepp(g, f) {
+    f.kant(KANT, 0, 0, 0, 7.8, .32, 5.8, .4, 1.1); f.rundlada(BOTTEN, 0, .01, 0, 7, .02, 5, .8); vatten(g, 7.0, 5.0, .24, VATTEN.pool, .8);
+    const M = 0x9a5f38, L = 0xc98a52; for (let i = 0; i < 5; i++) { const w = 3.4 + i * .34, d = 1.15 + i * .17; f.rundlada(i % 2 ? L : M, 0, .1 + i * .3, -.9, w, .3, d, .5); } f.rundlada(GUL, 0, 1.6, -.9, 5.0, .12, 2.0, .6); f.rundlada(0xe2b27a, 0, 1.68, -.9, 4.7, .08, 1.7, .5);
+    f.rundlada(M, -1.95, 1.7, -.9, 1.1, .7, 1.75, .3); f.rundlada(0xe2b27a, -1.95, 2.4, -.9, 1.2, .1, 1.85, .3); for (const z of [-1.35, -.45]) { f.ring(GUL, -2.52, 2.05, z, .17, .05, 0, 12, 6, 1.571); f.klot(0x8fe6f7, -2.5, 2.05, z, .14, 1, .3, 1, 1); }
+    for (let i = 0; i < 8; i++) for (const z of [-1.76, -.04]) if (i < 6 || z < -1) { f.cyl(TRAM, -1.2 + i * .45, 1.74, z, .035, .42, .035, 6); } for (const z of [-1.76]) f.lada(TRAM, .38, 2.14, z, 3.3, .07, .08); f.lada(TRAM, -.1, 2.14, -.04, 2.3, .07, .08);
+    f.cyl(TRAM, .2, 1.7, -.9, .11, 4.0, .08, 8); f.strut(TRAM, V(-.95, 4.6, -.9), V(1.35, 4.6, -.9), .06, 6); f.strut(TRAM, V(-1.15, 2.95, -.9), V(1.55, 2.95, -.9), .06, 6);
+    for (let i = 0; i < 6; i++) { const u = i / 5, y = 3.0 + u * 1.5, b = 2.5 - u * .4; f.lagg(new T.BoxGeometry(b, .34, .1), i % 2 ? VIT : KORALL, .2, y + .06, -.72 + Math.sin(u * 3.14) * .3, .5 - u, 0, 0); } f.lagg(new T.ConeGeometry(.42, .3, 10), TRAM, .2, 5.0, -.9, Math.PI); f.ring(TRAM, .2, 5.2, -.9, .36, .05);
+    f.lada(0x2a2f48, .62, 5.42, -.9, .8, .46, .04); f.klot(VIT, .6, 5.68, -.86, .12, 1, 1, 1, .4); f.lada(VIT, .6, 5.5, -.87, .32, .05, .04, 0, 0, .5); f.lada(VIT, .6, 5.5, -.87, .32, .05, .04, 0, 0, -.5);
+    f.strut(L, V(2.3, 1.7, -.9), V(3.5, 2.5, -.9), .1, 7); f.klot(GUL, 3.6, 2.58, -.9, .2, 1);
+    // kanan ner från däcket
+    for (let i = 0; i < 9; i++) { const u = i / 9, u2 = (i + 1) / 9, y = (a) => 1.72 - 1.5 * a * a * (3 - 2 * a) - .02, x = (a) => 1.6 + a * 1.75, z = (a) => -.2 + a * 1.1; const a = V(x(u), y(u), z(u)), b = V(x(u2), y(u2), z(u2)); f.strut(AQUA, a, b, .26, 8); f.strut(0xbff2fb, a.clone().add(V(0, .12, 0)), b.clone().add(V(0, .12, 0)), .19, 8); const s = V(-.53, 0, .85).multiplyScalar(.26); for (const k of [-1, 1]) f.strut(GUL, a.clone().addScaledVector(s, k).add(V(0, .17, 0)), b.clone().addScaledVector(s, k).add(V(0, .17, 0)), .06, 6); }
+    for (const [x, z] of [[-.7, -.02], [.3, -.02]]) { f.strut(0x3a4058, V(x, 1.15, z - .1), V(x, 1.25, z + .5), .12, 8); f.ring(GUL, x, 1.25, z + .5, .12, .035, .2); } for (let i = 0; i < 6; i++) f.lada(TRA, -2.0, .3 + i * .27, .12 - i * .02, .6, .06, .08);
+    f.klot(GUL, -2.9, .42, 1.6, .3, 1, 1.25, .8, 1); f.klot(GUL, -2.65, .78, 1.6, .2, 1); f.ring(ROSA, 2.4, .32, 1.9, .36, .12); g.userData.spruta = [[-.7, 1.35, .6, 1.1]];
+  },
+  // vulkanen: rök och gnistor hela tiden
+  vulkan(g, f) {
+    f.rundlada(0xe9d8b4, 0, 0, 0, 2.95, .1, 2.95, .8); const N = 9; for (let i = 0; i < 5; i++) f.cyl([0x7a5a50, 0x86645a, 0x8f6c5f, 0x9a7566, 0xa57f6e][i], 0, .08 + i * .5, 0, 1.36 - i * .22, .52, 1.36 - (i + 1) * .22, N + 3); f.cyl(0xff7a3c, 0, 2.5, 0, .27, .1, .2, 10); f.klot(0xffc93c, 0, 2.6, 0, .2, 1, 1, .5, 1);
+    for (let i = 0; i < 5; i++) { const a = i * 1.257 + .3, l = 1.5 + (i % 2) * .5, k = (u) => V(Math.cos(a + u * .3) * (.24 + u * 1.03), 2.56 - u * 2.3, Math.sin(a + u * .3) * (.24 + u * 1.03)); for (let j = 0; j < 5; j++) { const u = j / 5 * l / 2, w = (j + 1) / 5 * l / 2; f.strut(j % 2 ? 0xff9a3c : 0xff7a3c, k(u), k(w), .15 - j * .008, 8); } }
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + .6; f.klot(i % 2 ? 0x57c766 : 0x3fae58, Math.cos(a) * 1.28, .22, Math.sin(a) * 1.28, .22, 1, 1.1, .8, 1.1); } g.userData.lava = 1;
+  },
+  himmelsbage(g, f) { const c = [0xff5a5f, 0xff9f43, 0xffd23f, 0x4fd07a, 0x3aa8ff, 0x9b6bff]; c.forEach((k, i) => f.lagg(new T.TorusGeometry(1.32 - i * .11, .062, 8, 26, Math.PI), k, 0, .2, 0, 0, 0, 0, 1, 1.35, 1.6)); for (const s of [-1, 1]) for (const [x, y, r] of [[0, .22, .34], [.26, .16, .24], [-.26, .15, .25], [.05, .42, .22]]) f.klot(VIT, s * 1.05 + x, y, .04, r, 2, 1, .85, 1); },
+});
 export function gorSak(o) { const g = new T.Group(), f = new Form(), d = SAKER[o.typ]; RITA[o.typ](g, f, o.n || 1, o.id || 0); if (d.slag !== 'dekor' && (o.n || 1) > 1) stjarnor(f, o.n, 0, d.hog + .3, 0); const m = f.nat(); g.add(m); g.userData.nat = m; return g; }
 function stjarnor(f, n, x, y, z) { for (let i = 1; i < n; i++) f.klot(GUL, x + (i - n / 2) * .3, y, z, .12, 0); }
 
