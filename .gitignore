@@ -1,0 +1,6 @@
+.vscode/
+node_modules/
+tools/out/
+*.ipa
+*.log
+app/www/
