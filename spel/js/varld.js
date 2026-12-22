@@ -1,7 +1,7 @@
 // Världen: scen, ljus, ö och hav, kamera och fingrar, parkens modeller, plask och myntregn.
 import { Stamning } from './stamning.js';
 import { T, Form, MAT, TID, VATTEN, LOW, HIGH } from './form.js';
-import { gorSak, gorKana, gorAnka, torn, RITA } from './modell.js';
+import { gorSak, gorKana, gorAnka, torn, RITA, gran, pingvin } from './modell.js';
 import { Folk } from './folk.js';
 import { KARTA, MARK, SAKER, ENTRE, FARGER, KANOR } from './data.js';
 import { rakna } from './kana.js';
@@ -22,13 +22,13 @@ function gras(v) {
 const lasLag = () => { try { return localStorage.getItem('wp_lag') === '1'; } catch { return false; } };
 export class Varld {
   constructor(duk, sim) {
-    this.sim = this.egen = sim; this.duk = duk;
+    this.sim = this.egen = sim; this.duk = duk; this.vinter = !!sim.S.o; if (this.vinter) VATTEN.hav.color.set(LOW ? 0x3f9cc4 : 0x3a93bd);
     const r = this.r = new T.WebGLRenderer({ canvas: duk, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = .92; r.outputColorSpace = T.SRGBColorSpace;
-    const s = this.scen = new T.Scene(); s.background = new T.Color(0x9fe0f7); s.fog = new T.Fog(0x9fe0f7, 70, 170);
+    const s = this.scen = new T.Scene(); s.background = new T.Color(this.vinter ? 0xc6e4f4 : 0x9fe0f7); s.fog = new T.Fog(s.background, 70, 170);
     this.kam = new T.PerspectiveCamera(34, 1, .15, 400); this.mal = V(18, 0, 36); this.avst = 30; this.gir = 0; this.lut = .92; this.till = null; this.fri = true;
-    this.himmel = new T.HemisphereLight(0xe4f6ff, 0xd9b98a, 1.75); s.add(this.himmel);
-    const so = this.sol = new T.DirectionalLight(0xfff0d2, 2.75); so.castShadow = true; so.shadow.mapSize.set(2048, 2048); so.shadow.bias = -.0006; so.shadow.normalBias = .04; Object.assign(so.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 5, far: 90 }); s.add(so, so.target);
+    this.himmel = new T.HemisphereLight(this.vinter ? 0xf6f4f4 : 0xe4f6ff, this.vinter ? 0xc8d3e0 : 0xd9b98a, this.vinter ? 1.95 : 1.75); s.add(this.himmel);
+    const so = this.sol = new T.DirectionalLight(this.vinter ? 0xf2f6ff : 0xfff0d2, this.vinter ? 2.35 : 2.75); so.castShadow = true; so.shadow.mapSize.set(2048, 2048); so.shadow.bias = -.0006; so.shadow.normalBias = .04; Object.assign(so.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 5, far: 90 }); s.add(so, so.target);
     if (!LOW) finHimmel(this);
     this.nat = new Map(); this.o = []; this.gub = new Folk(s, sim); this.gub.plask = (p) => this.plask(p.x, p.y, p.z, 14);
     this.omgivning(); this.partiklar(); this.ankM = new Map(); this.skrM = new Map(); this.byggt = [];
@@ -47,7 +47,7 @@ export class Varld {
     const f = new Form(), slump = (() => { let a = 7; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
     // ön: tre rundade skivor
     const oe = (r, y, h, c, n = 40) => { const s = new T.Shape(); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = 1 + .05 * Math.sin(a * 3 + 1) + .035 * Math.sin(a * 7), x = Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), .55) * (W / 2 + r) * b, z = Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), .55) * (D / 2 + r) * b; i ? s.lineTo(x, z) : s.moveTo(x, z); } f.lagg(new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }), c, W / 2, y + h, D / 2 + 1, Math.PI / 2); };
-    oe(10, -1.4, .62, 0x7fdce8); oe(7.5, -1.2, .75, 0xf0dca8); oe(5.5, -.9, .8, 0x8fd66a);
+    const V_ = this.vinter; oe(10, -1.4, .62, V_ ? 0xa9def0 : 0x7fdce8); oe(7.5, -1.2, .75, V_ ? 0xcfe6f2 : 0xf0dca8); oe(5.5, -.9, .8, V_ ? (LOW ? 0xe8f2fd : 0xf3f8fd) : 0x8fd66a);
     // entrén: brygga, port och biljettkur
     const ex = ENTRE.x + .5; for (let i = 0; i < 22; i++) f.lada(i % 2 ? 0xd9a066 : 0xcb9157, ex, -.1, D + .4 + i * .55, 3.6, .14, .5); for (const x of [-1.9, 1.9]) for (let i = 0; i < 5; i++) { f.cyl(0xb97d48, ex + x, -1.6, D + 1 + i * 2.7, .13, 2.4, .13, 6); f.klot(0xfffaf0, ex + x, .86, D + 1 + i * 2.7, .16, 0); if (i < 4) f.strut(0xfffaf0, V(ex + x, .6, D + 1 + i * 2.7), V(ex + x, .6, D + 3.7 + i * 2.7), .035, 4); }
     for (const x of [-2.1, 2.1]) { f.cyl(0xff7a59, ex + x, 0, D - .2, .26, 3.1, .22, 9); for (let i = 0; i < 3; i++) f.cyl(0xfffaf0, ex + x, .45 + i, D - .2, .27, .35, .25, 9); f.klot(0xffc93c, ex + x, 3.3, D - .2, .34, 1); }
@@ -56,11 +56,12 @@ export class Varld {
     f.lada(0x7fd8e8, ex - 3.6, 0, D - .4, 1.5, 1.7, 1.3); f.lada(0xfffaf0, ex - 3.6, 1.7, D - .4, 1.8, .14, 1.6); f.lagg(new T.ConeGeometry(1.3, .7, 4), 0xff7a59, ex - 3.6, 2.18, D - .4, 0, .785); f.lada(0x4d5a78, ex - 3.6, .8, D + .27, .8, .6, .04);
     // palmer, stenar och buskar utanför parken
     const rita = (typ, x, z, s, fro) => { f.bas.compose(V(x, -.08, z), new T.Quaternion().setFromEuler(new T.Euler(0, fro * 2, 0)), V(s, s, s)); RITA[typ](new T.Group(), f, 1, fro); f.bas.identity(); };
-    for (let i = 0; i < 46; i++) { const a = i / 46 * 6.2832 + slump() * .1, x = W / 2 + Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), .55) * (W / 2 + 2.6 + slump() * 1.6), z = D / 2 + 1 + Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), .55) * (D / 2 + 2.4 + slump() * 1.4); if (Math.abs(x - ex) < 5 && z > D - 3) continue; const k = slump(); if (k < .55) rita('palm', x, z, 1 + slump() * .5, i); else if (k < .8) { f.klot(0xd8c49c, x, .1, z, .5 + slump() * .4, 0, 1.2, .8, 1); f.klot(0xc9b48a, x + .6, 0, z + .3, .35, 0); } else { f.klot(0x57b957, x, .2, z, .6, 1, 1.1, .8, 1); f.klot(0x6fcb62, x + .5, .15, z + .2, .42, 1); } }
+    for (let i = 0; i < 46; i++) { const a = i / 46 * 6.2832 + slump() * .1, x = W / 2 + Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), .55) * (W / 2 + 2.6 + slump() * 1.6), z = D / 2 + 1 + Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), .55) * (D / 2 + 2.4 + slump() * 1.4); if (Math.abs(x - ex) < 5 && z > D - 3) continue; const k = slump(); if (V_) { if (k < .62) gran(f, x, z, 1.1 + slump() * .7, i); else { f.klot(0xffffff, x, .1, z, .7 + slump() * .4, 1, 1.3, .7, 1); f.klot(0xe6f0f8, x + .6, 0, z + .3, .45, 1); } } else if (k < .55) rita('palm', x, z, 1 + slump() * .5, i); else if (k < .8) { f.klot(0xd8c49c, x, .1, z, .5 + slump() * .4, 0, 1.2, .8, 1); f.klot(0xc9b48a, x + .6, 0, z + .3, .35, 0); } else { f.klot(0x57b957, x, .2, z, .6, 1, 1.1, .8, 1); f.klot(0x6fcb62, x + .5, .15, z + .2, .42, 1); } }
     // öar och moln i fjärran
-    for (const [x, z, s] of [[-52, -30, 1.5], [70, -46, 2], [10, -75, 2.6], [-34, -72, 1.4], [88, 12, 1.3]]) { f.klot(0xf0dca8, x, -1.6, z, 7 * s, 1, 1.4, .22, 1); f.klot(0x66bf5e, x, -.4, z, 5 * s, 1, 1.2, .6, 1); f.klot(0x57ad55, x + 3 * s, -.6, z + s, 3.4 * s, 1, 1, .7, 1); }
+    for (const [x, z, s] of [[-52, -30, 1.5], [70, -46, 2], [10, -75, 2.6], [-34, -72, 1.4], [88, 12, 1.3]]) { f.klot(V_ ? 0xcfe6f2 : 0xf0dca8, x, -1.6, z, 7 * s, 1, 1.4, .22, 1); f.klot(V_ ? 0xffffff : 0x66bf5e, x, -.4, z, 5 * s, 1, 1.2, .6, 1); f.klot(V_ ? 0xe3eef7 : 0x57ad55, x + 3 * s, -.6, z + s, 3.4 * s, 1, 1, .7, 1); }
     const m = f.nat(); m.castShadow = true; this.scen.add(m);
     this.moln = new T.Group(); for (let i = 0; i < 9; i++) { const c = new Form(); for (let j = 0; j < 4; j++) c.klot(0xffffff, j * 2.1 - 3, Math.sin(j * 2) * .5, slump() * 1.4, 1.6 + slump(), 1, 1.2, .75, 1); const n2 = c.nat(new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9 })); n2.castShadow = n2.receiveShadow = false; n2.position.set(-60 + i * 19, 15 + slump() * 7, -28 - slump() * 45); this.moln.add(n2); } this.scen.add(this.moln);
+    if (V_) { this.ping = []; for (let i = 0; i < 9; i++) { const n = pingvin().nat(), sida = i % 3, x = sida === 0 ? -2.6 - slump() : sida === 1 ? W + 2.4 + slump() : ex + (i % 2 ? 6 : -7) + slump() * 3, z = sida === 2 ? D + 2.2 + slump() : 14 + slump() * 26; n.position.set(x, -.08, z); n.scale.setScalar(1.05 + slump() * .3); n.userData.r = sida === 0 ? 1.57 : sida === 1 ? -1.57 : 3.14; this.scen.add(n); this.ping.push(n); } }
     this.golv = new T.Group(); this.scen.add(this.golv);
     this.rutnat = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .42 })); this.rutnat.visible = false; this.scen.add(this.rutnat);
   }
@@ -68,15 +69,15 @@ export class Varld {
     if (this._m === this.sim.S.mark) return; this._m = this.sim.S.mark; this.golv.clear(); const m = MARK[this.sim.S.mark], f = new Form();
     if (this._fm !== undefined && this._fm < this.sim.S.mark) this.rullaUt(MARK[this._fm], m); this._fm = this.sim.S.mark;
     // klippt gräs i två toner, och ett rep med flöten runt parken
-    for (let x = m[0]; x < m[2]; x += 2) for (let z = m[1]; z < m[3]; z += 2) { const k = ((x + z) / 2) % 2; f.yta(k ? 0xa9e07a : 0x9cd86e, [x, 0, z], [x, 0, z + 2], [x + 2, 0, z + 2], [x + 2, 0, z]); }
-    f.lada(0xe6cd9c, (m[0] + m[2]) / 2, -.12, (m[1] + m[3]) / 2, m[2] - m[0] + .5, .115, m[3] - m[1] + .5);
+    for (let x = m[0]; x < m[2]; x += 2) for (let z = m[1]; z < m[3]; z += 2) { const k = ((x + z) / 2) % 2; f.yta(this.vinter ? (LOW ? (k ? 0xeef5ff : 0xdfebfa) : k ? 0xffffff : 0xf3f3f1) : k ? 0xa9e07a : 0x9cd86e, [x, 0, z], [x, 0, z + 2], [x + 2, 0, z + 2], [x + 2, 0, z]); }
+    f.lada(this.vinter ? 0xc4d9e8 : 0xe6cd9c, (m[0] + m[2]) / 2, -.12, (m[1] + m[3]) / 2, m[2] - m[0] + .5, .115, m[3] - m[1] + .5);
     const st = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.round(l / 2); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; if (z > D - .5 && Math.abs(x - ENTRE.x - .5) < 2.8) continue; f.cyl(0xfffaf0, x, 0, z, .09, .75, .08, 6); f.klot(i % 2 ? 0xff7a59 : 0x2fc4d6, x, .82, z, .15, 1); if (i < n) { const x2 = x0 + (x1 - x0) * (i + 1) / n, z2 = z0 + (z1 - z0) * (i + 1) / n; if (!(z2 > D - .5 && Math.abs(x2 - ENTRE.x - .5) < 2.8)) f.strut(0xfff0d8, V(x, .58, z), V(x2, .58, z2), .035, 4); } } };
     const e = .2; st(m[0] - e, m[1] - e, m[2] + e, m[1] - e); st(m[0] - e, m[1] - e, m[0] - e, m[3] + e); st(m[2] + e, m[1] - e, m[2] + e, m[3] + e); st(m[0] - e, m[3] + e, m[2] + e, m[3] + e); this.golv.add(f.nat());
     const p = []; for (let x = m[0]; x <= m[2]; x++) p.push(x, .02, m[1], x, .02, m[3]); for (let z = m[1]; z <= m[3]; z++) p.push(m[0], .02, z, m[2], .02, z); this.rutnat.geometry.dispose(); this.rutnat.geometry = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3));
   }
   // ny mark: gräset rullas ut rad för rad
-  rullaUt(f, m) { const l = this.rullar = []; for (let z = m[3] - 1; z >= m[1]; z--) { const F = new Form(); for (let x = m[0]; x < m[2]; x++) if (x < f[0] || x >= f[2] || z < f[1] || z >= f[3]) F.yta((x + z) % 2 ? 0x7cc65b : 0x74bd55, [x, .02, z], [x, .02, z + 1], [x + 1, .02, z + 1], [x + 1, .02, z]); if (!F.p.length) continue; const n = F.nat(); n.castShadow = false; this.scen.add(n); l.push({ n, z, t: -1.1 - (m[3] - 1 - z) * .05 }); } }
-  stegRullar(dt) { if (!this.rullar) return; let kvar = 0; for (const r of this.rullar) { if (!r.n) continue; r.t += dt; if (r.t < 0) { kvar++; continue; } const u = Math.min(1, r.t / .25); r.n.scale.z = 1 - u; r.n.position.z = r.z * u; if (!r.p) { r.p = 1; for (let i = 0; i < 4; i++) this.part(this.mal.x + (Math.random() - .5) * 26, .1, r.z, 0, 1.4, 0, .4, 0xd9f7b8, 1.2, 5); } if (u >= 1) { this.bort(r.n); r.n = null; } else kvar++; } if (!kvar) this.rullar = null; }
+  rullaUt(f, m) { const l = this.rullar = []; for (let z = m[3] - 1; z >= m[1]; z--) { const F = new Form(); for (let x = m[0]; x < m[2]; x++) if (x < f[0] || x >= f[2] || z < f[1] || z >= f[3]) F.yta(this.vinter ? ((x + z) % 2 ? 0xc3d5e6 : 0xb9cde0) : (x + z) % 2 ? 0x7cc65b : 0x74bd55, [x, .02, z], [x, .02, z + 1], [x + 1, .02, z + 1], [x + 1, .02, z]); if (!F.p.length) continue; const n = F.nat(); n.castShadow = false; this.scen.add(n); l.push({ n, z, t: -1.1 - (m[3] - 1 - z) * .05 }); } }
+  stegRullar(dt) { if (!this.rullar) return; let kvar = 0; for (const r of this.rullar) { if (!r.n) continue; r.t += dt; if (r.t < 0) { kvar++; continue; } const u = Math.min(1, r.t / .25); r.n.scale.z = 1 - u; r.n.position.z = r.z * u; if (!r.p) { r.p = 1; for (let i = 0; i < 4; i++) this.part(this.mal.x + (Math.random() - .5) * 26, .1, r.z, 0, 1.4, 0, .4, this.vinter ? 0xffffff : 0xd9f7b8, 1.2, 5); } if (u >= 1) { this.bort(r.n); r.n = null; } else kvar++; } if (!kvar) this.rullar = null; }
   // ---------- kameraåkning mellan två vyer; ett tryck hoppar till slutet ----------
   resa(a, b, sek, klar) { this.res = { a, b, sek, klar, t: 0 }; this.till = null; }
   stegResa(dt) { const r = this.res; if (!r) return; r.t += dt; const u = Math.min(1, r.t / r.sek), e = u * u * (3 - 2 * u); for (const k of ['x', 'z']) this.mal[k] = r.a[k] + (r.b[k] - r.a[k]) * e; this.avst = r.a.avst + (r.b.avst - r.a.avst) * e; this.gir = (r.a.gir || 0) + ((r.b.gir || 0) - (r.a.gir || 0)) * e; this.fastLut = r.a.lut + ((.74 + Math.min(.3, (r.b.avst - 12) / 130)) - r.a.lut) * e; if (u >= 1) { this.res = null; this.fastLut = 0; r.klar?.(); } }
@@ -111,7 +112,7 @@ export class Varld {
     const syn = (u, v) => { for (const f of u.nat.values()) f.g.visible = v; for (const m of [...u.ankM.values(), ...u.skrM.values()]) m.visible = v; if (u.gm) u.gm.visible = v; };
     if (sim) { this.und = { nat: this.nat, gm: this.gm, ankM: this.ankM, skrM: this.skrM, sim: this.sim, mal: this.mal.clone(), avst: this.avst, gir: this.gir }; syn(this.und, false); this.nat = new Map(); this.ankM = new Map(); this.skrM = new Map(); this.gm = null; }
     else { if (!this.und) return; for (const f of this.nat.values()) this.bort(f.g); if (this.gm) this.bort(this.gm); const u = this.und; this.und = null; Object.assign(this, { nat: u.nat, gm: u.gm, ankM: u.ankM, skrM: u.skrM, avst: u.avst, gir: u.gir }); this.mal.copy(u.mal); syn(u, true); }
-    this.sim = this.gub.sim = sim || this.egen; this._m = this._fm = undefined; this.byggt = []; this.till = null; if (sim) this.synka(); else { this.marken(); this.stam.synka(); }
+    this.sim = this.gub.sim = sim || this.egen; for (const q of this.stam.spar) if (q.l > 0) q.l = .001; this._m = this._fm = undefined; this.byggt = []; this.till = null; if (sim) this.synka(); else { this.marken(); this.stam.synka(); }
   }
   bort(g) { this.scen.remove(g); g.traverse((n) => { n.geometry?.dispose(); }); }
   // ---------- skissen när man bygger ----------
@@ -162,7 +163,7 @@ export class Varld {
     // vågbassängen, strålarna och bubblorna
     for (const { g, o } of this.nat.values()) { const u = g.userData; if (u.vag) { const p = u.vag.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, this.gub.vaghojd(p.getZ(i), t)); p.needsUpdate = true; if (Math.random() < .5) u.vag.geometry.computeVertexNormals(); } if ((u.spruta || u.bubblor) && Math.random() < dt * 26) { const q = u.spruta ? u.spruta[0] : [Math.random() * 1.6 - .8, .72, Math.random() * 1.6 - .8, .1], v = V(q[0], q[1], q[2]).applyMatrix4(g.matrixWorld), a = Math.random() * 6.283; if (u.bubblor) this.part(v.x, v.y, v.z, 0, .5, 0, .5, 0xffffff, .8, .5); else this.part(v.x, v.y, v.z, Math.cos(a) * q[3], 1.6 + q[3], Math.sin(a) * q[3], .9, 0xc9f4ff, .75, 6); } }
     for (const { g } of this.nat.values()) for (const q of g.userData.stralar || []) if (Math.random() < dt * 16) this.part(q[0], q[1], q[2], q[3] * 1.5 + (Math.random() - .5) * .3, 1.9, q[4] * 1.5 + (Math.random() - .5) * .3, .6, 0xc9f4ff, .7, 7);
-    this.stam.rita(dt, t);
+    this.stam.rita(dt, t); this.ping?.forEach((n, i) => { const g = Math.sin(t * .35 + i * 2) > .3; n.rotation.set(0, n.userData.r + Math.sin(t * .4 + i) * .6, g ? Math.sin(t * 7 + i) * .13 : 0); n.position.y = -.08 + (g ? Math.abs(Math.sin(t * 7 + i)) * .06 : 0); });
     for (let i = this.byggt.length - 1; i >= 0; i--) { const b = this.byggt[i]; b.t += dt / .55; const u = Math.min(1, b.t), s = 1 + Math.pow(2, -9 * u) * Math.sin((u * 9 - .75) * 2.09) * (u < 1 ? 1 : 0); b.g.scale.set(1, Math.max(.02, u >= 1 ? 1 : s), 1); if (u >= 1) this.byggt.splice(i, 1); }
     // ankor och skräp
     this.lista(this.ankM, this.sim.ankor, () => { const m = gorAnka('klassisk').nat(); m.scale.setScalar(1.05); return m; }, (m, a) => { m.position.set(a.x, .22 + Math.sin(t * 2.2 + a.id) * .06, a.z); m.rotation.set(Math.sin(t * 2 + a.id) * .08, t * .5 + a.id, Math.sin(t * 1.7) * .08); });

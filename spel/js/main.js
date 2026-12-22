@@ -1,12 +1,12 @@
 // Startar parken, sparar den och binder ihop världen, gränssnittet, köpen och åkturen.
-import { Sim, nyttSpel, dagNu } from './sim.js';
+import { Sim, nyttSpel, dagNu, renSak, renKana } from './sim.js';
 import { Varld, gorAnka } from './varld.js';
 import { Granssnitt, bild } from './ui.js';
 import { Bygge } from './bygge.js';
 import { Aktur } from './aktur.js';
 import { Guide } from './guide.js';
 import { Arena } from './arena.js';
-import { KANOR, SAKER, PERSONAL, DAGLIGA, ANKOR, MARK, dagensFynd } from './data.js';
+import { KANOR, SAKER, PERSONAL, DAGLIGA, ANKOR, MARK, SNO, dagensFynd } from './data.js';
 import { t, tal, dec } from './i18n.js';
 import * as butik from './shop.js';
 import * as notis from './notify.js';
@@ -31,14 +31,14 @@ class Spel {
     if (!S.namn) { S.namn = 'x'; this.nyttNamn(); }
     notis.startaNotiser({ lage: () => { const b = this.sim.borta(1e12); return { fullt: Date.now() + b.max * 1000, summa: tal(b.mynt) }; }, jag: () => ({ namn: S.namn, svit: S.svit, rang: S.niva + 1, idag: S.idag.dag === dagNu() ? S.idag.n : 0 }), oppnad: () => {} });
     let f = performance.now(), t0 = 0, sp = 0, seg = 0; const varv = (nu) => {
-      requestAnimationFrame(varv); if (!this.startad) { this.startad = 1; if (!LOW && nu > 12000 && bytStil('low')) stat('stil_sankt', { start: Math.round(nu / 1000) }); } const dt = Math.min(.1, (nu - f) / 1000); f = nu; t0 += dt; this.tid = t0; seg += ((dt > .026 ? 1 : 0) - seg) * .01; if (seg > .6 && this.varld.kval !== 0) { this.varld.sank(); seg = 0; } else if (seg > .7 && !LOW && !this.trott) { this.trott = 1; if (bytStil('low')) stat('stil_sankt', {}); }
+      requestAnimationFrame(varv); if (this.nollad) return; if (!this.startad) { this.startad = 1; if (!LOW && nu > 12000 && bytStil('low')) stat('stil_sankt', { start: Math.round(nu / 1000) }); } const dt = Math.min(.1, (nu - f) / 1000); f = nu; t0 += dt; this.tid = t0; seg += ((dt > .026 ? 1 : 0) - seg) * .01; if (seg > .6 && this.varld.kval !== 0) { this.varld.sank(); seg = 0; } else if (seg > .7 && !LOW && !this.trott) { this.trott = 1; if (bytStil('low')) stat('stil_sankt', {}); }
       if (!this.pausad) this.sim.steg(dt * (this.akt.pa ? .6 : 1)); this.akt.steg?.(dt, t0); this.varld.rita(this.pausad ? 0 : dt, t0, this.akt.pa ? null : undefined); this.ui.uppdatera(dt); this.ui.ritaLappar(dt, this.varld); this.guide?.stall(); if ((this.zt = (this.zt || 0) + dt) > 2.2) { this.zt = 0; this.zz(); } if ((sp += dt) > 6) { sp = 0; this.spara(); }
     }; requestAnimationFrame(varv);
     const vack = () => { vackLjud(); }; addEventListener('pointerdown', vack); addEventListener('touchend', vack);
     document.getElementById('tona').classList.add('bort'); startaUppdatering(); setTimeout(() => (this.ny ? this.startaGuide() : this.valkommen()), 350);
   }
   mitten() { const l = [...this.sim.S.kanor.map((k) => ({ x: k.b.pool.x + 2, z: k.b.pool.z + 2 })), ...this.sim.S.saker]; return l.length ? { x: l.reduce((a, o) => a + o.x, 0) / l.length, z: l.reduce((a, o) => a + o.z, 0) / l.length } : { x: 18, z: 34 }; }
-  spara() { if (this.nollad) return; const S = this.sim.S; S.t = Date.now(); minne.spara(SPARFIL, { ...S, golv: S.golv, saker: S.saker.map(({ id, typ, x, z, r, n, tj }) => ({ id, typ, x, z, r, n, tj })), kanor: S.kanor.map(({ id, typ, x, z, h, streck, farg, n, pris, namn, tj, bitar, rek, st, sk }) => ({ id, typ, x, z, h, streck, farg, n, pris, namn, tj, bitar, rek, st, sk })) }); }
+  spara() { if (this.nollad) return; const S = this.sim.S; S.t = Date.now(); minne.spara(SPARFIL, { ...S, golv: S.golv, saker: S.saker.map(renSak), kanor: S.kanor.map(renKana) }); }
   nySession() { const S = this.sim.S, d = dagNu(); S.pass++; if (S.sistDag !== d) { S.sistDag = d; S.dagar++; } this.brister = 0; if (S.pass === 1) stat8('start', STATS_APP, { version: VERSION }); else if (!this.statPa) stat8('start', STATS_APP, { version: VERSION, befintlig: S.start < Date.now() - DYGN }); this.statPa = true; }
   // ---------- händelserna ur simuleringen ----------
   vid_mynt(d) { if (this.ui && !this.tyst && !this.akt.pa) this.ui.lapp('+' + tal(d.b), d.x, d.y, d.z); }
@@ -106,7 +106,7 @@ class Spel {
     const S = this.sim.S, d = dagNu(); if (S.gava.dag === d) return; const igar = dagNu(Date.now() - DYGN), [typ, n] = DAGLIGA[S.gava.serie % 7]; S.svit = S.sviten === igar ? S.svit + 1 : 1; S.sviten = d; const v = this.gavVarde(typ, n), r = knapp.getBoundingClientRect(); S.gava = { dag: d, serie: S.gava.serie + 1 }; stat('gava', { dag: S.gava.serie });
     if (typ === 'anka') { this.ui.stang(); setTimeout(() => this.ankfynd(this.sim.taAnka(null, true), { x: innerWidth / 2, y: innerHeight / 2 }), 260); } else { S[typ] += v; this.ui.flyg(typ === 'mynt' ? 'mynt' : 'parla', r.left + r.width / 2, r.top, 12); ljud('gava'); this.ui.rita(); } this.spara();
   }
-  dagensPris() { return Math.max(400, Math.round((this.sim.S.takt || 0) * 600 / 50) * 50); }
+  dagensPris() { return Math.max(400, Math.round(this.sim.taktAlla * 600 / 50) * 50); }
   // ---------- mål och nivåer ----------
   tillMal(typ) {
     const [a, b] = String(typ).split(':'), u = this.ui; if (a === 'typ' || a === 'kantyp') return u.oppnaArk('bygg', b), u.rita(true); if (['kanor', 'fart', 'kittel', 'langd'].includes(a)) return u.oppnaArk('bygg', 'kana'), u.rita(true);
@@ -119,6 +119,8 @@ class Spel {
       this.ui.flyg('mynt', r.x, r.y, 10); this.ui.flyg('parla', r.x, r.y, 5); if (this.arena.bjudProv()) return; if (gladStund('niva', S.dagar)) return; if (r.v) setTimeout(() => (PERSONAL[r.v] ? this.ui.oppnaArk('personal') : this.tillMal('typ:' + r.v)), 700);
     });
   }
+  // ---------- den andra ön ----------
+  resTill() { if (!this.sim.S.oar) { if (!this.sim.kopSno()) return this.brist({ mynt: SNO.pris }); stat('snoon_kopt'); ljud('fanfar'); } this.sim.resa(); this.spara(); this.nollad = true; stat('resa', { o: this.sim.S.o }); const T = document.getElementById('tona'); T.classList.add('tom'); T.classList.remove('bort'); setTimeout(() => location.reload(), 420); }
   // ---------- åkturen ----------
   akVila() { return Math.max(0, (this.sim.S.akT || 0) + 9e4 - Date.now()); }
   akVarde() { return this.akVila() <= 0; }

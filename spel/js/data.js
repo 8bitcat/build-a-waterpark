@@ -6,6 +6,8 @@ export const MARK = [
   [8, 24, 28, 44, 0], [4, 20, 32, 44, 2500], [0, 16, 36, 44, 8000], [0, 8, 36, 44, 38000], [0, 0, 36, 44, 140000],
 ];
 
+// Snöön: öppnas när hela den första ön är köpt. Ön man inte är på tjänar halva sin takt.
+export const SNO = { pris: 250000, andel: .5 };
 // Kantyper. meter = pris per meter, brant = brantaste lutning som håller, fart/kittel = faktorer, plats = åkare samtidigt
 export const KANOR = {
   oppen: { niva: 1, bas: 80, meter: 5, r: 0.62, brant: 0.95, drag: 0.022, kittel: 1.0, takt: 4.2, form: 'ranna', farg: 0 },

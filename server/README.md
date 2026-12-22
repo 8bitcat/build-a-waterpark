@@ -25,6 +25,10 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://waterpark.8bi
 | `POST /lana` (oanvänd) | `{ id, hjalte: { namn, klass, niva } \| null }` | `{ ok }` |
 | `POST /tack` (oanvänd) | `{ id, kod, guld, klass, namn }` | `{ ok }` eller `{ ok:false, fel }` |
 | `POST /tack/hamta` (oanvänd) | `{ id }` | `{ guld, fran:[{ namn, klass, guld, hjalte, t }] }` |
+| `POST /kana` | `{ id, kana }` | sparar installationens bästa kana (för kompisar), se `kanaRen` |
+| `GET /kana?id=&kod=` | | kompisens kana (bara mellan kompisar) |
+| `POST /vecka` | `{ id, v, kana }` | bidrag till veckans kana; servern räknar om kitteln med spelets egen `kana.js` |
+| `GET /vecka?id=&v=` | | topplistan (20) och egen plats |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
 | `GET /v/<kod>` | | landningssida med «Open Water Park» → `waterpark://v/<kod>` + App Store-länk (id 6850816303) |
 | `GET /handelse` | | `{ "id":"none", "start":"2099-12-30", "end":"2099-12-31" }` – ingen händelse i 1.0 (datumen ligger långt fram, så den är aldrig aktiv) |

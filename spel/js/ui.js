@@ -8,7 +8,7 @@ import { stat, stat8, minne, skaka, oppna } from './telefon.js';
 import { satteBetyg } from './rate.js';
 import * as notis from './notify.js';
 import { vanner } from './vanner.js';
-import { veckaKvar } from './data.js';
+import { veckaKvar, SNO } from './data.js';
 import { WEB, VERSION, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { LOW, bytStil } from './form.js';
 
@@ -53,7 +53,7 @@ export class Granssnitt {
     const S = this.S, sim = this.spel.sim; this.vm += (S.mynt - this.vm) * Math.min(1, dt * 9); if (Math.abs(S.mynt - this.vm) < 1) this.vm = S.mynt; this.vp += (S.parlor - this.vp) * Math.min(1, dt * 9); if (Math.abs(S.parlor - this.vp) < .6) this.vp = S.parlor;
     this.satt('v-mynt', tal(this.vm)); this.satt('v-parla', tal(this.vp));
     if ((this._u = (this._u || 0) - dt) > 0) return; this._u = .3;
-    this.satt('v-takt', t('h.permin', Math.round((S.takt || 0) * 60)));
+    this.satt('v-takt', t('h.permin', Math.round(this.spel.sim.taktAlla * 60)));
     this.satt('v-gast', `${bild('gast')}${sim.gaster.length}&ensp;${bild('stjarna')}${S.betyg ? dec(S.betyg) : '–'}`);
     const f = S.fest - Date.now(); $('#v-fest').classList.toggle('gomd', !(f > 0)); if (f > 0) this.satt('v-fest', `${bild('fest')}${Math.floor(f / 6e4)}:${String(Math.floor(f / 1000) % 60).padStart(2, '0')}`);
     const M = sim.mal(), klar = sim.nivaVantar, m = M.find((x) => !x.klar) || M[2], k = $('#malkort'); k.classList.toggle('klar', !!klar);
@@ -99,7 +99,7 @@ export class Granssnitt {
     const S = this.S, sim = this.spel.sim, fl = [...FLIKAR.map((f) => f[0]), 'mark'], ik = { kana: 'k-oppen', golv: 'g-stig', bad: 's-plaskdamm', service: 's-glass', dekor: 's-palm', mark: 'mark' }; if (lys && !fl.includes(lys)) this.flik = FLIKAR.find((f) => f[1].includes(lys))?.[0] || 'kana'; else if (lys) this.flik = lys;
     const extra = `<div class="flikar">${fl.map((f) => `<button class="${f === this.flik ? 'vald' : ''} ${this.nyaLas().some((k) => FLIKAR.find((q) => q[0] === f)?.[1].includes(k)) ? 'prick' : ''}" style="position:relative" data-a="flik" data-d="${f}">${bild(ik[f])}${t('f.' + f)}</button>`).join('')}</div>`;
     let inne;
-    if (this.flik === 'mark') { const m = MARK[S.mark + 1], a = MARK[S.mark], y = (q) => (q[2] - q[0]) * (q[3] - q[1]); inne = m ? `<div class="post">${bild('mark')}<span class="tx">${t('b.mark')}<small>${t('b.markt', y(m) - y(a))}</small></span>${kn('mark', prislapp({ mynt: m[4] }, S.mynt >= m[4]), 'gron')}</div><p class="not">${t('b.markn', S.mark + 1, MARK.length)}</p>` : `<p class="not">${t('b.markslut')}</p>`; }
+    if (this.flik === 'mark') { const m = MARK[S.mark + 1], a = MARK[S.mark], y = (q) => (q[2] - q[0]) * (q[3] - q[1]); inne = m ? `<div class="post">${bild('mark')}<span class="tx">${t('b.mark')}<small>${t('b.markt', y(m) - y(a))}</small></span>${kn('mark', prislapp({ mynt: m[4] }, S.mynt >= m[4]), 'gron')}</div><p class="not">${t('b.markn', S.mark + 1, MARK.length)}</p>` : `<p class="not">${t('b.markslut')}</p>`; if (S.oar || !m) inne += `<div class="post">${bild('mark')}<span class="tx">${t(S.o ? 'b.sol' : 'b.sno')}<small>${S.oar ? t('h.permin', Math.round(sim.annanTakt * 60)) : t('b.snot')}</small></span>${kn('resa', S.oar ? t('b.res') : prislapp({ mynt: SNO.pris }, S.mynt >= SNO.pris), 'gron')}</div>`; }
     else {
       const l = FLIKAR.find((f) => f[0] === this.flik)[1]; inne = `${this.flik === 'golv' ? `<p class="not" style="margin-top:0">${t('y.om')}</p>` : ''}<div class="rutnat">${l.map((k) => { const kan = KANOR[k], gv = GOLV[k], d = kan || gv || SAKER[k], last = sim.last(k), ny = !last && this.nyaLas().includes(k), p = kan ? { mynt: kan.bas } : gv ? { mynt: gv.pris } : sim.kostnad(k); return `<button class="kort ${last ? 'last' : ''} ${k === lys ? 'lys' : ''}" data-a="valj" data-d="${k}">${ny ? `<span class="ny">${t('b.ny')}</span>` : ''}${bild(this.ikon(k))}<span class="na">${namnPa(k)}</span>${last ? `<span class="pris last">${t('b.niva', last)}</span>` : kan ? `<small>${t('b.fran')}</small>${prislapp(p, S.mynt >= p.mynt)}` : gv ? `<small>${t('y.perruta')}</small>${prislapp(p, S.mynt >= p.mynt)}` : `<small>${d.fint ? t('b.fint', d.fint) : t('b.intakt', d.intakt)}</small>${prislapp(p, sim.rad(p))}`}</button>`; }).join('')}</div>`;
       this._sedda = l;
@@ -127,7 +127,7 @@ export class Granssnitt {
   ark_akval() { const l = this.S.kanor; return [t('a.valj'), 'aktur', l.length ? `${this.spel.akVarde() ? '' : `<p class="not">${t('a.vila', Math.ceil(this.spel.akVila() / 1000))}</p>`}${l.map((k) => `<div class="post">${bild('k-' + k.typ)}<span class="tx">${esc(k.namn || namnPa(k.typ))}<small>${Math.round(k.b.fart)} ${t('v.kmh')} · ${Math.round(k.b.langd)} ${t('v.meter')} · ${t('v.kittel')} ${dec(k.b.kittel)}</small>${k.st === undefined ? '' : this.stjarnor(k.st)}</span>${kn('ak', t('o.ak'), 'gron', k.id)}</div>`).join('')}` : `<p class="not">${t('a.ingen')}</p>${kn('tillmal', t('h.bygg'), 'stor bred', 'kanor')}`]; }
   stjarnor(n) { return `<span class="stj">${[1, 2, 3].map((i) => bild('stjarna', i <= n ? '' : 'av')).join('')}</span>`; }
   ark_personal() { const S = this.S, sim = this.spel.sim; return [t('p.rub'), 'personal', Object.keys(PERSONAL).map((k) => { const n = S.personal[k] || 0, m = PERSONAL[k].max, last = sim.last(k), p = sim.persPris(k); return `<div class="post">${bild('p-' + k)}<span class="tx">${t('p.' + k)} ${last ? '' : `${n}/${m}`}<small>${t('p.' + k + 't')}</small></span>${last ? `<span class="pris last">${t('b.niva', last)}</span>` : n >= m ? `<span class="bock">${G.bock}</span>` : kn('anstall', prislapp({ mynt: p }, S.mynt >= p), 'gron', k)}</div>`; }).join('')]; }
-  parbyten() { const tk = this.S.takt || 0; return [['pase', 20, Math.max(500, tk * 1800)], ['sack', 60, Math.max(1800, tk * 7200)], ['valv', 150, Math.max(6000, tk * 21600)]].map(([k, p, m]) => [k, p, Math.round(m / 50) * 50]); }
+  parbyten() { const tk = this.spel.sim.taktAlla; return [['pase', 20, Math.max(500, tk * 1800)], ['sack', 60, Math.max(1800, tk * 7200)], ['valv', 150, Math.max(6000, tk * 21600)]].map(([k, p, m]) => [k, p, Math.round(m / 50) * 50]); }
   ark_butik() {
     const S = this.S, sp = this.spel, st = sp.startErbjudande(), har = (k) => sp.ager(k); this.visat.butik = 1;
     const v = (k, c, m, marke, mer) => `<div class="vara" style="--c:${c};--m:${m}">${marke ? `<span class="marke">${marke}</span>` : ''}${bild(VAROR[k].bild)}<span class="tx">${t('i.' + k)}<small>${mer || t('i.' + k + 't')}</small></span>${har(k) ? `<span class="bock">${G.bock}</span>` : kn('kop', prisFor(k), 'gul', k)}</div>`;
@@ -157,6 +157,7 @@ export class Granssnitt {
       butik: (d) => { stat8('butik', d === 'mynt' || d === 'parlor' ? 'raknare' : d || 'knapp'); u.oppnaArk('butik'); if (sp.startErbjudande()) stat('erbjudande_visat', { id: 'startpaket' }); },
       valj: (k) => { u.sett(); const l = sp.sim.last(k); if (l) { u.besked(u.ikon(k), t('b.last', l, u.nam(k)), 'mal'); ljud('oj'); return; } if (GOLV[k]) { u.stang(); return sp.bygge.golv(k); } const p = KANOR[k] ? { mynt: KANOR[k].bas } : sp.sim.kostnad(k); if (!KANOR[k] && !sp.sim.rad(p)) return sp.brist(p); u.stang(); KANOR[k] ? sp.bygge.kana(k) : sp.bygge.sak(k); },
       mark: () => { const m = MARK[sp.sim.S.mark + 1]; if (!sp.sim.kopMark()) return sp.brist({ mynt: m[4] }); u.stang(); },
+      resa: () => sp.resTill(),
       stil: () => { const s = LOW ? 'mid' : 'low'; stat('stil_vald', { s }); sp.spara(); bytStil(s, true); location.reload(); },
       tillmal: (d) => sp.tillMal(d), taniva: () => sp.taNiva(), akval: () => { const l = u.S.kanor; if (l.length === 1) sp.ak(l[0]); else u.oppnaArk('akval'); }, ak: (id) => { const k = u.S.kanor.find((q) => q.id === +id); u.stang(); if (k) sp.ak(k); },
       upp: () => { const o = u.arg; if (!sp.sim.uppgradera(o)) return sp.brist({ mynt: sp.sim.uppgPris(o) }); stat('uppgraderat', { typ: o.typ, n: o.n }); if (o.streck) { u.stang(); u.besked('k-' + o.typ, t('o.niva', o.n, UPPG.max)); } else u.rita(); }, flytta: () => { const o = u.arg; u.stang(); sp.bygge.flytta(o); },

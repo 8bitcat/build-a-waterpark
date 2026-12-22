@@ -74,6 +74,9 @@ function stjarnor(f, n, x, y, z) { for (let i = 1; i < n; i++) f.klot(GUL, x + (
 
 // ---------- kanan ----------
 const VARV = LOW ? 8 : HIGH ? 24 : 16;
+// ---------- snöön: granar och pingviner ----------
+export function gran(f, x, z, s = 1, fro = 0) { f.cyl(0x8a5a34, x, 0, z, .16 * s, .6 * s, .2 * s, 7); for (let i = 0; i < 3; i++) { const r = (1.15 - i * .3) * s, y = (.95 + i * .72) * s; f.lagg(new T.ConeGeometry(r, 1.15 * s, 9), [0x2f7d5a, 0x378f66, 0x41a173][i], x, y, z, 0, fro + i); f.lagg(new T.ConeGeometry(r * .72, .72 * s, 9), 0xffffff, x, y + .26 * s, z, 0, fro + i); } }
+export function pingvin(f = new Form()) { f.klot(0x2c3550, 0, .48, 0, .34, 2, 1, 1.35, .95); f.klot(0xffffff, 0, .42, .11, .27, 2, 1, 1.35, .9); f.klot(0x2c3550, 0, 1.02, 0, .25, 2); for (const s of [-1, 1]) { f.klot(0xffffff, s * .1, 1.0, .16, .11, 1, 1, 1.15, .7); f.klot(0x1a2036, s * .1, 1.05, .235, .035, 1); f.klot(0x2c3550, s * .36, .52, 0, .12, 1, .55, 2.1, 1); f.klot(0xff9f2e, s * .14, .05, .12, .11, 1, 1, .5, 1.4); } f.lagg(new T.ConeGeometry(.075, .2, 6), 0xff9f2e, 0, .96, .3, 1.571); f.lagg(new T.TorusGeometry(.23, .06, 6, 14), 0xff5d5d, 0, .82, 0, 1.571); return f; }
 export function ram(b) {   // lutande tvärsnitt längs banan
   return b.p.map((p, i) => { const a = b.p[Math.max(0, i - 1)], c = b.p[Math.min(b.p.length - 1, i + 1)], t = V(c.x - a.x, c.y - a.y, c.z - a.z).normalize(), sid = V(-t.z, 0, t.x).normalize(), lut = Math.max(-.75, Math.min(.75, Math.atan(p.v * p.v * p.k / 9.8) * .8)), upp = V(0, 0, 0).crossVectors(sid, t).normalize(); if (upp.y < 0) upp.negate(); const s = sid.clone().multiplyScalar(Math.cos(lut)).addScaledVector(upp, -Math.sin(lut)), u = upp.clone().multiplyScalar(Math.cos(lut)).addScaledVector(sid, Math.sin(lut)); return { p: V(p.x, p.y, p.z), t, s, u }; });
 }

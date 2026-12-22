@@ -38,3 +38,8 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - 22 dec, bygge 4: u1–u7, m1–m8, a4 (gästen framför åker långsammare och knuffas), a5, a7 (repris från den fria sidan), s2 (eget spöke), s4, p2, p4, p6 klara och provkörda.
 - 22 dec, bygge 4: a6 (flaggor, lampor, strålar, guldkant per nivå), a8 (våta fotspår, zz i solstolen), a9 (kväll 100 s av 7 min), a10 (badvakten räddar en anka), s7 (regn och värmebölja 45 s, var 4–7 min) klara.
 - 22 dec, bygge 4: s3 klar: tunnel (nivå 3), hopp (nivå 5), virvel (nivå 7), en av varje per kana, dras längs kanan. Pris från 120, 260 och 520 mynt.
+- 22 dec, bygge 4: s1 klar (kompisen får åka min bästa kana, slår man hens mynt ger det 5 pärlor en gång per kompis och dag). Servern driftsatt med /kana och /vecka, 1.0 påverkas inte.
+- 22 dec, bygge 4: s5 klar (veckans kana: samma torn och kantyp per ISO-vecka, inga bitar, servern räknar om kitteln, topp 20 + egen plats, 10 pärlor första gången).
+- 22 dec, bygge 4: p3 klar (regnbågskanan provåks en gång på nivå 4, sedan visas Hela parken).
+- 22 dec, bygge 4: s6 klar (snöön: 250 000 mynt när hela första ön är köpt, egen park med granar, pingviner, snöfall och ånga, den ö man inte är på tjänar halva takten, målen räknar båda öarna).
+- 22 dec: p1 (App Store-film) väntar till version 1.0.1, eftersom 1.0 är inskickad och inte rörs. p5 (test av butikssidan) väntar tills appen är ute och har runt 1 000 visningar.

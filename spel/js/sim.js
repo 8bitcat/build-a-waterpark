@@ -1,5 +1,5 @@
 // Parkens motor: rutnätet, gästerna, köerna, pengarna och uppdragen. Känner inte till grafiken (körs även i Node).
-import { KARTA, ENTRE, GOLV, MARK, KANOR, SAKER, PERSONAL, UPPG, nivaData, ANKOR, TRIVS, BORTA, HOJD, dagensKana, dagensOk } from './data.js';
+import { SNO, KARTA, ENTRE, GOLV, MARK, KANOR, SAKER, PERSONAL, UPPG, nivaData, ANKOR, TRIVS, BORTA, HOJD, dagensKana, dagensOk } from './data.js';
 import { rakna, kanpris, bitPris, POOL } from './kana.js';
 
 const W = KARTA.w, D = KARTA.d, I = (x, z) => z * W + x, slump = Math.random, mellan = (a, b) => a + slump() * (b - a);
@@ -8,12 +8,19 @@ export const nyttSpel = () => ({ v: 1, mynt: 500, parlor: 10, niva: 0, tjanat: 0
   gava: { dag: '', serie: 0 }, svit: 0, sviten: '', frys: 1, kop: {}, tx: [], dagens: '', takt: 0, t: Date.now(), start: Date.now(), pass: 0, dagar: 0, guide: 0, tips: {}, nid: 1, golv: '', sett: {}, namn: '', betyg: 0 });
 
 const SORT = { barn: { smak: 2, skala: 0.74 }, familj: { smak: 4.2, skala: 0.98 }, ton: { smak: 7.4, skala: 0.92 } };
+export const renSak = ({ id, typ, x, z, r, n, tj }) => ({ id, typ, x, z, r, n, tj }), renKana = ({ id, typ, x, z, h, streck, farg, n, pris, namn, tj, bitar, rek, st, sk }) => ({ id, typ, x, z, h, streck, farg, n, pris, namn, tj, bitar, rek, st, sk });
 export class Sim {
   constructor(S, h = () => {}) {
     this.S = S; this.h = h; S.agda ||= {}; S.stam ||= 0; S.ankrad ||= {}; this.gaster = []; this.skrap = []; this.ankor = []; this.folk = []; this.tid = 0; this.nid = 1;
     this.spawnT = 1; this.ankT = 25; this.skrT = 20; this.humor = []; this.taktT = 0; this.taktSum = 0; this.saknas = {}; this.fart = 1; this.lediga = [];
+    this.andra = S.oar?.[S.o ? 0 : 1] || null; this.andraKanor = (this.andra?.kanor || []).map((k) => ({ ...k, b: rakna(k.typ, k.h, k.streck, k.bitar) }));
     this.bygglage();
   }
+  // ---------- öarna ----------
+  get annanTakt() { return (this.andra?.takt || 0) * SNO.andel; } get taktAlla() { return (this.S.takt || 0) + this.annanTakt; }
+  kopSno() { if (this.S.oar || this.S.mark < MARK.length - 1 || !this.dra({ mynt: SNO.pris })) return false; this.S.oar = { 1: { saker: [], kanor: [], golv: '', mark: 0, takt: 0 } }; return true; }
+  // byt ö: den man lämnar läggs undan. Spelet startas om efteråt, så att allt ritas i den nya öns färger.
+  resa() { const S = this.S, h = S.o ? 1 : 0, dit = 1 - h, n = S.oar?.[dit]; if (!n) return false; S.oar = { [h]: { saker: S.saker.map(renSak), kanor: S.kanor.map(renKana), golv: S.golv, mark: S.mark, takt: S.takt || 0 } }; Object.assign(S, { o: dit, saker: n.saker, kanor: n.kanor, golv: n.golv, mark: n.mark, takt: n.takt || 0, onske: null, delad: '' }); return true; }
   // ---------- rutnätet ----------
   bygglage() {
     if (!this.golv) { this.golv = new Uint8Array(W * D); if (this.S.golv) for (let i = 0; i < W * D; i++) this.golv[i] = +this.S.golv[i] || 0; else for (let z = D - 5; z < D; z++) for (const x of [ENTRE.x, ENTRE.x + 1]) this.golv[I(x, z)] = 1; }
@@ -169,17 +176,17 @@ export class Sim {
   get mult() { return (this.S.kop.solpass ? 2 : 1) * (1 + 0.06 * (this.S.personal.badvakt || 0)); }
   tjana(b, x, y, z, o) { b = Math.max(1, Math.round(b * this.mult)); this.S.mynt += b; this.S.tjanat += b; this.taktSum += b; if (o) o.tj = (o.tj || 0) + b; this.h('mynt', { b, x, y, z }); }
   akpris(k) { return (2 + k.b.kul * 0.85) * Math.pow(KANOR[k.typ].meter / 5, 0.62) * (1 + UPPG.intakt * ((k.n || 1) - 1)); }
-  borta(ms) { const max = BORTA.timmar * (this.S.kop.solpass ? 2 : 1) * 3600; const s = Math.min(max, ms / 1000); return { s, max, mynt: s < 120 ? 0 : Math.round(s * (this.S.takt || 0) * BORTA.andel) }; }
+  borta(ms) { const max = BORTA.timmar * (this.S.kop.solpass ? 2 : 1) * 3600; const s = Math.min(max, ms / 1000); return { s, max, mynt: s < 120 ? 0 : Math.round(s * this.taktAlla * BORTA.andel) }; }
   // ---------- uppdragen ----------
   varde2(typ, a) {
-    const S = this.S, k = S.kanor;
+    const S = this.S, k = this.andraKanor.length ? [...S.kanor, ...this.andraKanor] : S.kanor, sak = this.andra ? [...S.saker, ...this.andra.saker] : S.saker;
     switch (typ) {
       case 'kanor': return k.length; case 'gaster': return S.gaster; case 'tjanat': return S.tjanat; case 'egnaturer': return S.egnaturer; case 'ankor': return Object.keys(S.ankor).length;
       case 'fart': return Math.floor(Math.max(0, ...k.map((x) => x.b.fart))); case 'kittel': return Math.floor(Math.max(0, ...k.map((x) => x.b.kittel)) * 10) / 10; case 'langd': return Math.floor(Math.max(0, ...k.map((x) => x.b.langd)));
-      case 'personal': return Object.values(S.personal).reduce((s, v) => s + v, 0); case 'mark': return S.mark; case 'inne': return this.gaster.length; case 'fint': return this.fint; case 'dagenskanor': return S.dagenskanor;
-      case 'uppgraderat': return [...S.saker, ...k].reduce((s, o) => s + (o.n || 1) - 1, 0);
+      case 'personal': return Object.values(S.personal).reduce((s, v) => s + v, 0); case 'mark': return Math.max(S.mark, this.andra?.mark || 0); case 'inne': return this.gaster.length; case 'fint': return this.fint + (this.andra?.saker || []).reduce((s, o) => s + (SAKER[o.typ].fint || 0), 0); case 'dagenskanor': return S.dagenskanor;
+      case 'uppgraderat': return [...sak, ...k].reduce((s, o) => s + (o.n || 1) - 1, 0);
     }
-    const [f, v] = typ.split(':'); if (f === 'typ') return S.saker.filter((s) => s.typ === v).length; if (f === 'kantyp') return k.filter((s) => s.typ === v).length; return 0;
+    const [f, v] = typ.split(':'); if (f === 'typ') return sak.filter((s) => s.typ === v).length; if (f === 'kantyp') return k.filter((s) => s.typ === v).length; return 0;
   }
   mal() { const N = nivaData(this.S.niva); return N.mal.map(([typ, a], i) => { const kl = !!this.S.sett['m' + this.S.niva + '_' + i], v = kl ? a : Math.min(a, this.varde2(typ, a)); return { typ, a, v, klar: v >= a, i }; }); }
   kollaMal() {
@@ -197,7 +204,7 @@ export class Sim {
     const q = L.filter(([k]) => k !== S.sistOnske && !this.mal().some((m) => !m.klar && m.typ === k)), v = (q.length ? q : L)[slump() * (q.length || L.length) | 0]; if (!v) return; S.onske = { typ: v[0], a: v[1], fran: this.varde2(v[0], v[1]) }; S.sistOnske = v[0]; this.h('onske', S.onske);
   }
   onskeLage() { const o = this.S.onske; if (!o) return null; const v = this.varde2(o.typ, o.a); return { typ: o.typ, a: o.a, v: Math.min(o.a, v), klar: v >= o.a }; }
-  onskePris() { return Math.max(150, Math.round((this.S.takt || 0) * 200 / 50) * 50); }
+  onskePris() { return Math.max(150, Math.round(this.taktAlla * 200 / 50) * 50); }
   taOnske() { const m = this.onskePris(); this.S.onske = null; this.S.mynt += m; this.S.tjanat += m; this.S.parlor += 2; this.S.stam++; this.onT = mellan(150, 260); this.mata(); return m; }
   // ---------- gästerna ----------
   nyGast() {
@@ -235,12 +242,12 @@ export class Sim {
   }
   stega(g, mx, mz, dt) { const dx = mx - g.x, dz = mz - g.z, l = Math.hypot(dx, dz); if (l < 1e-3) return true; const s = Math.min(l, g.fart * dt); g.x += dx / l * s; g.z += dz / l * s; g.rikt = Math.atan2(dx, dz); g.gar = 1; return l - s < .03; }
   steg(dt) {
-    this.tid += dt; const S = this.S;
+    this.tid += dt; const S = this.S; if (this.andra) { const b = this.annanTakt * dt; S.mynt += b; S.tjanat += b; }
     // nya gäster
     this.spawnT -= dt;
     if (this.spawnT <= 0 && this.obj.size && (S.kanor.some((k) => k.nas) || S.saker.some((s) => s.nas && SAKER[s.typ].slag === 'bad'))) { const T = Math.min(110, this.tackning * (S.fest > Date.now() ? 1.6 : 1)); this.spawnT = Math.max(.4, 85 / T) * mellan(.6, 1.3); if (this.gaster.length < T) this.nyGast(); }
     // vädret: regn (tak lockar, en regnanka kommer) och värmebölja (dubbelt i matstånden)
-    if (this.vader) { if ((this.vader.t -= dt) <= 0) { this.vader = null; this.vT = mellan(260, 420); } } else if (S.niva > 1 && S.guide && (this.vT = (this.vT ?? mellan(150, 240)) - dt) <= 0) this.nyttVader();
+    if (this.vader) { if ((this.vader.t -= dt) <= 0) { this.vader = null; this.vT = mellan(260, 420); } } else if (S.niva > 1 && !S.o && S.guide && (this.vT = (this.vT ?? mellan(150, 240)) - dt) <= 0) this.nyttVader();
     for (const k of S.kanor) this.stegKana(k, dt);
     for (let i = this.gaster.length - 1; i >= 0; i--) { const g = this.gaster[i]; g.gar = 0; this.stegGast(g, dt); if (g.borta) this.gaster.splice(i, 1); }
     this.stegFolk(dt);
