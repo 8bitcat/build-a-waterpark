@@ -4,3 +4,7 @@ tools/out/
 *.ipa
 *.log
 app/www/
+tools/ljud/ut/
+__pycache__/
+.wrangler/
+app/ios/App/App/public/
