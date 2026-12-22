@@ -35,3 +35,6 @@ solstolar, badvakter.
 ## Ordning
 Namn → spelkärna → modeller → gränssnitt och guide → butik, gåva, album, dagens kana → ljud (lokal AI) → 15 språk →
 kontroll K1–K27 → bygge hemma → TestFlight → inskick → apprapport.
+
+## Tillägg 22 dec: egna vägar och ytor
+Spelaren ritar gångvägar (0 mynt), soldäck, cafégolv och omklädningsrum. Gästerna går och köar bara på det som är ritat. Ingår i 1.0.

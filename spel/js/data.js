@@ -49,7 +49,7 @@ export const SAKER = {
 };
 // Marken man ritar själv. Gästerna går bara på det här. stig ritas ruta för ruta, ytorna dras ut som en fyrkant.
 export const GOLV = {
-  stig: { nr: 1, niva: 1, pris: 3 }, trall: { nr: 2, niva: 2, pris: 5, yta: true }, cafe: { nr: 3, niva: 2, pris: 7, yta: true }, omkl: { nr: 4, niva: 3, pris: 9, yta: true },
+  stig: { nr: 1, niva: 1, pris: 0 }, trall: { nr: 2, niva: 2, pris: 5, yta: true }, cafe: { nr: 3, niva: 2, pris: 7, yta: true }, omkl: { nr: 4, niva: 3, pris: 9, yta: true },
 };
 export const FLIKAR = [
   ['kana', Object.keys(KANOR)],
@@ -76,7 +76,7 @@ export const NIVAER = [
   n(1400, 8, ['mark', 2], ['typ:burgare', 1], ['kittel', 6]),
   n(2000, 10, ['kantyp:flotte', 1], ['uppgraderat', 3], ['inne', 30]),
   n(3000, 10, ['typ:vagpool', 1], ['langd', 45], ['tjanat', 30000]),
-  n(4500, 12, ['kantyp:stup', 1], ['fart', 42], ['fint', 60]),
+  n(4500, 12, ['kantyp:stup', 1], ['fart', 40], ['fint', 60]),
   n(6500, 12, ['typ:hopptorn', 1], ['personal', 5], ['gaster', 500]),
   n(9000, 15, ['kantyp:puckel', 1], ['ankor', 10], ['kittel', 8]),
   n(12000, 15, ['typ:flod', 1], ['mark', 3], ['tjanat', 180000]),

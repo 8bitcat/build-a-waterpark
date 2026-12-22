@@ -233,6 +233,8 @@ export class Sim {
     for (let i = this.gaster.length - 1; i >= 0; i--) { const g = this.gaster[i]; g.gar = 0; this.stegGast(g, dt); if (g.borta) this.gaster.splice(i, 1); }
     this.stegFolk(dt);
     // ankor och skräp
+    // ingen fastnar: utan bad, kanor och pengar skickar staden en slant
+    if (S.mynt < 220 && !S.kanor.length && !S.saker.some((s) => SAKER[s.typ].slag === 'bad')) { if ((this.nodT = (this.nodT || 0) + dt) > 6) { this.nodT = 0; S.mynt += 400; this.h('hjalp', { b: 400 }); } } else this.nodT = 0;
     this.ankT -= dt; if (this.ankT <= 0) { this.ankT = mellan(70, 140); this.nyttAnkbesok(); }
     this.skrT -= dt; if (this.skrT <= 0) { this.skrT = mellan(12, 26) * 14 / Math.max(6, this.gaster.length); if (this.skrap.length < 12 && this.gaster.length > 4) { const g = this.gaster[slump() * this.gaster.length | 0]; if (g.fas === 'ga' && this.mark(Math.floor(g.x), Math.floor(g.z))) this.skrap.push({ id: this.nid++, x: g.x, z: g.z, typ: slump() < .5 ? 'pol' : 'skrap' }); } }
     this.taktT += dt; if (this.taktT >= 20) { const t = this.taktSum / this.taktT; S.takt = S.takt ? S.takt * .7 + t * .3 : t; this.taktT = 0; this.taktSum = 0; }

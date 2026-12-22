@@ -1,0 +1,13 @@
+# Översättning av Build a Water Park (iPhone game, kids + families, friendly informal tone, "you" = informal singular)
+
+For EACH language `<l>` you are given, create these files (UTF-8, LF). Read the English sources first; `sv` files show the Swedish version as a second reference.
+
+1. `spel/js/i18n/<l>.js` from `spel/js/i18n/en.js`: same keys, same `{0}` placeholders, same `export default {…}` format. Keys with `|` are plurals: `one|other`. Polish uses THREE forms `one|few|many`; tr/id/ms still need the same number of `|` parts as English (may be identical). JS single-quoted strings: escape apostrophes or use ’.
+   - Buttons and labels must be SHORT (screen is 390 pt wide): never much longer than English. Hard limits in characters: `h.*` one-word menu labels ≤ 10 (`h.dagens` ≤ 14); `f.*` tabs ≤ 9; `k.*`/`s.*` item names ≤ 16; `y.stig…y.sudd` ≤ 14; `p.badvakt/stadare/maskot` ≤ 14; `x.vrid, x.bygg, x.torn, x.om, o.ak, o.flytta, o.riv, w.lagg, w.nytt, m.hamta, m.visa` ≤ 12; `v.meter, v.kittel, v.svangar, h.niva` ≤ 9; `i.bast, i.popular` ≤ 16.
+   - "splash slide, tube slide, raft slide, cliff drop…" are water slide types. "charm" = how pretty the park is. "till" = cash register. "pearls" = premium currency. "Go" (m.visa) = take me there.
+2. `app/appstore-<LOC>.md` from `app/appstore-en.md` (only Name, Subtitle, Promotional Text, Description, Keywords, Support URL, Marketing URL; no Copyright or Notes; heading line in the file's first row). Name stays exactly `Build a Water Park: Slide Sim`. Subtitle ≤ 30 characters, Promotional ≤ 170, Keywords ≤ 100 characters total, comma separated without spaces, in the local language (what locals search for; do not repeat words from name/subtitle; no trademarks or other games' names). No words for free/price/discount/best/#1 outside the Description. No emoji.
+3. `app/iap-<LOC>.json`: `{"handfull":[name, description], …}` for the six keys in `tools/srv/en.json` → `iap`. Name ≤ 30 characters, description ≤ 45 characters (hard limits), names identical to `i.handfull, i.startpaket, i.hink, i.solpass, i.skattkista, i.allt` in the game file.
+4. `tools/srv/<l>.json` from `tools/srv/en.json` with keys `van1` (k = 1), `van2`, `tillbaka`, `bild` (six screenshot headings ≤ 34 characters each). Polish also `van3` (many form). Skip `iap`. Do not assume the friend's gender.
+
+LOC: de→de-DE fr→fr-FR es→es-ES it→it pt→pt-BR nl→nl-NL da→da nb→no fi→fi pl→pl tr→tr id→id ms→ms.
+Translate naturally like a native game localiser, not word for word. Check with `node tools/sprakkoll.mjs` (it prints errors per language; ignore other languages) and verify the length limits with a small script. Do not touch any other file, do not commit.

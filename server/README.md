@@ -1,12 +1,12 @@
 # Build a Water Park: Slide Sim – servern
 
-`https://waterpark.8bitcat.io` · Cloudflare Worker `gym` + en
+`https://waterpark.8bitcat.io` · Cloudflare Worker `waterpark` + en
 SQLite-Durable Object (`Hub`). Ingen cron (`crons = []`): kom tillbaka-pushen körs av hubbens **larm** varje timme.
 Gratisnivån, ingen kostnad. Koden: [src/index.js](src/index.js). Kopierad från Dawnkeep Heroes server
 (`D:\GamesProjects\heroes-tycoon\server`) 2026-12-20; klientens förlaga är `heroes-tycoon/js/vanner.js` och `js/notify.js`.
 
 Servern gör tre saker: kompisar via sexsiffrig kod, dagens resultat (hur många medlemmar kompisen checkat in i dag, så att
-kompisar kan jämföra) och push (kompispush «din kompis driver sitt gym nu» och kom tillbaka-push). Inget konto, ingen
+kompisar kan jämföra) och push (kompispush «din kompis har öppet i sin park nu» och kom tillbaka-push). Inget konto, ingen
 inloggning, inga namn som spelaren skriver själv. `/lana`, `/tack` och `/tack/hamta` finns kvar från skalet och
 fungerar, men Water Park 1.0 behöver dem inte (klientskalet vanner.js anropar dem bara om spelet ber om det).
 
@@ -41,19 +41,19 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://waterpark.8bi
   - `tz`: IANA-namn («Europe/Stockholm») eller `getTimezoneOffset()` i minuter.
   - `token`: APNs-enhetskoden (hex). Utelämnad = oförändrad, `null`/`''` = notiserna avstängda. En pushkod hör till
     en installation åt gången. Trasig kod → 400 `fel:'token'`.
-  - `rang`: tal eller kort text (gymmets stjärnor). `streak`: heltal.
+  - `rang`: tal eller kort text (parkens nivå). `streak`: heltal.
 - **`/van`** gör relationen ömsesidig. `fel:'kod'` = koden finns inte, `'egen'` = din egen kod, `'full'` = någon av
   er har redan 30 kompisar, `'id'` = du har inte anropat `/reg` än.
 - **`/vanner`** – varje kompis: `{ kod, namn, rang, streak, idag, inne, lanad }`.
   - `idag` = `{ stjarnor, tips, ledtradar, t }` om kompisen har rapporterat för dagen `dag`, annars `null`.
-    `stjarnor` = antal medlemmar som checkats in i dag (0–99); `tips` och `ledtradar` är fria tal 0–99 som spelet
+    `stjarnor` = antal gäster i dag (0–9999); `tips` och `ledtradar` är fria tal 0–99 som spelet
     bestämmer. `t` är när talen senast ändrades (ms). Utelämnas `dag` används dagens datum i din tidszon.
   - `inne` = hördes av de senaste 5 minuterna.
   - `lanad` = kompisens utlånade hjälte `{ namn, klass, niva }`, eller `null`.
   - Okänt id → `{ ok:false, fel:'id', kod:null, vanner:[] }`.
 - **`/dag`** – `dag` är spelarens kalenderdag `YYYY-MM-DD` och måste vara serverns UTC-datum ± 1, annars `fel:'dag'`.
   Skicka gärna varje gång en medlem checkar in: samma dag **höjs** talen (stjärnor, tips, ledtrådar) men sänks aldrig.
-  Värdena kläms: stjärnor (medlemmar) 0–99, tips och ledtrådar 0–99. Kompispushen går första gången i dag som `stjarnor` ≥ 1 (första medlemmen).
+  Värdena kläms: gäster 0–9999, tips och ledtrådar 0–99. Kompispushen går första gången i dag som `stjarnor` ≥ 1 (första gästen).
 - **`/lana`** – hjälten spelaren lånar ut till sina vänner (en åt gången). `namn` tvättas som smeknamnet och kortas
   till 16 tecken, `klass` är en av `knight witch thief archer priest smith`, `niva` 1–50. Annars `fel:'hjalte'`.
   `hjalte: null` tar tillbaka hjälten.
@@ -76,16 +76,16 @@ Titel «Water Park», texten på mottagarens språk (15 språk, se `TEXT` i kode
 `{ djup: 'dagens' | 'tack', typ: 'van' | 'tack' | 'tillbaka' }`. **Tysta timmar 21–08** i mottagarens tid
 (spelens notisregel).
 
-- **Kompispush, «din kompis driver sitt gym nu»** (vid `/dag`, typ `van`): när en kompis checkar in sin första medlem för dagen,
-  till kompisar som har pushkod och inte själva har spelat i dag. «{namn} is running their gym right now and has checked in
-  {n} members today. Your members are waiting!» / «{namn} driver sitt gym just nu och har checkat in {n} medlemmar i dag. Dina medlemmar väntar!». Högst en
+- **Kompispush, «din kompis har öppet i sin park nu»** (vid `/dag`, typ `van`): när en kompis får sin första gäst för dagen,
+  till kompisar som har pushkod och inte själva har spelat i dag. «{namn} has a water park open right now with
+  {n} guests today. Your guests are waiting!» / «{namn} har öppet i sin vattenpark och har haft {n} gäster i dag. Dina gäster väntar!». Högst en
   per mottagare och dag (mottagarens datum), aldrig 21–08 i mottagarens tid.
 - **Kom tillbaka** (typ `tillbaka`): en gång efter 3 dagar utan besök, en gång efter 7 och en gång efter 14, sedan tyst
-  tills spelaren öppnar spelet igen. Skickas 17–20 i mottagarens tid, högst 40 per varv. «The till is full and your members
-  are waiting. Come back to your gym!» / «Kassan är full och dina medlemmar väntar.
-  Kom tillbaka till ditt gym!». Körs av `Hub.alarm()` varje timme (larmet sätts av `/reg`).
+  tills spelaren öppnar spelet igen. Skickas 17–20 i mottagarens tid, högst 40 per varv. «The till is full and your guests
+  are waiting. Come back to your water park!» / «Kassan är full och dina gäster väntar.
+  Kom tillbaka till din vattenpark!». Körs av `Hub.alarm()` varje timme (larmet sätts av `/reg`).
 - **Tackpush** (vid `/tack`, typ `tack`, djup `tack`, oanvänd i 1.0): «{namn} sent you {guld} coins as thanks. Collect
-  them at the gym!». Inte 21–08 i mottagarens tid.
+  them at the park!». Inte 21–08 i mottagarens tid.
 - Svarar Apple 410, `BadDeviceToken` eller `Unregistered` tas pushkoden bort.
 
 ## Vad som lagras
@@ -118,7 +118,7 @@ Appen behöver också push på App ID:t, `aps-environment = production` i `App.e
 
 ```bash
 node server/test.mjs                                    # mot https://waterpark.8bitcat.io
-QM_SERVER=https://gym.<konto>.workers.dev node server/test.mjs   # om DNS-cachen inte hittar domänen
+QM_SERVER=https://waterpark.<konto>.workers.dev node server/test.mjs   # om DNS-cachen inte hittar domänen
 QM_SERVER=http://127.0.0.1:8787 QM_TEST_NYCKEL=… node server/test.mjs   # mot `npx wrangler dev --var TEST_NYCKEL:…` (eller .dev.vars)
 ```
 

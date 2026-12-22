@@ -1,0 +1,39 @@
+{
+ "van1": "{n} has a water park open right now and has had {k} guest today. Your guests are waiting!",
+ "van2": "{n} has a water park open right now and has had {k} guests today. Your guests are waiting!",
+ "tillbaka": "The till is full and your guests are waiting. Come back to your water park!",
+ "bild": [
+  "Draw your own water slide",
+  "Then ride it yourself",
+  "Build the park your way",
+  "Keep your guests happy",
+  "A new slide challenge every day",
+  "Collect 24 rubber ducks"
+ ],
+ "iap": {
+  "handfull": [
+   "Handful of Pearls",
+   "60 pearls"
+  ],
+  "startpaket": [
+   "Starter Pack",
+   "5,000 coins, 80 pearls, golden flamingo"
+  ],
+  "hink": [
+   "Bucket of Pearls",
+   "350 pearls"
+  ],
+  "solpass": [
+   "Sunshine Pass",
+   "Double income forever"
+  ],
+  "skattkista": [
+   "Treasure of Pearls",
+   "800 pearls"
+  ],
+  "allt": [
+   "Whole Park",
+   "Sunshine Pass, 1,000 pearls, rainbow slide"
+  ]
+ }
+}

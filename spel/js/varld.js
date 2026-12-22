@@ -130,7 +130,7 @@ export class Varld {
     this.lista(this.skrM, this.sim.skrap, (s) => { const f = new Form(); if (s.typ === 'pol') { f.cyl(0x6fd3ef, 0, .012, 0, .42, .02, .42, 9); f.cyl(0x9be6f7, .32, .012, .2, .2, .02, .2, 8); f.klot(0xffffff, -.12, .04, -.1, .05, 0); } else { f.cyl(0xff7a59, 0, .02, 0, .1, .26, .13, 7, 0, 1.4); f.lada(0xfffaf0, .22, .02, .1, .2, .05, .16, .6); f.klot(0xffc93c, -.2, .06, .12, .09, 0); } return f.nat(); }, (m, s) => { m.position.set(s.x, 0, s.z); });
     const N = this._n ||= new T.Matrix4(), Z = this._z ||= new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < this.pN; i++) { const p = this.pl[i]; if (p.l <= 0) continue; p.l -= dt; if (p.l <= 0) { this.pm.setMatrixAt(i, Z); continue; } p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .03) { p.y = .03; p.vy *= -.25; } const s = p.s * Math.min(1, p.l / p.m * 2); N.makeScale(s, s, s).setPosition(p.x, p.y, p.z); this.pm.setMatrixAt(i, N); } this.pm.instanceMatrix.needsUpdate = true;
     if (this.pil) { this.pil.position.y = this.pil.userData.y + Math.abs(Math.sin(t * 3.4)) * .7; this.pil.rotation.y = t * 2; }
-    this.gub.rita(t, akt); this.r.render(this.scen, k);
+    this.gub.rita(t, akt, this.fri ? null : this.kam.position); this.r.render(this.scen, k);
   }
   lista(karta, l, gor, stall) { const ids = new Set(); for (const a of l) { ids.add(a.id); let m = karta.get(a.id); if (!m) { m = gor(a); karta.set(a.id, m); this.scen.add(m); m.userData.f = 0; const s = m.scale.x; m.userData.s = s; } m.userData.f = Math.min(1, m.userData.f + .08); m.scale.setScalar(m.userData.s * m.userData.f); stall(m, a); } for (const [id, m] of karta) if (!ids.has(id)) { this.bort(m); karta.delete(id); } }
 }

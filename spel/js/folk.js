@@ -35,9 +35,9 @@ export class Folk {
       E.set((pose.arm || 0) * -s + (pose.armA || 0), 0, s * (pose.armU || .16)); M.compose(V.set(s * .205, .75, 0), Q.setFromEuler(E), S.set(1, 1, 1)).premultiply(B); const a = N.arm; a.setMatrixAt(a.count, M); a.setColorAt(a.count, C.set(st.hud)); a.count++;
     }
   }
-  rita(t, dold) {
+  rita(t, dold, aktur) {
     for (const k in this.n) this.n[k].count = 0; const sim = this.sim; let i = 0;
-    for (const g of sim.gaster) { if (i >= MAX - 14) break; const p = this.pose(g, t); if (!p || g === dold) continue; this.satt(i++, g, p.x, p.y, p.z, p.r, p, this.stil(g)); }
+    for (const g of sim.gaster) { if (i >= MAX - 14) break; const p = this.pose(g, t); if (!p || g === dold || (aktur && g.fas === 'aker' && (p.x - aktur.x) ** 2 + (p.y - aktur.y) ** 2 + (p.z - aktur.z) ** 2 < 30)) continue; this.satt(i++, g, p.x, p.y, p.z, p.r, p, this.stil(g)); }
     for (const f of sim.folk) { f.gt = (f.gt || 0) + (f.gar ? .016 : 0); const s = Math.sin(t * 9 + f.nr), dans = f.typ === 'maskot' && !f.gar; this.satt(i++, f, f.x, dans ? Math.abs(Math.sin(t * 6)) * .18 : 0, f.z, f.rikt + (dans ? Math.sin(t * 2) : 0), f.jobb ? { armA: -1.1 + s * .4, luta: .25 } : f.gar ? { ben: s * .6, arm: s * .6 } : dans ? { armU: 1.6 + s * .5 } : { armU: .2 }, this.stil(f)); }
     for (const k in this.n) { const m = this.n[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }

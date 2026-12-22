@@ -26,8 +26,8 @@ class Spel {
     if (!this.ny) for (let i = 0; i < 260; i++) this.sim.steg(.25); this.tyst = false;
     const m = this.mitten(); this.varld.mal.set(m.x, 0, m.z); this.varld.avst = 34;
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.spara(); this.gomd = Date.now(); if (this.akt.pa) this.akt.slut(true); } else { const b = Date.now() - (this.gomd || Date.now()); if (b > 18e5) { this.bortaMs = b; this.nySession(); this.valkommen(); } } }); addEventListener('pagehide', () => this.spara());
+    if (!S.namn) { S.namn = 'x'; this.nyttNamn(); }
     notis.startaNotiser({ lage: () => { const b = this.sim.borta(1e12); return { fullt: Date.now() + b.max * 1000, summa: tal(b.mynt) }; }, jag: () => ({ namn: S.namn, svit: S.svit, rang: S.niva + 1, idag: S.idag.dag === dagNu() ? S.idag.n : 0 }), oppnad: () => {} });
-    document.addEventListener('change', (e) => { if (e.target.id === 'vnamn') { S.namn = e.target.value.trim().slice(0, 16); this.spara(); notis.sagTill(); } });
     let f = performance.now(), t0 = 0, sp = 0, seg = 0; const varv = (nu) => {
       requestAnimationFrame(varv); const dt = Math.min(.1, (nu - f) / 1000); f = nu; t0 += dt; this.tid = t0; seg += ((dt > .026 ? 1 : 0) - seg) * .01; if (seg > .6 && this.varld.kval !== 0) { this.varld.kval = 0; this.varld.r.setPixelRatio(Math.min(1.4, devicePixelRatio)); this.varld.sol.shadow.mapSize.set(1024, 1024); this.varld.sol.shadow.map?.dispose(); this.varld.sol.shadow.map = null; }
       if (!this.pausad) this.sim.steg(dt * (this.akt.pa ? .6 : 1)); this.akt.steg?.(dt, t0); this.varld.rita(this.pausad ? 0 : dt, t0, this.akt.pa ? null : undefined); this.ui.uppdatera(dt); this.ui.ritaLappar(dt, this.varld); this.guide?.stall(); if ((sp += dt) > 6) { sp = 0; this.spara(); }
@@ -42,6 +42,9 @@ class Spel {
   vid_mynt(d) { if (this.ui && !this.tyst && !this.akt.pa) this.ui.lapp('+' + tal(d.b), d.x, d.y, d.z); }
   vid_plask(d) { if (!this.ui) return; this.varld.plask(d.x, .3, d.z); const p = this.varld.skarm(d.x, 0, d.z); if (!this.akt.pa && p.x > 0 && p.x < innerWidth && p.y > 0 && p.y < innerHeight) ljud('plask', .22, .9 + Math.random() * .3); }
   vid_gast() { const S = this.sim.S, d = dagNu(); if (!this.ui) return; if (S.idag.dag !== d) S.idag = { dag: d, n: 0 }; S.idag.n++; }
+  // parknamnet som kompisarna ser: alltid ur listan, aldrig fri text
+  nyttNamn() { const a = 'Coral Sunny Splashy Breezy Sandy Pearly Salty Lucky Turquoise Mango Bubbly Golden'.split(' '), b = 'Turtle Pelican Dolphin Seahorse Starfish Otter Flamingo Crab Penguin Walrus Toucan Whale'.split(' '), v = (l) => l[Math.random() * l.length | 0], f = this.sim.S.namn; do this.sim.S.namn = `${v(a)} ${v(b)}`; while (this.sim.S.namn === f); this.spara(); notis.sagTill(); }
+  vid_hjalp({ b }) { if (!this.ui) return; ljud('gava', .7); this.ui.besked('sack', t('m.hjalp', tal(b)), 'mal'); }
   vid_mal() { if (!this.ui) return; ljud('gava', .7); this.ui.besked('mal', t('m.klart'), 'mal'); }
   vid_nivaklar(d) { if (!this.ui) return; stat('niva_klar', { niva: d.niva }); if (d.niva === 1) stat('forsta_vinst'); }
   vid_saknas(d) { if (!this.ui || this.guide?.pa || Date.now() - (this._sn || 0) < 7e4 || this.tid < 30) return; this._sn = Date.now(); const k = { wc: 'toalett', mat: 'glass', vila: 'solstol' }[d.behov]; if (this.sim.last(k)) return; this.ui.besked('s-' + k, t('h.saknas', this.ui.nam(k)), 'tillmal', 'typ:' + k); }

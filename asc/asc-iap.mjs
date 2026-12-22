@@ -15,7 +15,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850816303';   // Build a Water Park: Slide Sim
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'Open the game, tap "Shop" in the bottom bar. All purchases are listed there and are delivered at once (diamonds or coins shown at the top). VIP Club, Gold Card and the Starter Pack are non-consumable (one-time) and come back with "Restore purchases" (bottom of the Shop and in the menu at the top right). The Starter Pack is offered for 72 hours after the first gym expansion. Nothing has to be bought: the gym earns coins by itself and diamonds come from goals and the daily gift.';
+const REVIEW = 'Open the game and tap "Shop" in the bottom bar (during the short first-run guide tap "Skip" first). All purchases are listed there and are delivered at once; coins and pearls are shown at the top. Whole Park, Sunshine Pass and the Starter Pack are non-consumable (one-time) and come back with "Restore purchases" at the bottom of the Shop and in the menu. The Starter Pack is offered for 72 hours from the third play session. Nothing has to be bought: the park earns coins by itself, and pearls come from goals and the daily gift.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -42,13 +42,12 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 const PFX = 'io.eightbitcat.buildawaterpark.';
 // { sku: PFX + '<nyckel>', typ: 'CONSUMABLE' | 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': [namn ≤ 30, beskrivning ≤ 45], sv: [...] } }
 const PRODUKTER = [
-  { sku: PFX + 'shake', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Protein Shake', '40 diamonds'], sv: ['Proteinshake', '40 diamanter'] } },
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Starter Pack', '5,000 coins, 50 diamonds, golden dumbbell'], sv: ['Nybörjarpaketet', '5 000 mynt, 50 diamanter, guldhantel'] } },
-  { sku: PFX + 'burkS', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Small Protein Tub', '120 diamonds'], sv: ['Liten proteinburk', '120 diamanter'] } },
-  { sku: PFX + 'guldkort', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Gold Card', 'Double income forever, bigger till'], sv: ['Guldkortet', 'Dubbla intäkter för alltid, större kassa'] } },
-  { sku: PFX + 'burkM', typ: 'CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Protein Tub', '300 diamonds'], sv: ['Proteinburk', '300 diamanter'] } },
-  { sku: PFX + 'burkL', typ: 'CONSUMABLE', usd: 11.99, loc: { 'en-US': ['Giant Protein Tub', '750 diamonds'], sv: ['Jätteburk protein', '750 diamanter'] } },
-  { sku: PFX + 'vip', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['VIP Club', 'Gold Card, 500 diamonds, personal trainer'], sv: ['VIP-klubben', 'Guldkortet, 500 diamanter, personlig tränare'] } },
+  { sku: PFX + 'handfull', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ["Handful of Pearls", "60 pearls"], sv: ["En handfull pärlor", "60 pärlor"] } },
+  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ["Starter Pack", "5,000 coins, 80 pearls, golden flamingo"], sv: ["Startpaketet", "5 000 mynt, 80 pärlor, guldflamingo"] } },
+  { sku: PFX + 'hink', typ: 'CONSUMABLE', usd: 4.99, loc: { 'en-US': ["Bucket of Pearls", "350 pearls"], sv: ["En hink pärlor", "350 pärlor"] } },
+  { sku: PFX + 'solpass', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ["Sunshine Pass", "Double income forever"], sv: ["Solskenspasset", "Dubbla intäkter för alltid"] } },
+  { sku: PFX + 'skattkista', typ: 'CONSUMABLE', usd: 9.99, loc: { 'en-US': ["Treasure of Pearls", "800 pearls"], sv: ["En skatt av pärlor", "800 pärlor"] } },
+  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ["Whole Park", "Sunshine Pass, 1,000 pearls, rainbow slide"], sv: ["Hela parken", "Solskenspasset, 1 000 pärlor, regnbågskana"] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
