@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script type=module>
+import { Sim, nyttSpel } from './js/sim.js'; import { Varld } from './js/varld.js';
+const S = nyttSpel(); S.mynt = 1e7; S.parlor = 999; S.mark = 1; const sim = new Sim(S, (n, d) => { if (n === 'plask') v?.plask(d.x, .3, d.z); }); let v;
+const B = (typ, x, z, r = 0) => { if (!sim.bygg({ typ, x, z, r })) console.log('NEJ', typ, sim.provaSak({ typ, x, z, r })); };
+const sp = (x, z, n, r, d, v0 = 0) => Array.from({ length: n * 16 }, (_, i) => [x + Math.cos(v0 + i / 16 * 6.283) * r, z + Math.sin(v0 + i / 16 * 6.283) * r]);
+const K = (o) => { const r = sim.byggKana(o); if (!r) { const b = window.R(o.typ, o.h, o.streck); console.log('NEJ kana', o.typ, sim.provaKana(o, b), b.fart, b.langd); } };
+const { rakna } = await import('./js/kana.js'); window.R = rakna;
+K({ typ: 'oppen', x: 8, z: 26, h: 6, farg: 0, streck: [[9, 27], [12, 27], [15, 29], [15, 32], [12, 34], [9, 33.5], [7, 36], [8, 39]] });
+K({ typ: 'ror', x: 26, z: 22, h: 9, farg: 3, streck: [[27, 23], [23, 22.5], [19.5, 24], [18.5, 28], [21, 31], [25, 31], [28, 28.5], [29.5, 31.5], [28, 35.5]] });
+B('plaskdamm', 21, 33); B('vagpool', 10, 21); B('glass', 14, 37); B('toalett', 26, 40); B('burgare', 22, 39); B('solstol', 12, 40); B('solstol', 9.0 | 0, 41); B('bubbel', 5, 21); B('palm', 16, 42); B('palm', 21, 42); B('blommor', 15, 42); B('flamingo', 17, 36); B('fackla', 20, 38); B('fontan', 18, 33); B('butik', 24, 43 - 6); B('juice', 5, 30); B('surfbrador', 24, 36); B('snacka', 29, 38); S.personal = { badvakt: 2, stadare: 1, maskot: 1 }; sim.mata();
+for (let i = 0; i < 1500; i++) sim.steg(.1); sim.nyttAnkbesok(); v = new Varld(document.getElementById('c'), sim); window.v = v; window.sim = sim; v.avst = 44; v.mal.set(18, 0, 31); let t = 0; function l() { sim.steg(.033); t += .033; v.rita(.033, t); requestAnimationFrame(l); } l(); window.klar = 1;
+</script>
