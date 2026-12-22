@@ -132,6 +132,7 @@ class Spel {
   ak_text(txt) { document.querySelector('.akrad')?.remove(); const e = document.createElement('div'); e.className = 'akrad'; e.textContent = txt; document.querySelector('.akhud')?.append(e); setTimeout(() => e.remove(), 1100); }
   ak_rad(d) { this.ak_text(t('a.rad')); ljud('gava', .5, 1 + d.n * .05); } ak_knuff() { this.ak_text(t('a.knuff', 10)); ljud('anka', .8, 1.5); ljud('jubel', .35, 1.4); skaka(14); }
   ak_repris() { const h = document.querySelector('.akhud'); if (!h) return; h.classList.add('rep'); h.insertAdjacentHTML('beforeend', `<div class="reprisen">${t('a.repris')}</div>`); forsLjud(null); }
+  ak_bit(d) { this.ak_text(t('x.' + d.t) + '!'); ljud(d.t === 'hopp' ? 'jubel' : 'gava', .4, d.t === 'tunnel' ? .7 : 1.2); skaka(12); }
   ak_anka() { ljud('anka'); }
   ak_plask() { forsLjud(null); ljud('plask'); ljud('jubel', .5); }
   ak_slut(d) {

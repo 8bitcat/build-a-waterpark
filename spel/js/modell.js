@@ -88,6 +88,7 @@ export function gorKana(k, b, spoke) {
     else if (i % 6 === 0) { const r = ra[i], VIT_ = (k.n || 1) > 4 ? 0xffc93c : VIT; for (let j = 0; j < 12; j++) { const a0 = j / 12 * 6.283, a1 = (j + 1) / 12 * 6.283, c = (a, rr, d) => { const q = pkt(r, a, R); const w = r.p.clone().addScaledVector(r.u, R - .12); return [q[0] + (q[0] - w.x) * rr + r.t.x * d, q[1] + (q[1] - w.y) * rr + r.t.y * d, q[2] + (q[2] - w.z) * rr + r.t.z * d]; }; f.yta(VIT_, c(a0, .1, -.08), c(a1, .1, -.08), c(a1, .1, .08), c(a0, .1, .08)); } }
   }
   const m = f.nat(MAT.tva); g.add(m); if (ror) { const n = gl.nat(MAT.glas); n.renderOrder = 3; g.add(n); }
+  if (b.bitar?.length) g.add(gorBitar(b, ra, R, pkt, spann, ror));
   if (spoke) return g;
   // vattnet i rännan
   const pos = [], fl = [], w = R * .62; for (let i = 0; i < ra.length - 1; i++) { const h = (r, s) => { const q = r.p.clone().addScaledVector(r.s, s * w).addScaledVector(r.u, .02 + (R > .9 ? .07 : .05)); return [q.x, q.y, q.z]; }; const a = h(ra[i], -1), b1 = h(ra[i], 1), c = h(ra[i + 1], 1), d = h(ra[i + 1], -1), s0 = b.p[i].s, s1 = b.p[i + 1].s; pos.push(...a, ...b1, ...c, ...a, ...c, ...d); fl.push(-w, s0, w, s0, w, s1, -w, s0, w, s1, -w, s1); }
@@ -103,6 +104,17 @@ export function gorKana(k, b, spoke) {
   g.add(s.nat());
   const po = new T.Group(), pf = new Form(); pf.kant(KANT, 0, 0, 0, POOL.w - .1, .3, POOL.d - .1, .34, .9); pf.kant(c1, 0, .3, 0, POOL.w - .35, .05, POOL.d - .35, .16, .75); pf.rundlada(BOTTEN, 0, .01, 0, 3.3, .02, 3.3, .6); po.add(pf.nat()); vatten(po, 3.3, 3.3, .24, VATTEN.pool, .6); po.position.set(b.pool.x + POOL.w / 2, 0, b.pool.z + POOL.d / 2); g.add(po);
   return g;
+}
+// bitarna: tunnel (tak över rännan), hopp (pilar och randig puckel), virvel (två spiraler runt om)
+function gorBitar(b, ra, R, pkt, spann, ror) {
+  const f = new Form(), RB = [0xff5d5d, 0xffb03c, 0xffe14f, 0x4fd17a, 0x3aa8ff, 0x9b6bff], mitt = (r) => r.p.clone().addScaledVector(r.u, R - .12), ut = (r, a, rr) => { const c = mitt(r); return c.addScaledVector(r.s, Math.sin(a) * rr).addScaledVector(r.u, -Math.cos(a) * rr); }, arr = (v) => [v.x, v.y, v.z];
+  for (const q of b.bitar) {
+    const i0 = Math.max(0, Math.round((q.s - q.h) / .5)), i1 = Math.min(ra.length - 1, Math.round((q.s + q.h) / .5));
+    if (q.t === 'tunnel') { const a0 = Math.min(1.45, spann), n = 10, rr = R + .1; for (let i = i0; i < i1; i++) { const c = (i - i0) % 4 < 2 ? 0x12808f : 0x35c3d6; for (let j = 0; j < n; j++) { const a = a0 + (6.2832 - 2 * a0) * j / n, e = a0 + (6.2832 - 2 * a0) * (j + 1) / n; f.yta(c, arr(ut(ra[i], a, rr)), arr(ut(ra[i], e, rr)), arr(ut(ra[i + 1], e, rr)), arr(ut(ra[i + 1], a, rr))); } } for (const i of [i0, i1]) for (let j = 0; j < 12; j++) { const a = j / 12 * 6.2832, e = (j + 1) / 12 * 6.2832; f.strut(0xffc93c, ut(ra[i], a, rr + .03), ut(ra[i], e, rr + .03), .1, 6); } }
+    else if (q.t === 'hopp') { for (let i = i0; i < i1; i++) f.yta((i - i0) % 2 ? 0xffc93c : 0xff7a59, pkt(ra[i], -.62, R - .03), pkt(ra[i], .62, R - .03), pkt(ra[i + 1], .62, R - .03), pkt(ra[i + 1], -.62, R - .03)); const m = ra[Math.round((i0 + i1) / 2)]; for (const s of [-1, 1]) { const a = m.p.clone().addScaledVector(m.s, s * (R + .3)); f.strut(VIT, V(a.x, a.y - .3, a.z), V(a.x, a.y + 1.55, a.z), .05, 6); for (const y of [1.0, 1.4]) { const c = V(a.x, a.y + y, a.z), w = m.s; f.tri(0xff5d5d, [c.x - w.x * .26, c.y - .17, c.z - w.z * .26], [c.x + w.x * .26, c.y - .17, c.z + w.z * .26], [c.x, c.y + .2, c.z]); f.tri(0xff5d5d, [c.x + w.x * .26, c.y - .17, c.z + w.z * .26], [c.x - w.x * .26, c.y - .17, c.z - w.z * .26], [c.x, c.y + .2, c.z]); } } }
+    else { const rr = R + .62; for (const o of [0, 3.1416]) for (let i = i0; i < i1; i++) for (const h of [0, .5]) { const w = (x) => (x - i0) / (i1 - i0) * 12.566 + o, L = (x) => { const n = Math.min(i1 - 1, Math.floor(x)), u = x - n; return ut(ra[n], w(x), rr).lerp(ut(ra[n + 1], w(x), rr), u); }; f.strut(RB[(i * 2 + h * 2 + (o ? 3 : 0)) % 6 | 0], L(i + h), L(i + h + .5), .085, 6); } for (const i of [i0, i1]) for (let j = 0; j < 14; j++) f.strut(RB[j % 6], ut(ra[i], j / 14 * 6.2832, rr), ut(ra[i], (j + 1) / 14 * 6.2832, rr), .095, 6); }
+  }
+  void ror; return f.nat(MAT.tva);
 }
 export function torn(s, x, z, h, c1, c2, n = 1) {
   for (const a of [-.78, .78]) for (const b of [-.78, .78]) s.strut(TRA, V(x + a, 0, z + b), V(x + a, h + (h > 0 ? 1.75 : 0), z + b), .085, 6);

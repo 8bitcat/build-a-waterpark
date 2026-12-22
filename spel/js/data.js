@@ -20,6 +20,8 @@ export const FARGER = [
   [0xe9c8ff, 0xc4f1ff], [0xf5b301, 0xffe79a], [0xff2fb4, 0x3df0dc], [0x2f3f9e, 0x6f8cff],   // 8–11: dagens fynd
 ];
 export const FARG_BAS = 8;
+// bitar man lägger i kanan: halv = halva längden i meter, kittel/kul = tillägg
+export const BITAR = { tunnel: { niva: 3, pris: 120, halv: 3, kittel: .6, kul: .5 }, hopp: { niva: 5, pris: 260, halv: 3, kittel: 1.1, kul: .7 }, virvel: { niva: 7, pris: 520, halv: 3.5, kittel: 1.5, kul: .8 } };
 export const RINGAR = [[0xff7a59, 0xfffaf0], [0xff8fc4, 0xffe9a8], [0xff5470, 0x3fcf85], [0xffc02e, 0xfff4c4], [0x3f52c4, 0x8fd9ff]];
 export const HOJD = { min: 3, max: 14, start: 5, pris: 28 };
 

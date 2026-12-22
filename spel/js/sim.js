@@ -1,6 +1,6 @@
 // Parkens motor: rutnätet, gästerna, köerna, pengarna och uppdragen. Känner inte till grafiken (körs även i Node).
 import { KARTA, ENTRE, GOLV, MARK, KANOR, SAKER, PERSONAL, UPPG, nivaData, ANKOR, TRIVS, BORTA, HOJD, dagensKana, dagensOk } from './data.js';
-import { rakna, kanpris, POOL } from './kana.js';
+import { rakna, kanpris, bitPris, POOL } from './kana.js';
 
 const W = KARTA.w, D = KARTA.d, I = (x, z) => z * W + x, slump = Math.random, mellan = (a, b) => a + slump() * (b - a);
 export const dagNu = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -19,7 +19,7 @@ export class Sim {
     if (!this.golv) { this.golv = new Uint8Array(W * D); if (this.S.golv) for (let i = 0; i < W * D; i++) this.golv[i] = +this.S.golv[i] || 0; else for (let z = D - 5; z < D; z++) for (const x of [ENTRE.x, ENTRE.x + 1]) this.golv[I(x, z)] = 1; }
     this.upp = new Int32Array(W * D); this.tak = new Float32Array(W * D).fill(99); this.falt = new Map(); this.avst = new Map(); this.obj = new Map();
     for (const s of this.S.saker) this.lagg(s);
-    for (const k of this.S.kanor) { k.b = rakna(k.typ, k.h, k.streck); this.laggKana(k); }
+    for (const k of this.S.kanor) { k.b = rakna(k.typ, k.h, k.streck, k.bitar); this.laggKana(k); }
     for (const o of this.obj.values()) o.in = this.ingang(o);
     this.vagar(); this.mata();
   }
@@ -134,9 +134,9 @@ export class Sim {
   }
   flytta(o, x, z, r) { const s = { ...o, x, z, r }; if (this.provaSak(s, o.id)) return false; o.x = x; o.z = z; o.r = r; this.andrat(o.id); this.h('byggt', { o, flytt: 1 }); return true; }
   byggKana(k, gratis) {
-    const b = rakna(k.typ, k.h, k.streck); if (this.provaKana(k, b)) return null;
-    const pris = kanpris(k.typ, k.h, b.langd); if (!gratis && !this.dra({ mynt: pris })) return null;
-    const o = { id: this.S.nid++, typ: k.typ, x: k.x, z: k.z, h: k.h, streck: k.streck.map((p) => [+p[0].toFixed(2), +p[1].toFixed(2)]), farg: k.farg, n: 1, pris, namn: k.namn || '' };
+    const b = rakna(k.typ, k.h, k.streck, k.bitar); if (this.provaKana(k, b)) return null;
+    const pris = kanpris(k.typ, k.h, b.langd) + (k.bitar || []).reduce((s, q) => s + bitPris(k.typ, q.t), 0); if (!gratis && !this.dra({ mynt: pris })) return null;
+    const o = { id: this.S.nid++, typ: k.typ, x: k.x, z: k.z, h: k.h, streck: k.streck.map((p) => [+p[0].toFixed(2), +p[1].toFixed(2)]), farg: k.farg, n: 1, pris, namn: k.namn || '', bitar: k.bitar?.length ? k.bitar.map((q) => ({ t: q.t, f: +q.f.toFixed(3) })) : undefined };
     this.S.kanor.push(o); this.andrat(); this.h('byggt', { o, kana: 1 });
     const dag = dagNu(), m = dagensKana(dag);
     if (this.S.dagens !== dag && dagensOk(m, { ...b, h: k.h })) { this.S.dagens = dag; this.S.dagenskanor++; this.h('dagens', { o }); }

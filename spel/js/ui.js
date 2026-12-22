@@ -169,7 +169,7 @@ export class Granssnitt {
       vax: (k) => { if (k === 'notis') notis.vaxla(!notis.notiserPa()); else ljudSatt(k, !ljudVal()[k]); u.rita(); }, guide: () => { u.stang(); sp.startaGuide(true); }, bytsprak: (l) => { sp.spara(); bytSprak(l); }, betyg: () => satteBetyg(), lank: (d) => oppna(`${WEB}spel/${d}.html`),
       spel: (id) => { const a = u._f.find((q) => String(q.id) === id); stat8('flerSpel', String(a.namn).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 30)); oppna(a.url || `https://apps.apple.com/app/id${id}?pt=129555837&ct=${STATS_APP}-flerspel&mt=8`); },
       golvval: (k) => sp.bygge.golvVal(k), golvyta: (n) => { const k = Object.keys(GOLV)[n - 1]; sp.bygge.avbryt(); sp.bygge.golv(k); }, fynd: (d, b) => sp.kopFynd(b), onske: () => sp.visaOnske(), vagtill: (id) => { const o = sp.sim.obj.get(+id); u._uv = (u._uv || 0) + 1; u.stang(); if (o) sp.bygge.golv('stig', o); },
-      avbryt: () => sp.bygge.avbryt(), vrid: () => sp.bygge.vrid(), klarbygg: () => sp.bygge.klar(), rittorn: () => sp.bygge.tornLage(), om: () => sp.bygge.om(), farg: (d) => sp.bygge.farg(+d), avak: () => sp.akt.slut(true),
+      avbryt: () => sp.bygge.avbryt(), vrid: () => sp.bygge.vrid(), klarbygg: () => sp.bygge.klar(), rittorn: () => sp.bygge.tornLage(), om: () => sp.bygge.om(), farg: (d) => sp.bygge.farg(+d), bit: (d) => sp.bygge.bit(d), avak: () => sp.akt.slut(true),
       nastasteg: () => sp.guide?.nasta(), hoppa: () => sp.guide?.slut(true),
     };
   }

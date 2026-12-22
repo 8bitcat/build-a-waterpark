@@ -1,13 +1,15 @@
 // Byggläget: sätt ut en sak med fingret, eller rita en rutschkana och se farten medan du drar.
 import { t, dec } from './i18n.js';
-import { KANOR, SAKER, GOLV, HOJD, FARGER, dagensKana, dagensOk } from './data.js';
-import { rakna, kanpris, POOL } from './kana.js';
+import { KANOR, SAKER, GOLV, HOJD, FARGER, BITAR, dagensKana, dagensOk } from './data.js';
+import { rakna, kanpris, bitPris, bitFar, bitPlats, POOL } from './kana.js';
 import { gorSak, gorKana, torn, Form, T, MAT } from './varld.js';
 import { dagNu } from './sim.js';
 import { G, prislapp } from './ui.js';
 import { ljud } from './ljud.js';
 import { stat } from './telefon.js';
 const lage = document.getElementById('lage'), knapp = (a, h, k = '', d = '') => `<button class="kn ${k}" data-a="${a}" data-d="${d}">${h}</button>`;
+const SV = (d) => `<svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const BITBILD = { tunnel: SV('<path d="M4 23V13a11 11 0 0 1 22 0v10" stroke="#12808f" stroke-width="5"/><path d="M10 23v-9a5 5 0 0 1 10 0v9z" fill="#0a4a66"/>'), hopp: SV('<path d="M3 22c7 0 7-9 12-9s5 9 12 9" stroke="#ff7a59" stroke-width="5"/><path d="M15 8V3M11.5 5.5L15 2l3.500 3.500" stroke="#ffb01f" stroke-width="3.200"/>'), virvel: SV('<path d="M5 13a10 9 0 1 1 10 9M9 13a6 5.500 0 1 0 6-5.500" stroke="#9b6bff" stroke-width="3.600"/><path d="M15 22a10 9 0 0 0 10-9" stroke="#3aa8ff" stroke-width="3.600"/>') };
 export class Bygge {
   constructor(spel) { this.sp = spel; this.pa = null; const p = spel.varld.pa; p.ner = (q) => this.ner(q); p.dra = (q) => this.dra(q); p.slapp = (q) => this.slapp(q); p.avbryt = () => this.brutet(); }
   get sim() { return this.sp.sim; } get v() { return this.sp.varld; }
@@ -42,37 +44,49 @@ export class Bygge {
   // ---------- rutschkanan ----------
   kana(typ, dagens) {
     this.dagens = dagens || this.sim.S.dagens !== dagNu() && this.sim.S.niva > 0 ? dagensKana(dagNu()) : null; this.visaKrav = !!dagens; if (!typ) typ = 'oppen';
-    this.borja('kana'); this.k = { typ, x: 0, z: 0, h: Math.min(HOJD.start, this.dagens?.maxhojd && dagens ? this.dagens.maxhojd : 99), streck: [], farg: KANOR[typ].farg }; this.steg = 'rita'; this.b = null; this.angra = null;
+    this.borja('kana'); this.k = { typ, x: 0, z: 0, h: Math.min(HOJD.start, this.dagens?.maxhojd && dagens ? this.dagens.maxhojd : 99), streck: [], farg: KANOR[typ].farg, bitar: [] }; this.steg = 'rita'; this.b = null; this.angra = null;
     // tornet hamnar på en ledig plats med gott om luft
     const c = this.v.mal; let b = null, bp = -1e9; for (let x = 0; x < 35; x++) for (let z = 0; z < 42; z++) { if (this.sim.provaTorn(x, z)) continue; let luft = 0; for (let i = -7; i <= 7; i += 2) for (let j = -7; j <= 7; j += 2) if (this.sim.mark(x + i, z + j) && !this.sim.upp[(z + j) * 36 + x + i]) luft++; const p = luft - Math.hypot(x - c.x, z - c.z) * .5 - z * .25; if (p > bp) { bp = p; b = [x, z]; } }
     if (b) [this.k.x, this.k.z] = b; if (this.sp.guide?.igang && !this.sim.provaTorn(18, 26)) [this.k.x, this.k.z] = [18, 26]; this.v.akTill(this.k.x + (this.sp.guide?.igang ? 2.6 : 1), this.k.z + (this.sp.guide?.igang ? 3.4 : 5.5), 37); this.v.gir = 0; this.ritaTorn(); this.panel();
   }
   ritaTorn() { const k = this.k, g = new T.Group(), f = new Form(), [c1, c2] = FARGER[k.farg]; this.tornFel = this.steg === 'torn' || !k.streck.length ? this.sim.provaTorn(k.x, k.z) : null; torn(f, 0, 0, k.h, c1, c2); g.add(f.nat()); g.position.set(k.x + 1, 0, k.z + 1); this.v.spoke(g, !this.tornFel); this.v.rutor([[k.x, k.z], [k.x + 1, k.z], [k.x, k.z + 1], [k.x + 1, k.z + 1], [k.x, k.z + 2, 0xffc93c]], !this.tornFel); }
   ritaKana() {
-    const k = this.k; if (k.streck.length < 3) { this.b = null; this.ritaTorn(); return; } const b = this.b = rakna(k.typ, k.h, k.streck); this.fel = b.p.length ? this.sim.provaKana(k, b) : 'kort'; if (!b.p.length) { this.ritaTorn(); return; }
+    const k = this.k; if (k.streck.length < 3) { this.b = null; this.ritaTorn(); return; } const b = this.b = this.medBitar(); this.fel = b.p.length ? this.sim.provaKana(k, b) : 'kort'; if (!b.p.length) { this.ritaTorn(); return; }
     const g = gorKana(k, b, true), f = new Form(), [c1, c2] = FARGER[k.farg]; torn(f, 0, 0, k.h, c1, c2); const tn = f.nat(); tn.position.set(k.x + 1, 0, k.z + 1); g.add(tn); const lokalt = ['brant', 'flack', 'krock'].includes(this.fel) && b.p.some((q) => q.rod); this.v.spoke(g, lokalt || !this.fel); if (lokalt) this.rodBit(g, b); const ru = [[k.x, k.z + 2, 0xffc93c]]; for (let i = 0; i < POOL.w; i++) for (let j = 0; j < POOL.d; j++) ru.push([b.pool.x + i, b.pool.z + j]); this.v.rutor(ru, !this.fel);
   }
   // bara biten som är fel blir röd, så att man ser vad som ska rättas
   rodBit(g, b) { const f = new Form(), R = KANOR[this.k.typ].r + .12; for (let i = 0; i < b.p.length - 1; i++) { if (!b.p[i].rod) continue; const a = b.p[i], c = b.p[i + 1], l = Math.hypot(c.x - a.x, c.z - a.z) || 1, sx = -(c.z - a.z) / l * R, sz = (c.x - a.x) / l * R, h = .42; f.yta(0xff2e3e, [a.x - sx, a.y + h, a.z - sz], [a.x + sx, a.y + h, a.z + sz], [c.x + sx, c.y + h, c.z + sz], [c.x - sx, c.y + h, c.z - sz]); } const m = f.nat(this.rodM ||= new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: .88 })); m.castShadow = false; g.add(m); }
-  pris() { return this.b?.langd ? kanpris(this.k.typ, this.k.h, this.b.langd) : 0; }
+  // bitar som inte får plats längre (kanan blev kortare) tas bort
+  medBitar() { const k = this.k, b = rakna(k.typ, k.h, k.streck); if (!k.bitar.length || !b.p.length) return b; k.bitar = k.bitar.filter((q, i) => bitFar(b.langd, k.bitar.slice(0, i), q.t, bitPlats(q.f, b.langd))); return k.bitar.length ? rakna(k.typ, k.h, k.streck, k.bitar) : b; }
+  pris() { return this.b?.langd ? kanpris(this.k.typ, this.k.h, this.b.langd) + this.k.bitar.reduce((s, q) => s + bitPris(this.k.typ, q.t), 0) : 0; }
+  bitRad() { if (!this.b?.p.length || this.sp.guide?.igang || this.sim.S.niva + 1 < 3) return ''; const k = this.k; return `<div class="bitar">${Object.keys(BITAR).map((x) => { const l = this.sim.S.niva + 1 < BITAR[x].niva, pa = k.bitar.some((q) => q.t === x); return `<button data-a="bit" data-d="${x}" class="${pa ? 'vald' : ''} ${l ? 'last' : ''}">${BITBILD[x]}<span>${t('x.' + x)}<small>${l ? t('b.niva', BITAR[x].niva) : pa ? '✓' : `<i></i>${bitPris(k.typ, x)}`}</small></span></button>`; }).join('')}</div>`; }
+  bit(x) {
+    const k = this.k, L = this.b?.langd; if (!L) return; if (this.sim.S.niva + 1 < BITAR[x].niva) { ljud('oj'); this.sp.ui.besked('k-' + k.typ, t('b.last', BITAR[x].niva, t('x.' + x))); return; }
+    if (k.bitar.some((q) => q.t === x)) k.bitar = k.bitar.filter((q) => q.t !== x); else { let f = 0; for (const u of [.5, .35, .65, .25, .75, .42, .58, .2, .8]) if (bitFar(L, k.bitar, x, u * L)) { f = u; break; } if (!f) { ljud('oj'); this.sp.ui.besked('k-' + k.typ, t('x.bittrangt')); return; } k.bitar.push({ t: x, f }); if (!this.sim.S.tips.bit) { this.sim.S.tips.bit = 1; this.sp.ui.besked('k-' + k.typ, t('x.bit')); } stat('bit', { t: x }); }
+    ljud('bygg', .6, 1.3); this.ritaKana(); this.panel();
+  }
+  // vilken bit ligger under fingret? och vilken plats på banan är närmast?
+  bitVid(q) { if (!this.b?.bitar?.length) return null; let b = null, bd = 46; for (const x of this.b.bitar) { const p = this.b.p[Math.round(x.s / .5)], s = this.v.skarm(p.x, p.y + .5, p.z), d = Math.hypot(s.x - q.x, s.y - q.y); if (d < bd) { bd = d; b = x.t; } } return b; }
+  draBit(q) { const k = this.k, L = this.b.langd; let s = 0, bd = 1e9; for (const p of this.b.p) { const c = this.v.skarm(p.x, p.y + .5, p.z), d = Math.hypot(c.x - q.x, c.y - q.y); if (d < bd) { bd = d; s = p.s; } } s = Math.max(5.5, Math.min(L - 4.5, s)); const o = k.bitar.find((x) => x.t === this.bitG); if (!o || Math.abs(bitPlats(o.f, L) - s) < .4 || !bitFar(L, k.bitar, o.t, s)) return; o.f = s / L; ljud('rita', .4); const nu = performance.now(); if (nu - (this._r || 0) > 55) { this._r = nu; this.ritaKana(); this.panel(); } }
   panel() {
     const k = this.k, b = this.b, f = this.steg === 'torn' ? this.tornFel : b ? this.fel : null, pr = this.pris(), rad = this.sim.S.mynt >= pr, m = this.dagens, ok = m && b?.p.length && !this.fel && dagensOk(m, { ...b, h: k.h });
     const txt = this.steg === 'torn' ? (f ? t('x.' + f) : t('x.tornhit')) : !b ? (this.visaKrav ? this.sp.ui.dagKrav(m).join(' · ') : t('x.rita')) : f ? t('x.' + f) : ok ? t('d.traff') : this.visaKrav ? this.sp.ui.dagKrav(m).join(' · ') : this.sp.ui.gillar(b);
     const inne = `<div class="orsak ${f ? 'fel' : ok ? 'ok' : ''}">${txt}</div><div id="kv">${this.sp.ui.kanvarden(b?.p.length ? b : { fart: 0, langd: 0, kittel: 0, svangar: 0 }, this.visaKrav ? m : null)}</div>`;
-    const ned = this.steg === 'torn' ? `<div class="knrad">${knapp('avbryt', G.kryss, 'sand liten')}${knapp('rittorn', t('x.ritaknapp'), f ? 'gra' : 'gron')}</div>` : `<div class="knrad">${knapp('avbryt', G.kryss, 'sand liten')}${b ? knapp('om', t('x.om'), 'aqua') : knapp('rittorn', t('x.torn'), 'aqua')}${b ? knapp('klarbygg', `${t('x.bygg')} ${prislapp({ mynt: pr }, rad)}`, f ? 'gra' : 'gron') : ''}</div>`;
+    const ned = this.bitRad() + (this.steg === 'torn' ? `<div class="knrad">${knapp('avbryt', G.kryss, 'sand liten')}${knapp('rittorn', t('x.ritaknapp'), f ? 'gra' : 'gron')}</div>` : `<div class="knrad">${knapp('avbryt', G.kryss, 'sand liten')}${b ? knapp('om', t('x.om'), 'aqua') : knapp('rittorn', t('x.torn'), 'aqua')}${b ? knapp('klarbygg', `${t('x.bygg')} ${prislapp({ mynt: pr }, rad)}`, f ? 'gra' : 'gron') : ''}</div>`);
     const hr = lage.querySelector('#hojd'); if (hr && this._steg === this.steg + !!b) { lage.querySelector('#inne').innerHTML = inne; lage.querySelector('#ned').innerHTML = ned; lage.querySelector('#hv').textContent = k.h + ' m'; return; }
     const ny = !hr; this._steg = this.steg + !!b; lage.innerHTML = `<div class="panel" style="position:relative;${ny ? '' : 'animation:none'}"><div id="inne">${inne}</div><label class="hojd"><span>${t('x.hojd')}</span><input type="range" id="hojd" min="${HOJD.min}" max="${HOJD.max}" step="1" value="${k.h}"><b id="hv">${k.h} m</b></label><div class="farger">${FARGER.map((c, i) => i > 7 && !this.sim.S.agda['farg' + i] ? '' : `<button data-a="farg" data-d="${i}" class="${i === k.farg ? 'vald' : ''}" aria-label="${i + 1}"><i style="background:#${c[0].toString(16).padStart(6, '0')}"></i></button>`).join('')}</div><div id="ned">${ned}</div></div>`;
     lage.querySelector('#hojd').addEventListener('input', (e) => { this.k.h = +e.target.value; ljud('rita', .5, .7 + this.k.h * .05); this.ritaKana(); this.panel(); });
   }
   farg(i) { this.k.farg = i; this._steg = ''; this.ritaKana(); this.panel(); }
   tornLage() { if (this.steg === 'torn') { if (this.tornFel) { ljud('oj'); return; } this.steg = 'rita'; } else { this.steg = 'torn'; this.k.streck = []; this.b = null; } this.ritaTorn(); this.panel(); }
-  om() { this.k.streck = []; this.b = null; this.ritaTorn(); this.panel(); }
+  om() { this.k.streck = []; this.k.bitar = []; this.b = null; this.ritaTorn(); this.panel(); }
   // ---------- fingret. true = fingret bygger, false = fingret flyttar kameran ----------
   ner(q) {
     if (!this.pa) return false; const p = this.v.golvPkt(q.x, q.y); if (!p) return false;
     if (this.pa === 'golv') { this.hor = [Math.floor(p.x), Math.floor(p.z)]; this.sist = null; this.malaGolv(p); return true; }
     if (this.pa === 'sak') { const s = this.s, m = this.sim.matt(s), i = Math.abs(p.x - s.x - m.w / 2) < m.w / 2 + 1.3 && Math.abs(p.z - s.z - m.d / 2) < m.d / 2 + 1.3; const hog = this.v.skarm(s.x + m.w / 2, SAKER[s.typ].hog / 2, s.z + m.d / 2); if (!i && Math.hypot(hog.x - q.x, hog.y - q.y) > 50) return false; this.grepp = [p.x - s.x, p.z - s.z]; return true; }
     const k = this.k; if (this.steg === 'torn') { this.grepp = [p.x - k.x, p.z - k.z]; return Math.hypot(p.x - k.x - 1, p.z - k.z - 1) < 4.5 || this.narTorn(q); }
+    this.bitG = this.bitVid(q); if (this.bitG) return true;
     this.angra = [...k.streck]; const e = k.streck[k.streck.length - 1];
     if (e && Math.hypot(p.x - e[0], p.z - e[1]) < 3.2) return true;                               // fortsätt från slutet
     if (Math.hypot(p.x - k.x - 1, p.z - k.z - 1) < 4 || this.narTorn(q)) { k.streck = [[k.x + 1, k.z + 1]]; this.b = null; return true; }
@@ -83,11 +97,12 @@ export class Bygge {
     const p = this.v.golvPkt(q.x, q.y); if (!p) return; if (this.pa === 'golv') { this.malaGolv(p); return; }
     if (this.pa === 'sak') { const s = this.s, x = Math.round(p.x - this.grepp[0]), z = Math.round(p.z - this.grepp[1]); if (x !== s.x || z !== s.z) { s.x = x; s.z = z; ljud('rita', .35); this.ritaSak(); } return; }
     const k = this.k; if (this.steg === 'torn') { const x = Math.round(p.x - this.grepp[0]), z = Math.round(p.z - this.grepp[1]); if (x !== k.x || z !== k.z) { k.x = x; k.z = z; ljud('rita', .35); this.ritaTorn(); this.panel(); } return; }
+    if (this.bitG) { this.draBit(q); return; }
     const e = k.streck[k.streck.length - 1], d = Math.hypot(p.x - e[0], p.z - e[1]); if (d < .75) return; if (k.streck.length > 1 || d > 1.2) { const n = Math.max(1, Math.round(d / 1.3)); for (let i = 1; i <= n; i++) k.streck.push([e[0] + (p.x - e[0]) * i / n, e[1] + (p.z - e[1]) * i / n]); }
     if (k.streck.length > 120) k.streck.length = 120; const nu = performance.now(); if (nu - (this._r || 0) > 55) { this._r = nu; ljud('rita', .4, .8 + (this.b?.fart || 0) / 60); this.ritaKana(); this.panel(); }
   }
-  slapp() { if (this.pa === 'kana' && this.b && this.fel && this.fel !== this._sfel) { this._sfel = this.fel; stat('kana_nej', { fel: this.fel }); } if (this.pa === 'golv') { this.golvSlapp(); return; } if (this.pa === 'kana' && this.steg === 'rita') { this.ritaKana(); this.panel(); if (this.b && !this.fel) ljud('bygg', .5, 1.4); else if (this.b) ljud('oj', .6); this.sp.guide?.ritat(this.fel); } }
-  brutet() { if (this.pa === 'golv') { this.drag = null; this.sist = null; this.golvBild(); this.golvPanel(); return; } if (this.pa === 'kana' && this.steg === 'rita' && this.angra) { this.k.streck = this.angra; this.ritaKana(); this.panel(); } }
+  slapp() { if (this.bitG) { this.bitG = null; this.ritaKana(); this.panel(); return; } if (this.pa === 'kana' && this.b && this.fel && this.fel !== this._sfel) { this._sfel = this.fel; stat('kana_nej', { fel: this.fel }); } if (this.pa === 'golv') { this.golvSlapp(); return; } if (this.pa === 'kana' && this.steg === 'rita') { this.ritaKana(); this.panel(); if (this.b && !this.fel) ljud('bygg', .5, 1.4); else if (this.b) ljud('oj', .6); this.sp.guide?.ritat(this.fel); } }
+  brutet() { if (this.bitG) { this.bitG = null; return; } if (this.pa === 'golv') { this.drag = null; this.sist = null; this.golvBild(); this.golvPanel(); return; } if (this.pa === 'kana' && this.steg === 'rita' && this.angra) { this.k.streck = this.angra; this.ritaKana(); this.panel(); } }
   // ---------- klart ----------
   klar() {
     if (this.pa === 'sak') {

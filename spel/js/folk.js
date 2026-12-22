@@ -57,8 +57,8 @@ export class Folk {
   dykpose(f, t) {
     const d = f.dyk, q = d.t, s = Math.sin(t * 13), ut = Math.atan2(d.dx, d.dz), l = (u) => [f.x + d.dx * u, f.z + d.dz * u]; let u = 0, y = 0, r = ut, p = {}, a = 3.0, ay = .16 + Math.sin(t * 3) * .05, visa = true;
     if (q < 1.1) { y = Math.abs(Math.sin(q * 9)) * .12; p = { armA: -2.2, arm: s * .3 }; } else if (q < 1.6) { u = (q - 1.1) * .9; p = { ben: s * .8, arm: s * .8 }; } else if (q < 2.2) { const e = (q - 1.6) / .6; u = .45 + e * 1.5; y = Math.sin(e * 3.14) * .9 - e * .3; p = { luta: .4 + e * 1.1, armU: 2.9 }; }
-    else if (q < 3) { u = 1.95 + (q - 2.2) * .95; y = -.42; p = { luta: 1.15, armU: 1.6 + s * .8, ben: s * .4 }; } else if (q < 5.4) { const e = (q - 3) / 2.4; u = 2.7 - e * 1.9; y = -.42; r = ut + Math.PI; a = u + .85; p = { luta: 1.0, armU: 1.6 + s * .8, ben: s * .4 }; }
-    else { const e = Math.min(1, (q - 5.4) / .5); u = .8 * (1 - e); y = -.42 * (1 - e) + Math.sin(e * 3.14) * .3; r = ut + Math.PI; p = { armA: -2.9, armU: .1 }; a = u; ay = y + 1.55; }
+    else if (q < 3) { u = 1.95 + (q - 2.2) * .95; y = -.42; p = { luta: 1.15, armU: 1.6 + s * .8, ben: s * .4 }; } else if (q < 5.4) { const e = (q - 3) / 2.4; u = 2.7 - e * 1.4; y = -.42; r = ut + Math.PI; a = u + .85; p = { luta: 1.0, armU: 1.6 + s * .8, ben: s * .4 }; }
+    else { const e = Math.min(1, (q - 5.4) / .5); u = 1.3 * (1 - e); y = -.42 * (1 - e) + Math.sin(e * 3.14) * .5; r = ut + Math.PI; p = { armA: -2.9, armU: .1 }; a = u; ay = y + 1.55; }
     const [x, z] = l(u), [ax, az] = l(a); f.dykP = { anka: visa, ax, ay, az, r }; return [x, y, z, r, p];
   }
   pose(g, t) {

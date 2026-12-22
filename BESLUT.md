@@ -35,3 +35,5 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - 22 dec 21:59: 1.0 bygge 3 inskickad till App Review med alla sex köp (inskick 038d006c-2a24-43b8-be6f-2da31e3687d4). Släpps av sig själv efter godkännande. asc-app.mjs skicka stoppar nu om TestFlight har kraschrapporter för bygget.
 - 22 dec: Tornet skickade rapportens 37 förslag. a1–a3 fanns redan i bygge 3. Resten byggs till TestFlight som 1.0 (4) och går ut som självuppdatering när 1.0 är godkänd. Inskicket rörs inte.
 - 22 dec (Carl): «går det att ha både mig och low?» Ja, samma modeller ritas i båda. Rekommenderat val: båda i bygge 1.0 (4) med Grafik Mid/Low i menyn, Mid som förval och Low automatiskt om telefonen inte orkar.
+- 22 dec, bygge 4: u1–u7, m1–m8, a4 (gästen framför åker långsammare och knuffas), a5, a7 (repris från den fria sidan), s2 (eget spöke), s4, p2, p4, p6 klara och provkörda.
+- 22 dec, bygge 4: a6 (flaggor, lampor, strålar, guldkant per nivå), a8 (våta fotspår, zz i solstolen), a9 (kväll 100 s av 7 min), a10 (badvakten räddar en anka), s7 (regn och värmebölja 45 s, var 4–7 min) klara.
