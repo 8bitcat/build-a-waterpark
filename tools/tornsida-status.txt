@@ -1,1 +1,1 @@
-Bygget till TestFlight väntar på sin plats i byggkön.
+Finns i TestFlight sedan 23 dec: version 1.0 (6).
