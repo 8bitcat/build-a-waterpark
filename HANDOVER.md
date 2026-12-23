@@ -9,15 +9,23 @@
 - Bygge: `ios-linux/bygg.sh park <version>` i WSL via byggkön. App Store: `asc/asc-app.mjs`, `asc/asc-iap.mjs`, `asc/asc-testflight.mjs`, `asc/apple-privacy.rb`.
 - GitHub: 8bitcat/build-a-waterpark, push med `bash tools/push.sh`. Självuppdatering: `tools/slapp.mjs`.
 
-## Omritningen (23 dec) – läge och nästa steg
+## Läget 23 dec
 
-Hela spelet är omritat och ligger på main tillsammans med rapport 2 (c7d76a9). 1.0 (5) med båda byggs till TestFlight på bygg:372. Inskicket av 1.0 (3) rörs inte.
+**När du väcks:** är 1.0 READY_FOR_SALE, gör avsnittet «Släppet av 1.0.1» nedan, uppifrån och ner, utan att fråga. Är 1.0 avslagen: läs skälet, rätta och skicka in igen.
 
-1. När bygget är VALID: `node asc/asc-testflight.mjs --bundle io.eightbitcat.buildawaterpark` (IN_BETA_TESTING och testaren ACCEPTED/INSTALLED).
-2. När 1.0 är godkänd: självuppdatering med `node tools/slapp.mjs 1.0.1 "…"`. Aldrig medan en version ligger hos App Review.
-3. Skicka in nästa App Store-version med nya butiksbilder (`app/store/skarmbilder`, 15 språk), appikonen och startbilden.
+- **Klart:** 1.0 (6) är VALID och IN_BETA_TESTING, och Carl är INSTALLED. Det innehåller omritningen, allt i rapport 2 och tre rättningar (väggen i åkturen, frysningen före reprisen, starten). main är pushad.
+- **Väntar på Apple:** 1.0 (bygge 3, sex köp, AFTER_APPROVAL) är WAITING_FOR_REVIEW, inskick 038d006c-2a24-43b8-be6f-2da31e3687d4. Dra aldrig tillbaka det och byt inte bygge i det.
+- **Väntar på 1.0:** App Store-filmen (p1). Den ligger färdig i `app/store/film/forhands-en.mp4`, som git ignorerar.
+- **Väntar på visningar:** PPO-testet (p5), vid omkring 1 000 visningar.
+- **Inget körs:** inga jobb i byggkön eller på grafikkortet och ingen egen vakt.
 
-Verktyg: `tools/om.cjs efter` (bilder av världen), `tools/ytor.cjs` (markens bilder → assets/ytor), `tools/ikoner.cjs`, `tools/fel.cjs` (starttid, trianglar), `tools/lasning.cjs` (var starten fastnar), `tools/tornsida.py` och `tools/sidkoll.cjs` (före/efter-sidan i tornet).
+**Öppna frågor:** starttid och bildtakt är inte mätta på en riktig telefon. På datorn startar en stor park på 5,0 s i WebKit (Mjuk). Över 12 s byter spelet själv till Kantig. Ett enstaka «Target crashed» i `tools/ny2.cjs` har inte gått att upprepa.
+
+**Städning:** worktree-mapparna `C:/GamesProjects/build-a-waterpark-omritning` och `…-rapport2` är ihopslagna med main och kan tas bort med `git worktree remove`. I rapport2 ligger filmbildrutorna (`tools/out/film-butik-*`) som `tools/forhands.py` behöver om filmen ska klippas om. Mappen ska flyttas till C: med junction när fönstret är stängt.
+
+**Bevis:** rapporten https://kingensdator.taildec823.ts.net/rapport/build-a-waterpark/ , omritningen …/rapport/build-a-waterpark-omritning/ , bygglogg `tools/out/bygg6.log`, testloggar i rapport2-mappens `tools/out/s7/` (alla exit 0), beslut i `BESLUT.md`. Rapporten byggs av `D:/GamesProjects/kontrolltorn/app/rapporter/_verktyg/waterpark/` (`media2.py`, `gen2.py`, `gen2.mjs`).
+
+Verktyg för grafiken: `tools/om.cjs efter` (bilder av världen), `tools/ytor.cjs` (markens bilder → assets/ytor), `tools/ikoner.cjs`, `tools/program.cjs` och `tools/starttid.cjs` (start), `tools/tornsida.py` (omritningens sida).
 
 ## Släppet av 1.0.1 (när 1.0 är READY_FOR_SALE)
 
