@@ -8,3 +8,4 @@ tools/ljud/ut/
 __pycache__/
 .wrangler/
 app/ios/App/App/public/
+app/store/film/*.mp4
