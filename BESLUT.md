@@ -55,3 +55,5 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - Solskenspasset går att prova gratis i 10 minuter, en gång. Startpaketet visas på nivå 4 eller vid andra besöket. Inga köppriser ändrade.
 - Alla ikoner, appikonen och loggan är ritade ur de mjuka modellerna. Ikonerna är desamma även när spelaren väljer Kantig.
 - App Store-filmen (p1) och PPO-testet (p5) väntar tills Apple har godkänt 1.0.
+
+- 23 dec: Hela spelet omritat enligt OMRITNING.md i spelets egen 3D-stil, allt i kod. Före/efter: https://kingensdator.taildec823.ts.net/rapport/build-a-waterpark-omritning/ . Markens ytor målas av `tools/ytor.cjs` och följer med som bilder, så att starten går fort. Ankmaskoten är gul i stället för rosa. Går ut i TestFlight 1.0 (5) med rapport 2, eftersom 1.0 (3) ligger hos App Review. Nya butiksbilder och appikon tas med i nästa App Store-version.

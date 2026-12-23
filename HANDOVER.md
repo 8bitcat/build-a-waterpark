@@ -11,15 +11,10 @@
 
 ## Omritningen (23 dec) – läge och nästa steg
 
-Hela spelet är omritat och ligger på main (a16284f). Prov, tornsida och butiksbilder är klara. Arbetskopian är `C:\GamesProjects\build-a-waterpark-omritning` (grenen `omritning`, två commits före main: tornsidans verktyg och butiksbilder).
+Hela spelet är omritat och ligger på main tillsammans med rapport 2 (c7d76a9). 1.0 (5) med båda byggs till TestFlight på bygg:372. Inskicket av 1.0 (3) rörs inte.
 
-1. Vänta på sessionen «Build a Water Park: Slide Sim»: den slår ihop `rapport2` med main och skriver när det är provkört. Rör inget i `spel/` på main innan dess.
-2. Slå ihop `omritning` med main och pusha (`tools/push.sh origin main`).
-3. Kolla läget i App Store Connect. Står 1.0 fortfarande i granskning: bygg 1.0 (5) på köplatsen bygg:372 (`jobb.mjs kor bygg:372 -- wsl.exe … bygg.sh park 1.0`) och rör inte inskicket. 1.0 (4) ligger redan i TestFlight utan omritningen. Inget bygge är startat.
-4. `node asc/asc-testflight.mjs --bundle io.eightbitcat.buildawaterpark`: IN_BETA_TESTING och Carl ACCEPTED/INSTALLED.
-5. Uppdatera `tools/tornsida-status.txt`, kör `python tools/tornsida.py` (cirka 1 min) och `node tools/sidkoll.cjs`. Öppna sidan en gång i webbläsaren.
-6. `framsteg.mjs --id omritning --klar build-a-waterpark --utfall "TestFlight 1.0 (5)"`, `klart.mjs --typ grafik`, KLAR till sessionen «Mapp för implementerade rapporter» och en rad i BESLUT.md.
-7. Efter godkännandet: självuppdatering med `tools/slapp.mjs`, och nästa App Store-version (1.0.1) med nya butiksbilder (`app/store/skarmbilder`) och appikon.
-8. Städa: arbetskopian, `C:\GamesProjects\_wp-fore` och `C:\GamesProjects\_pw` (alla skapade av omritningen).
+1. När bygget är VALID: `node asc/asc-testflight.mjs --bundle io.eightbitcat.buildawaterpark` (IN_BETA_TESTING och testaren ACCEPTED/INSTALLED).
+2. När 1.0 är godkänd: självuppdatering med `node tools/slapp.mjs 1.0.1 "…"`. Aldrig medan en version ligger hos App Review.
+3. Skicka in nästa App Store-version med nya butiksbilder (`app/store/skarmbilder`, 15 språk), appikonen och startbilden.
 
-Verktyg: `tools/om.cjs efter`, `tools/ytor.cjs` (markens bilder), `tools/ikoner.cjs`, `tools/fel.cjs` (starttid, trianglar), `tools/lasning.cjs` (var starten fastnar).
+Verktyg: `tools/om.cjs efter` (bilder av världen), `tools/ytor.cjs` (markens bilder → assets/ytor), `tools/ikoner.cjs`, `tools/fel.cjs` (starttid, trianglar), `tools/lasning.cjs` (var starten fastnar), `tools/tornsida.py` och `tools/sidkoll.cjs` (före/efter-sidan i tornet).
