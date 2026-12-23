@@ -206,7 +206,7 @@ Object.assign(RITA, {
     f.strut(L, V(2.3, 1.7, -.9), V(3.5, 2.5, -.9), .1, 7); f.klot(GUL, 3.6, 2.58, -.9, .2, 1);
     // kanan ner från däcket
     for (let i = 0; i < 9; i++) { const u = i / 9, u2 = (i + 1) / 9, y = (a) => 1.72 - 1.5 * a * a * (3 - 2 * a) - .02, x = (a) => 1.6 + a * 1.75, z = (a) => -.2 + a * 1.1; const a = V(x(u), y(u), z(u)), b = V(x(u2), y(u2), z(u2)); f.strut(AQUA, a, b, .26, 8); f.strut(0xbff2fb, a.clone().add(V(0, .12, 0)), b.clone().add(V(0, .12, 0)), .19, 8); const s = V(-.53, 0, .85).multiplyScalar(.26); for (const k of [-1, 1]) f.strut(GUL, a.clone().addScaledVector(s, k).add(V(0, .17, 0)), b.clone().addScaledVector(s, k).add(V(0, .17, 0)), .06, 6); }
-    for (const [x, z] of [[-.7, -.02], [.3, -.02]]) { f.strut(0x3a4058, V(x, 1.15, z - .1), V(x, 1.25, z + .5), .12, 8); f.ring(GUL, x, 1.25, z + .5, .12, .035, .2); } for (let i = 0; i < 6; i++) f.lada(TRA, -2.0, .3 + i * .27, .12 - i * .02, .6, .06, .08);
+    for (const [x, z] of [[-.7, -.02], [.3, -.02]]) { f.strut(0x3a4058, V(x, 1.15, z - .1), V(x, 1.25, z + .5), .12, 8); f.ring(GUL, x, 1.25, z + .5, .12, .035, .2); } { const z = (y) => -.86 + 1.08 * .9 * Math.sqrt(1 - ((1.66 - y) / 1.55) ** 2), Y = [.35, .7, 1.05, 1.4, 1.68]; for (const y of Y) f.lada(TRA, -1.1, y, z(y), .56, .06, .1); for (const s of [-.24, .24]) f.slang(0xf3e3bd, Y.map((y) => [-1.1 + s, y + .03, z(y) + .04]), .028, 5); }
     f.klot(GUL, -2.9, .42, 1.6, .3, 1, 1.25, .8, 1); f.klot(GUL, -2.65, .78, 1.6, .2, 1); f.ring(ROSA, 2.4, .32, 1.9, .36, .12); g.userData.spruta = [[-.7, 1.35, .6, 1.1]];
   },
   // vulkanen: rök och gnistor hela tiden
