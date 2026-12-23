@@ -61,3 +61,14 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 ```
 https://8bitcat.github.io/build-a-waterpark/
 ```
+
+**What's New**
+```
+• Hele parken er tegnet på nytt: rundere sklier, livligere gjester og finere vann.
+• En ny snøøy å åpne.
+• Flytt en ferdig sklie, og angre det du nettopp bygde.
+• Se hva gjestene savner. De fineste parkene lokker til seg VIP-gjester.
+• Nytt å bygge: solseng, piratskip, vulkan og regnbue.
+• Samle merker og ta et bilde av parken din.
+• Mykere turer og raskere start.
+```

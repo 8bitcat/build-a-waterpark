@@ -61,3 +61,14 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 ```
 https://8bitcat.github.io/build-a-waterpark/
 ```
+
+**What's New**
+```
+• Het hele park is opnieuw getekend: rondere glijbanen, levendigere gasten en mooier water.
+• Een nieuw sneeuweiland om te openen.
+• Verplaats een glijbaan die af is en maak je laatste bouwwerk ongedaan.
+• Zie wat je gasten missen. De mooiste parken trekken vipgasten.
+• Nieuw om te bouwen: zonnebed, piratenschip, vulkaan en regenboog.
+• Verzamel badges en maak een foto van je park.
+• Soepelere ritten en een snellere start.
+```

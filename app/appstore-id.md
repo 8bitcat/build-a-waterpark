@@ -61,3 +61,14 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 ```
 https://8bitcat.github.io/build-a-waterpark/
 ```
+
+**What's New**
+```
+• Seluruh taman digambar ulang: seluncuran lebih bulat, tamu lebih hidup, dan air lebih indah.
+• Pulau salju baru untuk dibuka.
+• Pindahkan seluncuran yang sudah jadi dan urungkan bangunan terakhirmu.
+• Lihat apa yang kurang bagi tamu. Taman terbaik menarik tamu VIP.
+• Bangunan baru: kursi berjemur, kapal bajak laut, gunung api, dan pelangi.
+• Kumpulkan lencana dan potret tamanmu.
+• Meluncur lebih mulus dan mulai lebih cepat.
+```

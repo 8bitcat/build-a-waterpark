@@ -61,3 +61,14 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 ```
 https://8bitcat.github.io/build-a-waterpark/
 ```
+
+**What's New**
+```
+• O parque inteiro foi redesenhado: escorregadores mais redondos, visitantes mais animados e água mais bonita.
+• Uma nova ilha de neve para abrir.
+• Mova um escorregador pronto e desfaça o que acabou de construir.
+• Veja o que falta para os visitantes. Os melhores parques atraem visitantes VIP.
+• Novidades para construir: espreguiçadeira, navio pirata, vulcão e arco-íris.
+• Colecione medalhas e tire uma foto do seu parque.
+• Descidas mais suaves e início mais rápido.
+```

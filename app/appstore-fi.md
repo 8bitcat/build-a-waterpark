@@ -61,3 +61,14 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 ```
 https://8bitcat.github.io/build-a-waterpark/
 ```
+
+**What's New**
+```
+• Koko puisto on piirretty uudelleen: pyöreämmät liukumäet, eloisammat vieraat ja kauniimpi vesi.
+• Uusi lumisaari avattavaksi.
+• Siirrä valmista liukumäkeä ja kumoa viimeisin rakennelma.
+• Katso, mitä vieraat kaipaavat. Hienoimmat puistot houkuttelevat VIP-vieraita.
+• Uutta rakennettavaa: aurinkotuoli, merirosvolaiva, tulivuori ja sateenkaari.
+• Kerää merkkejä ja ota kuva puistostasi.
+• Sulavammat laskut ja nopeampi käynnistys.
+```

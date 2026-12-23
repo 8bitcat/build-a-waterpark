@@ -61,3 +61,14 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 ```
 https://8bitcat.github.io/build-a-waterpark/
 ```
+
+**What's New**
+```
+• Hele parken er tegnet om: rundere rutsjebaner, livligere gæster og flottere vand.
+• En ny sneø at åbne.
+• Flyt en færdig rutsjebane, og fortryd det, du lige har bygget.
+• Se, hvad gæsterne mangler. De flotteste parker lokker VIP-gæster til.
+• Nyt at bygge: solseng, piratskib, vulkan og regnbue.
+• Saml mærker, og tag et billede af din park.
+• Blødere ture og hurtigere start.
+```

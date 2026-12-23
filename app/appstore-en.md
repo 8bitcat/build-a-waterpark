@@ -84,3 +84,13 @@ https://8bitcat.github.io/build-a-waterpark/
 6) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 ```
 
+**What's New**
+```
+• The whole park is redrawn: rounder slides, livelier guests and prettier water.
+• A new snow island to open.
+• Move a finished slide, and undo what you just built.
+• See what your guests are missing. The finest parks attract VIP guests.
+• New things to build: a sun bed, a pirate ship, a volcano and a rainbow.
+• Collect badges and take a photo of your park.
+• Smoother rides and a faster start.
+```

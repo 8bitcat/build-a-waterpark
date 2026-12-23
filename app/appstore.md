@@ -64,3 +64,13 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 https://8bitcat.github.io/build-a-waterpark/
 ```
 
+**What's New**
+```
+• Hela parken är omritad: rundare kanor, livligare gäster och finare vatten.
+• En ny snöö att öppna.
+• Flytta en färdig kana, och ångra det du nyss byggde.
+• Se vad gästerna saknar. De finaste parkerna lockar VIP-gäster.
+• Nytt att bygga: solsäng, piratskepp, vulkan och regnbåge.
+• Samla märken och ta en bild på din park.
+• Mjukare åkturer och snabbare start.
+```

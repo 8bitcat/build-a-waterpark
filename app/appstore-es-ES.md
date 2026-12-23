@@ -61,3 +61,14 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 ```
 https://8bitcat.github.io/build-a-waterpark/
 ```
+
+**What's New**
+```
+• Todo el parque está redibujado: toboganes más redondos, visitantes más vivos y agua más bonita.
+• Una nueva isla de nieve por abrir.
+• Mueve un tobogán terminado y deshaz lo último que construiste.
+• Mira qué echan en falta tus visitantes. Los mejores parques atraen a visitantes VIP.
+• Novedades para construir: tumbona, barco pirata, volcán y arcoíris.
+• Colecciona insignias y hazle una foto a tu parque.
+• Bajadas más suaves e inicio más rápido.
+```

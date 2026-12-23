@@ -61,3 +61,14 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 ```
 https://8bitcat.github.io/build-a-waterpark/
 ```
+
+**What's New**
+```
+• Tutto il parco è ridisegnato: scivoli più tondi, ospiti più vivaci e acqua più bella.
+• Una nuova isola di neve da aprire.
+• Sposta uno scivolo finito e annulla l'ultima costruzione.
+• Scopri che cosa manca ai tuoi ospiti. I parchi più belli attirano ospiti VIP.
+• Novità da costruire: lettino, nave pirata, vulcano e arcobaleno.
+• Colleziona distintivi e scatta una foto al tuo parco.
+• Discese più fluide e avvio più veloce.
+```

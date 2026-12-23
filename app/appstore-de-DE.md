@@ -61,3 +61,14 @@ https://8bitcat.github.io/build-a-waterpark/spel/support.html
 ```
 https://8bitcat.github.io/build-a-waterpark/
 ```
+
+**What's New**
+```
+• Der ganze Park ist neu gezeichnet: rundere Rutschen, lebendigere Gäste und schöneres Wasser.
+• Eine neue Schneeinsel zum Freischalten.
+• Verschiebe eine fertige Rutsche und mach den letzten Bau rückgängig.
+• Sieh, was deinen Gästen fehlt. Die schönsten Parks locken VIP-Gäste an.
+• Neu zum Bauen: Sonnenliege, Piratenschiff, Vulkan und Regenbogen.
+• Sammle Abzeichen und mach ein Foto von deinem Park.
+• Sanftere Fahrten und schnellerer Start.
+```
