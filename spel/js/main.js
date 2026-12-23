@@ -33,9 +33,9 @@ class Spel {
     let f = performance.now(), t0 = 0, sp = 0, seg = 0; const varv = (nu) => {
       requestAnimationFrame(varv); if (this.nollad) return; if (!this.startad) { this.startad = 1; if (!LOW && nu > 12000 && bytStil('low')) stat('stil_sankt', { start: Math.round(nu / 1000) }); } const dt = Math.min(.1, (nu - f) / 1000); f = nu; t0 += dt; this.tid = t0; seg += ((dt > .026 ? 1 : 0) - seg) * .01; if (seg > .6 && this.varld.kval !== 0) { this.varld.sank(); seg = 0; } else if (seg > .7 && !LOW && !this.trott) { this.trott = 1; if (bytStil('low')) stat('stil_sankt', {}); }
       if (!this.pausad) this.sim.steg(dt * (this.akt.pa ? .6 : 1)); this.akt.steg?.(dt, t0); this.varld.rita(this.pausad ? 0 : dt, t0, this.akt.pa ? null : undefined); this.ui.uppdatera(dt); this.ui.ritaLappar(dt, this.varld); this.guide?.stall(); if ((this.zt = (this.zt || 0) + dt) > 2.2) { this.zt = 0; this.zz(); } if ((sp += dt) > 6) { sp = 0; this.spara(); this.kollaSolprov(); }
-    }; requestAnimationFrame(varv);
+    };
     const vack = () => { vackLjud(); }; addEventListener('pointerdown', vack); addEventListener('touchend', vack);
-    document.getElementById('tona').classList.add('bort'); startaUppdatering(); setTimeout(() => (this.ny ? this.startaGuide() : this.valkommen()), 350);
+    startaUppdatering(); this.varld.forbered().then(() => { f = performance.now(); requestAnimationFrame(varv); document.getElementById('tona').classList.add('bort'); setTimeout(() => (this.ny ? this.startaGuide() : this.valkommen()), 350); });
   }
   mitten() { const l = [...this.sim.S.kanor.map((k) => ({ x: k.b.pool.x + 2, z: k.b.pool.z + 2 })), ...this.sim.S.saker]; return l.length ? { x: l.reduce((a, o) => a + o.x, 0) / l.length, z: l.reduce((a, o) => a + o.z, 0) / l.length } : { x: 18, z: 34 }; }
   spara() { if (this.nollad) return; const S = this.sim.S; S.t = Date.now(); minne.spara(SPARFIL, { ...S, golv: S.golv, saker: S.saker.map(renSak), kanor: [...S.kanor, ...(this.sim.lyft ? [this.sim.lyft] : [])].map(renKana) }); }

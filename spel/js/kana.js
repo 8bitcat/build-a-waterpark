@@ -1,6 +1,7 @@
 // En rutschkana: från fingrets streck till en mjuk 3D-bana med riktig fart. Ren matematik, ingen grafik.
 import { KANOR, HOJD, BITAR } from './data.js';
 const G = 9.8, FRIKTION = 0.055, STEG = 0.5, SLUT = 0.42;
+let RUND = null; export const provRund = (r) => { RUND = r; };
 export const POOL = { w: 4, d: 4 };
 
 // strecket: jämna punkter + två varv Chaikin, så att fingrets darr försvinner men svängarna finns kvar
@@ -25,6 +26,24 @@ function jamna(q) {
   }
   return ut;
 }
+// minsta kurvradie: i tvärare svängar viker sig innerväggen in i åkbanan och täcker kameran. Början och slutet ligger still
+// (tornet och poolen), bara de tvära punkterna mjukas ut
+export function runda(q, r) {
+  let rort = false;
+  for (let v = 0; v < 90; v++) {
+    const n = q.length - 1, w = new Uint8Array(n + 1); let nagon = false;
+    for (let i = 4; i < n - 4; i++) { const a = q[i - 1], b = q[i], c = q[i + 1]; let d = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); if (d > STEG / r) { nagon = true; for (let j = Math.max(3, i - 3); j <= Math.min(n - 3, i + 3); j++) w[j] = 1; } }
+    if (!nagon) break;
+    rort = true; q = glesa(q.map((b, i) => (w[i] ? [(q[i - 1][0] + 2 * b[0] + q[i + 1][0]) / 4, (q[i - 1][1] + 2 * b[1] + q[i + 1][1]) / 4] : b)));
+  }
+  return rort ? jamna(q) : q;
+}
+// lika långt mellan alla punkter (ungefär STEG), och slutpunkten ligger kvar
+function glesa(q) {
+  const L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+  const T = L[L.length - 1], n = Math.max(1, Math.round(T / STEG)), ut = []; for (let i = 0, j = 1; i <= n; i++) { const s = T * i / n; while (j < L.length - 1 && L[j] < s) j++; const f = (s - L[j - 1]) / (L[j] - L[j - 1] || 1), a = q[j - 1], b = q[j]; ut.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); }
+  return ut;
+}
 const profil = {
   jamn: (t) => 0.8 * t + 0.2 * t * t * (3 - 2 * t),
   stup: (t) => 1 - Math.pow(1 - t, 2.1),
@@ -33,7 +52,7 @@ const profil = {
 
 // → { p:[{x,y,z,s,v,tid,k}], langd, fart, kittel, kul, svangar, pool:{x,z}, h, fel }
 export function rakna(typ, h, streck, bitar) {
-  const K = KANOR[typ], q = jamna(mjuka(streck)), n = q.length - 1;
+  const K = KANOR[typ], q = runda(jamna(mjuka(streck)), RUND ?? K.r * 1.6), n = q.length - 1;
   if (n < 5) return { fel: 'kort', p: [], langd: n * STEG, h };
   const L = n * STEG, f = profil[K.profil || 'jamn'], p = [];
   let v2 = 3, tid = 0, fart = 0, sidG = 0, brant = 0, svang = 0, svangar = 0, riktning = 0, fast = false, luft = 0;

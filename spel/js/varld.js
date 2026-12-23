@@ -29,7 +29,7 @@ export class Varld {
   constructor(duk, sim) {
     this.sim = this.egen = sim; this.duk = duk; this.vinter = !!sim.S.o; if (this.vinter) VATTEN.hav.color.set(LOW ? 0x3f9cc4 : 0x3a93bd);
     const r = this.r = new T.WebGLRenderer({ canvas: duk, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = .92; r.outputColorSpace = T.SRGBColorSpace;
+    r.debug.checkShaderErrors = false; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = .92; r.outputColorSpace = T.SRGBColorSpace;
     const s = this.scen = new T.Scene(); s.background = new T.Color(this.vinter ? 0xc6e4f4 : 0x9fe0f7); s.fog = new T.Fog(s.background, 70, 170);
     this.kam = new T.PerspectiveCamera(34, 1, .15, 400); this.mal = V(18, 0, 36); this.avst = 30; this.gir = 0; this.lut = .92; this.till = null; this.fri = true;
     this.himmel = new T.HemisphereLight(this.vinter ? 0xf6f4f4 : 0xe4f6ff, this.vinter ? 0xc8d3e0 : 0xd9b98a, this.vinter ? 1.95 : 1.75); s.add(this.himmel);
@@ -168,6 +168,8 @@ export class Varld {
   // panelen längst ner täcker en bit av parken: flytta upp bilden lika mycket
   skiftaVy(dt) { const h = this.fri ? (document.querySelector('#lage .panel')?.offsetHeight || document.querySelector('#ark.lag .ark')?.offsetHeight || 0) / 2 : 0; this.sk = (this.sk || 0) + (h - (this.sk || 0)) * Math.min(1, dt * 8); const w = innerWidth, H = innerHeight; if (this.sk > 1) this.kam.setViewOffset(w, H, 0, this.sk, w, H); else if (this.kam.view) this.kam.clearViewOffset(); }
   // ---------- varje bild ----------
+  // alla skuggprogram byggs samtidigt bakom startskärmen i stället för ett i taget i första bilden. Högst 6 s, sedan startar spelet ändå
+  forbered() { let p; try { p = this.r.compileAsync(this.scen, this.kam); } catch { p = null; } return Promise.race([Promise.resolve(p).catch(() => {}), new Promise((k) => setTimeout(k, 6000))]); }
   rita(dt, t, akt) {
     TID.value = t; const k = this.kam; this.skiftaVy(dt);
     this.stegRullar(dt); this.stegResa(dt); if (this.till && this.fri) { const u = 1 - Math.exp(-dt * 5); this.mal.x += (this.till.x - this.mal.x) * u; this.mal.z += (this.till.z - this.mal.z) * u; this.avst += (this.till.avst - this.avst) * u; if (Math.hypot(this.till.x - this.mal.x, this.till.z - this.mal.z) < .05 && Math.abs(this.till.avst - this.avst) < .1) this.till = null; }

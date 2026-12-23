@@ -76,10 +76,28 @@ export class Aktur {
   // reprisen: de sista metrarna från sidan, med åkaren i ringen
   repris() {
     this.fas = 'repris'; this.rt = 0; const P = this.b.p, e = P[P.length - 1], p = this.b.pool, c = new T.Vector3(p.x + 2, .3, p.z + 2), dx = c.x - e.x, dz = c.z - e.z, l = Math.hypot(dx, dz) || 1, v = this.v; this.rT = Math.max(0, e.tid - 1.7); this.rs = e.tid - this.rT; this.gubbe.visible = false; if (this.im) this.im.visible = false; if (this.spoke) this.spoke.visible = false; if (this.ank) this.ank.visible = false;
-    // välj den sida där inget står i vägen
-    const ray = new T.Raycaster(), nat = []; for (const { g } of v.nat.values()) nat.push(g); const pt = (s) => this.punkt(Math.max(0, this.b.langd - s), 0, .5).p, mal = [c.clone().setY(.7), pt(.5), pt(2.5), pt(4), pt(6), pt(8)]; for (const s of [-1, 1]) mal.push(new T.Vector3(c.x - dz / l * s * .5, .8, c.z + dx / l * s * .5), new T.Vector3(c.x - dz / l * s * 1.1, .8, c.z + dx / l * s * 1.1));
-    let b = null, bp = 1e9; for (const [y, R] of [[4.4, 8], [6.2, 8], [8.5, 6.5]]) for (let i = 0; i < 12; i++) { const a = Math.atan2(dz, dx) + (i + .5) / 12 * 6.283, k = new T.Vector3(c.x + Math.cos(a) * R, y, c.z + Math.sin(a) * R); let n = y * .12 + Math.abs(Math.cos((i + .5) / 12 * 6.283 - .6)) * .5; mal.forEach((m, j) => { const r = k.clone().sub(m), d = r.length(); ray.set(m, r.normalize()); ray.near = .6; ray.far = d + .8; if (ray.intersectObjects(nat, true).length) n += j < 2 || j > 5 ? 2 : 1; }); if (n < bp) { bp = n; b = k; } }
-    this.rk = b; this.rc = c; v.kam.fov = 56; v.kam.updateProjectionMatrix(); this.rg = { id: 3, fro: .137, sort: 'ton', skala: 1, typ: 0, stil: { hud: 0xe8b088, har: 0xd2502a, byxa: 0x2f9bff, kropp: 0xe8b088, lang: 0 } }; this.rp = 0; this.sag('repris');
+    // välj den plats där inget står i vägen: parken runt poolen läggs i ett grovt rutnät (.3 m), sedan följs siktlinjerna i det
+    const nat = this.rutnat(c), pt = (s) => this.punkt(Math.max(0, this.b.langd - s), 0, .5).p, sx = -dz / l, sz = dx / l, mal = [[c.clone().setY(.7), 4], [c.clone().setY(1.1), 3], [pt(.5), 2], [pt(2.5), 1.5], [pt(4), 1], [pt(6), .7], [pt(8), .5]]; for (const s of [-1, -.5, .5, 1]) mal.push([new T.Vector3(c.x + sx * s, .7, c.z + sz * s), 1.5]);
+    let b = null, bp = 1e9; const bas = Math.atan2(dz, dx); for (const [y, R] of [[4.4, 8], [6.2, 8], [8, 7], [9.5, 5]]) for (let i = 0; i < 24; i++) { const v = (i + .5) / 24 * 6.283, k = new T.Vector3(c.x + Math.cos(bas + v) * R, y, c.z + Math.sin(bas + v) * R); let n = y * .12 + Math.abs(Math.cos(v - .6)) * .5; for (const [m, vikt] of mal) if (nat(m, k)) n += vikt; if (n < bp) { bp = n; b = k; } }
+    this.rk = b; this.rbp = bp; this.rc = c; v.kam.fov = 56; v.kam.updateProjectionMatrix(); this.rg = { id: 3, fro: .137, sort: 'ton', skala: 1, typ: 0, stil: { hud: 0xe8b088, har: 0xd2502a, byxa: 0x2f9bff, kropp: 0xe8b088, lang: 0 } }; this.rp = 0; this.sag('repris');
+  }
+  // (a, b) → sant om något skymmer sikten mellan punkterna, den sista delen bakom kameran räknas med
+  rutnat(c) {
+    const C = .3, N = 72, H = 38, X = c.x - N * C / 2, Z = c.z - N * C / 2, g = new Uint8Array(N * N * H), M = new T.Matrix4(), I = new T.Matrix4(), K = new T.Sphere(), rad = N * C * .5;
+    const satt = (x, y, z) => { const i = (x - X) / C | 0, j = y / C | 0, k = (z - Z) / C | 0; if (x > X && z > Z && y > 0 && i < N && k < N && j < H) g[(j * N + k) * N + i] = 1; };
+    for (const { g: grupp } of this.v.nat.values()) grupp.traverse((o) => {
+      if (!o.isMesh || !o.visible || !o.geometry.attributes.position) return; const G = o.geometry, p = G.attributes.position, ix = G.index; if (!G.boundingSphere) G.computeBoundingSphere(); o.updateWorldMatrix(true, false);
+      for (let q = 0; q < (o.isInstancedMesh ? o.count : 1); q++) {
+        M.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(q, I); M.multiply(I); } K.copy(G.boundingSphere).applyMatrix4(M); if (Math.hypot(K.center.x - c.x, K.center.z - c.z) > K.radius + rad) continue;
+        const e = M.elements, n = ix ? ix.count : p.count, V = new Float32Array(9);
+        for (let i = 0; i < n; i += 3) {
+          for (let j = 0; j < 3; j++) { const w = ix ? ix.getX(i + j) : i + j, x = p.getX(w), y = p.getY(w), z = p.getZ(w); V[j * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; V[j * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; V[j * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+          if (Math.abs(V[0] - c.x) > rad + 3 || Math.abs(V[2] - c.z) > rad + 3) continue;
+          for (let j = 0; j < 3; j++) { const a = j * 3, b = (j + 1) % 3 * 3, x = V[b] - V[a], y = V[b + 1] - V[a + 1], z = V[b + 2] - V[a + 2], m = Math.min(60, Math.ceil(Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) / C)) || 1; for (let r = 0; r < m; r++) satt(V[a] + x * r / m, V[a + 1] + y * r / m, V[a + 2] + z * r / m); }
+        }
+      }
+    });
+    return (a, b) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, y, z); for (let d = .8; d < l + .8; d += .22) { const f = d / l, i = (a.x + x * f - X) / C | 0, j = (a.y + y * f) / C | 0, k = (a.z + z * f - Z) / C | 0; if (i >= 0 && k >= 0 && j >= 0 && i < N && k < N && j < H && g[(j * N + k) * N + i]) return true; } return false; };
   }
   stegRepris(dt, tid) {
     this.rt += dt; const v = this.v, t = this.rt * .8, P = this.b.p, e = P[P.length - 1]; let x, y, z, o = {};
