@@ -57,3 +57,6 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - App Store-filmen (p1) och PPO-testet (p5) väntar tills Apple har godkänt 1.0.
 
 - 23 dec: Hela spelet omritat enligt OMRITNING.md i spelets egen 3D-stil, allt i kod. Före/efter: https://kingensdator.taildec823.ts.net/rapport/build-a-waterpark-omritning/ . Markens ytor målas av `tools/ytor.cjs` och följer med som bilder, så att starten går fort. Ankmaskoten är gul i stället för rosa. Går ut i TestFlight 1.0 (5) med rapport 2, eftersom 1.0 (3) ligger hos App Review. Nya butiksbilder och appikon tas med i nästa App Store-version.
+- 23 dec, bygge 6: när jag filmade bygge 5 hittade jag tre fel och rättade dem. Kanor får en minsta kurvradie (1,6 × rännans radie), eftersom innerväggen annars täcker kameran. Kanor som redan är mjuka ändras inte.
+- Reprisens kamera väljs i ett rutnät i stället för med strålar (0,9–1,7 s blev 13–45 ms). Skuggprogrammen byggs samtidigt bakom startskärmen, med högst 6 s väntan.
+- Bygge 5 ligger kvar i TestFlight, men bygge 6 är det Carl ska spela.
