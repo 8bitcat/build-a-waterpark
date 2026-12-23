@@ -43,3 +43,15 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - 22 dec, bygge 4: p3 klar (regnbågskanan provåks en gång på nivå 4, sedan visas Hela parken).
 - 22 dec, bygge 4: s6 klar (snöön: 250 000 mynt när hela första ön är köpt, egen park med granar, pingviner, snöfall och ånga, den ö man inte är på tjänar halva takten, målen räknar båda öarna).
 - 22 dec: p1 (App Store-film) väntar till version 1.0.1, eftersom 1.0 är inskickad och inte rörs. p5 (test av butikssidan) väntar tills appen är ute och har runt 1 000 visningar.
+
+## Rapport 2 (natten till 23 dec) – allt byggt till 1.0 (5)
+- Kanor går att flytta gratis. Kanan sparas även mitt i en flytt, så den kan inte försvinna.
+- Ångra i 8 sekunder med hela priset tillbaka. Inte i guiden och inte när bygget gav dagens belöning.
+- Gästräknaren öppnar «Dina gäster» med behov, skräp, betyg och dricks (upp till 20 % av betyget).
+- 92 gäster är taket. Drar parken fler blir upp till 40 % VIP med krona, som betalar tre gånger så mycket.
+- Marken kostar 1 800, 5 000, 24 000 och 90 000 (var 2 500, 8 000, 38 000 och 140 000). Snöön 180 000 (var 250 000).
+- Märken: tio stycken i tre steg, 5, 10 och 20 pärlor.
+- Nya saker: solsäng (nivå 11), piratskepp (nivå 12), vulkan (nivå 14) och regnbåge (90 pärlor).
+- Solskenspasset går att prova gratis i 10 minuter, en gång. Startpaketet visas på nivå 4 eller vid andra besöket. Inga köppriser ändrade.
+- Alla ikoner, appikonen och loggan är ritade ur de mjuka modellerna. Ikonerna är desamma även när spelaren väljer Kantig.
+- App Store-filmen (p1) och PPO-testet (p5) väntar tills Apple har godkänt 1.0.

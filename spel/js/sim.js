@@ -1,5 +1,5 @@
 // Parkens motor: rutnätet, gästerna, köerna, pengarna och uppdragen. Känner inte till grafiken (körs även i Node).
-import { SNO, KARTA, ENTRE, GOLV, MARK, KANOR, SAKER, PERSONAL, UPPG, nivaData, ANKOR, TRIVS, BORTA, HOJD, dagensKana, dagensOk } from './data.js';
+import { MARKEN, MARKPARLOR, BEHOV, SNO, KARTA, ENTRE, GOLV, MARK, KANOR, SAKER, PERSONAL, UPPG, nivaData, ANKOR, TRIVS, BORTA, HOJD, dagensKana, dagensOk } from './data.js';
 import { rakna, kanpris, bitPris, POOL } from './kana.js';
 
 const W = KARTA.w, D = KARTA.d, I = (x, z) => z * W + x, slump = Math.random, mellan = (a, b) => a + slump() * (b - a);
@@ -57,7 +57,9 @@ export class Sim {
     for (const s of this.S.saker) { const d = SAKER[s.typ]; a += (d.drag || 0) * (1 + 0.15 * ((s.n || 1) - 1)); f += d.fint || 0; }
     for (const k of this.S.kanor) a += (4 + k.b.kul * 1.35) * (1 + 0.12 * ((k.n || 1) - 1));
     this.fint = Math.round(f); this.drag = a + 1.2 * Math.pow(f, 0.6);
-    this.tackning = Math.min(92, (3 + this.drag * 0.72) * (1 + 0.08 * (this.S.personal.maskot || 0)) * (1 + Math.min(.3, (this.S.stam || 0) * .01)));
+    const dragning = (3 + this.drag * 0.72) * (1 + 0.08 * (this.S.personal.maskot || 0)) * (1 + Math.min(.3, (this.S.stam || 0) * .01)); this.tackning = Math.min(92, dragning);
+    // parken rymmer 92 gäster. Drar den fler än så blir en del av dem VIP-gäster, som betalar tre gånger så mycket
+    this.vip = Math.max(0, Math.min(.4, (1 - 92 / Math.max(92, dragning)) * .8));
   }
   mark(x, z, steg = this.S.mark) { const m = MARK[steg]; return x >= m[0] && z >= m[1] && x < m[2] && z < m[3]; }
   matt(s) { const d = SAKER[s.typ], u = (s.r || 0) % 2; return { w: u ? d.d : d.w, d: u ? d.w : d.d }; }
@@ -149,6 +151,17 @@ export class Sim {
     if (this.S.dagens !== dag && dagensOk(m, { ...b, h: k.h })) { this.S.dagens = dag; this.S.dagenskanor++; this.h('dagens', { o }); }
     return o;
   }
+  // ---------- flytta en hel kana: den lyfts ur parken, provas på nya platsen och ställs ner igen ----------
+  lyftKana(o) { this.lyft = o; this.S.kanor.splice(this.S.kanor.indexOf(o), 1); this.andrat(o.id); }
+  flyttad(o, dx, dz) { const k = { ...o, x: o.x + dx, z: o.z + dz, streck: o.streck.map(([a, b]) => [a + dx, b + dz]) }; return { k, b: rakna(k.typ, k.h, k.streck, k.bitar) }; }
+  stallKana(dx, dz) { const o = this.lyft; if (!o) return false; if (dx || dz) { const { k, b } = this.flyttad(o, dx, dz); if (this.provaKana(k, b)) return false; o.x = k.x; o.z = k.z; o.streck = k.streck.map(([a, c]) => [+a.toFixed(2), +c.toFixed(2)]); } o.kon = []; this.lyft = null; this.S.kanor.push(o); this.andrat(); this.h('byggt', { o, flytt: 1 }); return true; }
+  // ångra det senaste bygget: allt tillbaka
+  angra(o) { const l = o.streck ? this.S.kanor : this.S.saker, i = l.indexOf(o); if (i < 0) return false; const p = o.streck ? { mynt: o.pris } : this.kostnad(o.typ); this.S.mynt += p.mynt || 0; this.S.parlor += p.parlor || 0; l.splice(i, 1); this.andrat(o.id); this.h('rivet', { o }); return true; }
+  // ---------- vad gästerna behöver: platser mot hur många som är här ----------
+  behov() { return Object.keys(BEHOV).map((b) => { const p = this.S.saker.filter((s) => s.nas && SAKER[s.typ].slag === b).reduce((s, o) => s + this.plats(o), 0), v = Math.max(1, Math.ceil(this.gaster.length / BEHOV[b])); return { b, p, v, ok: p >= v }; }); }
+  // ---------- märkena ----------
+  marken() { const h = this.S.mark2 ||= {}; return MARKEN.map(([typ, ...s]) => { const n = h[typ] || 0, a = s[Math.min(2, n)], v = this.varde2(typ, a); return { typ, n, a, v: Math.min(a, v), full: n > 2, klar: n < 3 && v >= a, parlor: MARKPARLOR[Math.min(2, n)] }; }); }
+  taMarke(typ) { const m = this.marken().find((q) => q.typ === typ); if (!m?.klar) return 0; this.S.mark2[typ] = m.n + 1; this.S.parlor += m.parlor; return m.parlor; }
   varde(o) { return Math.round((o.streck ? o.pris : SAKER[o.typ].pris || 0) * 0.6); }
   riv(o) {
     this.S.mynt += this.varde(o); if (SAKER[o.typ]?.parlor) this.S.parlor += SAKER[o.typ].parlor;
@@ -173,8 +186,11 @@ export class Sim {
   andratGolv() { for (const g of this.gaster) if (['ga', 'ko', 'hem', 'fri', 'vanta'].includes(g.fas)) { const cx = Math.floor(g.x), cz = Math.floor(g.z); if (cz < D && !this.golv[I(cx, cz)]) { const n = this.narmasteFria(g.x, g.z, 9) || ENTRE; g.x = n.x + .5; g.z = n.z + .5; } const o = this.obj.get(g.mal); if (o && !o.nas) this.lamna(g); } this.skrap = this.skrap.filter((s) => this.golv[I(Math.floor(s.x), Math.floor(s.z))]); }
   lamna(g) { const o = this.obj.get(g.mal); if (o) { if (o.kon) o.kon = o.kon.filter((x) => x !== g); if (g.fas === 'inne' && o.inne > 0) o.inne--; } if (g.fas !== 'ga' && g.fas !== 'ko' && g.fas !== 'fri') { const n = this.narmasteFria(g.x, g.z); if (n) { g.x = n.x + .5; g.z = n.z + .5; } } g.y = 0; g.mal = 0; g.fas = g.kvar > 0 ? 'fri' : 'hem'; g.tid = 0.2; }
   // ---------- pengar ----------
-  get mult() { return (this.S.kop.solpass ? 2 : 1) * (1 + 0.06 * (this.S.personal.badvakt || 0)); }
-  tjana(b, x, y, z, o) { b = Math.max(1, Math.round(b * this.mult)); this.S.mynt += b; this.S.tjanat += b; this.taktSum += b; if (o) o.tj = (o.tj || 0) + b; this.h('mynt', { b, x, y, z }); }
+  get solprov() { return !this.S.kop.solpass && (this.S.solprov || 0) > Date.now(); }
+  // nöjda gäster lämnar dricks: från betyg 3 upp till +20 % vid 5,0
+  get dricks() { return Math.max(0, Math.min(.2, ((this.S.betyg || 0) - 3) * .1)); }
+  get mult() { return (this.S.kop.solpass || this.solprov ? 2 : 1) * (1 + 0.06 * (this.S.personal.badvakt || 0)) * (1 + this.dricks); }
+  tjana(b, x, y, z, o, g) { b = Math.max(1, Math.round(b * this.mult * (g?.vip ? 3 : 1))); if (this.solprov) this.S.provmynt = (this.S.provmynt || 0) + b / 2; this.S.mynt += b; this.S.tjanat += b; this.taktSum += b; if (o) o.tj = (o.tj || 0) + b; this.h('mynt', { b, x, y, z, vip: g?.vip }); }
   akpris(k) { return (2 + k.b.kul * 0.85) * Math.pow(KANOR[k.typ].meter / 5, 0.62) * (1 + UPPG.intakt * ((k.n || 1) - 1)); }
   borta(ms) { const max = BORTA.timmar * (this.S.kop.solpass ? 2 : 1) * 3600; const s = Math.min(max, ms / 1000); return { s, max, mynt: s < 120 ? 0 : Math.round(s * this.taktAlla * BORTA.andel) }; }
   // ---------- uppdragen ----------
@@ -211,7 +227,7 @@ export class Sim {
     const r = slump(), kan = this.S.kanor, snitt = kan.length ? kan.reduce((s, k) => s + k.b.kittel, 0) / kan.length : 2;
     const pTon = Math.min(.45, .1 + snitt * .05), sort = r < pTon ? 'ton' : r < pTon + .33 ? 'barn' : 'familj';
     const g = { id: this.nid++, sort, x: ENTRE.x + mellan(-.3, 1.3), z: D + 1.6, y: 0, vx: 0, vz: -1, rikt: Math.PI, fas: 'in', tid: 0, mal: 0, humor: 62, hunger: mellan(0, 45), kiss: mellan(0, 45), trott: 0, kvar: 4 + (slump() * 4 | 0), gjort: {}, smak: SORT[sort].smak + mellan(-.8, .8), skala: SORT[sort].skala * mellan(.95, 1.05), fart: mellan(1.5, 2.1) * (sort === 'barn' ? 1.1 : 1), fro: slump(), ox: mellan(-.28, .28), oz: mellan(-.28, .28) };
-    this.gaster.push(g); return g;
+    if (this.vip && slump() < this.vip) { g.vip = 1; this.h('vip', { g }); } this.gaster.push(g); return g;
   }
   valj(g) {
     const L = []; let behov = null;
@@ -283,7 +299,7 @@ export class Sim {
         const fram = this.stega(g, a.x + (b.x - a.x) * u + d, a.z + (b.z - a.z) * u, dt); g.framme = fram && n === 0; if (fram) g.rikt = n ? g.rikt : Math.PI; g.humor -= dt * .05; break;
       }
       case 'klattra': { if (!o) { this.lamna(g); break; } const t = Math.min(1, g.tid / g.langd), v = t * Math.PI * 2 * (o.h / 3.2) + Math.PI * .75, r = .98; g.y = t * o.h; g.x = o.x + 1 + Math.cos(v) * r; g.z = o.z + 1 + Math.sin(v) * r; g.rikt = -v; g.gar = 1; if (t >= 1) { g.fas = 'aker'; g.tid = 0; this.h('start', { g, o }); } break; }
-      case 'aker': if (!o) { this.lamna(g); break; } if (g.tid >= o.b.tid) { const e = o.b.p[o.b.p.length - 1]; g.x = e.x; g.z = e.z; g.y = -.1; g.fas = 'simmar'; g.tid = 0; g.fx = e.x; g.fz = e.z; const passar = 1 - Math.abs(o.b.kittel - g.smak) / 5; g.humor += 4 + 12 * Math.max(-.6, passar) + o.b.kul * .5; g.gjort[o.id] = (g.gjort[o.id] || 0) + 1; g.kvar--; this.tjana(this.akpris(o), e.x, 1.5, e.z, o); this.h('plask', { x: e.x + (o.b.pool.x + 2 - e.x) * .5, z: e.z + (o.b.pool.z + 2 - e.z) * .5, g, o, passar }); } break;
+      case 'aker': if (!o) { this.lamna(g); break; } if (g.tid >= o.b.tid) { const e = o.b.p[o.b.p.length - 1]; g.x = e.x; g.z = e.z; g.y = -.1; g.fas = 'simmar'; g.tid = 0; g.fx = e.x; g.fz = e.z; const passar = 1 - Math.abs(o.b.kittel - g.smak) / 5; g.humor += 4 + 12 * Math.max(-.6, passar) + o.b.kul * .5; g.gjort[o.id] = (g.gjort[o.id] || 0) + 1; g.kvar--; this.tjana(this.akpris(o), e.x, 1.5, e.z, o, g); this.h('plask', { x: e.x + (o.b.pool.x + 2 - e.x) * .5, z: e.z + (o.b.pool.z + 2 - e.z) * .5, g, o, passar }); } break;
       case 'simmar': { if (!o) { this.lamna(g); break; } const p = o.b.pool, mx = p.x + 2, mz = p.z + 2, u = o.ut, t = g.tid / 2.2, a = Math.min(1, t * 2), b = Math.max(0, t * 2 - 1); g.x = g.fx + (mx - g.fx) * a + (u.x + .5 - mx) * b; g.z = g.fz + (mz - g.fz) * a + (u.z + .5 - mz) * b; g.rikt = Math.atan2(u.x + .5 - mx, u.z + .5 - mz); g.y = b > .75 ? 0 : -.35; if (t >= 1) { g.y = 0; g.x = u.x + .5; g.z = u.z + .5; g.mal = 0; g.fas = 'fri'; g.tid = .3; g.blot = 5; } break; }
       case 'inne': {
         if (!o) { this.lamna(g); break; } const d = SAKER[o.typ];
@@ -295,7 +311,7 @@ export class Sim {
     }
   }
   gaIn(g, o) { o.inne = (o.inne || 0) + 1; g.fas = 'inne'; g.tid = 0; g.lt = mellan(.8, 1.25); g.px = slump(); g.pz = slump(); o.nr = ((o.nr || 0) + 1) % 64; g.nr = o.nr; }
-  betala(g, o) { const d = SAKER[o.typ]; this.tjana(d.intakt * (d.slag === 'mat' && this.vader?.typ === 'hetta' ? 2 : 1) * (1 + UPPG.intakt * ((o.n || 1) - 1)), o.in.x + .5, 1.8, o.in.z + .5, o); g.gjort[o.id] = (g.gjort[o.id] || 0) + 1; if (d.slag === 'wc') g.kiss = 0; else if (d.slag === 'omkl') { g.bytt = 1; g.humor += 9; } else if (d.slag === 'mat') { g.hunger = 0; g.humor += 7; } else if (d.slag === 'vila') { g.trott = 0; g.humor += 7; g.kvar--; } else { g.humor += 7; g.kvar--; } if (d.slag === 'bad') { g.trott += 6; g.blot = 4; } }
+  betala(g, o) { const d = SAKER[o.typ]; this.tjana(d.intakt * (d.slag === 'mat' && this.vader?.typ === 'hetta' ? 2 : 1) * (1 + UPPG.intakt * ((o.n || 1) - 1)), o.in.x + .5, 1.8, o.in.z + .5, o, g); g.gjort[o.id] = (g.gjort[o.id] || 0) + 1; if (d.slag === 'wc') g.kiss = 0; else if (d.slag === 'omkl') { g.bytt = 1; g.humor += 9; } else if (d.slag === 'mat') { g.hunger = 0; g.humor += 7; } else if (d.slag === 'vila') { g.trott = 0; g.humor += 7; g.kvar--; } else { g.humor += 7; g.kvar--; } if (d.slag === 'bad') { g.trott += 6; g.blot = 4; } }
   // ---------- personalen ----------
   stegFolk(dt) {
     const vill = []; for (const t in PERSONAL) for (let i = 0; i < (this.S.personal[t] || 0); i++) vill.push(t);

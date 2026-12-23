@@ -2,7 +2,7 @@
 import { T, MAT, VATTEN, LOW } from './form.js';
 import { SAKER, ENTRE } from './data.js';
 const VARV = 420, KVALL = 300, blanda = (a, b, u) => a + (b - a) * u, mjuk = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
-const LJUS = { glass: 2.0, burgare: 2.1, juice: 2.0, butik: 2.1, bubbel: .7, fontan: .9, vagpool: .7, flod: .7 };
+const LJUS = { glass: 2.0, burgare: 2.1, juice: 2.0, butik: 2.1, bubbel: .7, piratskepp: 1.6, vulkan: 2.4, fontan: .9, vagpool: .7, flod: .7 };
 function sken() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); }
 export class Stamning {
   constructor(v) {

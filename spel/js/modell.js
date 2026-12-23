@@ -185,6 +185,40 @@ export const RITA = {
 };
 // Två likadana saker delar nät: parken startar fortare och tar mindre minne.
 const mallar = new Map();
+Object.assign(RITA, {
+  // solsäng med tak och gardiner: fyra kuddar, två och två
+  solsang(g, f) {
+    f.rundlada(TRA, 0, 0, 0, 2.9, .12, 2.9, .3); f.rundlada(VIT, 0, .12, 0, 2.3, .26, 2.3, .3); f.rundlada(0xfff3dc, 0, .36, 0, 2.15, .1, 2.15, .3); for (const x of [-.5, .5]) for (const z of [-.8, .8]) f.rundlada(x * z > 0 ? AQUA : KORALL, x, .44, z, .72, .16, .36, .12);
+    for (const x of [-1.3, 1.3]) for (const z of [-1.3, 1.3]) { f.cyl(TRAM, x, .1, z, .07, 2.4, .07, 8); f.klot(VIT, x, 1.5, z, .17, 1, .8, 2.6, .8); f.ring(GUL, x, 1.3, z, .12, .035); f.klot(VIT, x, .85, z, .15, 1, .9, 2.4, .9); }
+    f.lada(TRA, 0, 2.45, -1.3, 2.8, .1, .1); f.lada(TRA, 0, 2.45, 1.3, 2.8, .1, .1); f.lada(TRA, -1.3, 2.45, 0, .1, .1, 2.8); f.lada(TRA, 1.3, 2.45, 0, .1, .1, 2.8); for (let i = 0; i < 6; i++) f.lada(i % 2 ? VIT : AQUA, -1.25 + i * .5, 2.54, 0, .5, .09, 2.9);
+    for (let i = 0; i < 6; i++) for (const z of [-1.45, 1.45]) f.klot(i % 2 ? VIT : AQUA, -1.25 + i * .5, 2.5, z, .25, 1, 1, .8, .3);
+  },
+  // piratskeppet: strandat i en egen bassäng, med kana från däcket
+  piratskepp(g, f) {
+    sarg(f, 0, 0, 7.92, 5.92, .32, .38, 1.1); vatten(g, 7.2, 5.2, .24, VATTEN.pool, .74); stege(f, 3.55, 1.6, .34, -Math.PI / 2);
+    const M = 0x8f5632, L = 0xc98a52, skrov = new T.SphereGeometry(1, 26, 12, 0, 6.2832, Math.PI / 2, Math.PI / 2); f.lagg(skrov, (x, y) => [L, 0xb87a45, L, 0xb87a45, M, M][Math.min(5, Math.floor(-y * 6))], 0, 1.66, -.9, 0, 0, 0, 2.6, 1.55, 1.08); for (const y of [1.18, 1.42]) f.slang(0x7a4828, Array.from({ length: 25 }, (_, i) => { const a = i / 24 * 6.283, q = Math.sqrt(1 - ((1.66 - y) / 1.55) ** 2); return [Math.cos(a) * 2.63 * q, y, -.9 + Math.sin(a) * 1.11 * q]; }), .03, 5);
+    f.rundlada(GUL, 0, 1.6, -.9, 5.0, .12, 2.0, .6); f.rundlada(0xe2b27a, 0, 1.68, -.9, 4.7, .08, 1.7, .5);
+    f.rundlada(M, -1.95, 1.7, -.9, 1.1, .7, 1.75, .3); f.rundlada(0xe2b27a, -1.95, 2.4, -.9, 1.2, .1, 1.85, .3); for (const z of [-1.35, -.45]) { f.ring(GUL, -2.52, 2.05, z, .17, .05, 0, 12, 6, 1.571); f.klot(0x8fe6f7, -2.5, 2.05, z, .14, 1, .3, 1, 1); }
+    for (let i = 0; i < 8; i++) for (const z of [-1.76, -.04]) if (i < 6 || z < -1) { f.cyl(TRAM, -1.2 + i * .45, 1.74, z, .035, .42, .035, 6); } for (const z of [-1.76]) f.lada(TRAM, .38, 2.14, z, 3.3, .07, .08); f.lada(TRAM, -.1, 2.14, -.04, 2.3, .07, .08);
+    f.cyl(TRAM, .2, 1.7, -.9, .11, 4.0, .08, 8); f.strut(TRAM, V(-.95, 4.6, -.9), V(1.35, 4.6, -.9), .06, 6); f.strut(TRAM, V(-1.15, 2.95, -.9), V(1.55, 2.95, -.9), .06, 6);
+    for (let i = 0; i < 6; i++) { const u = i / 5, y = 3.0 + u * 1.5, b = 2.5 - u * .4; f.lagg(new T.BoxGeometry(b, .34, .1), i % 2 ? VIT : KORALL, .2, y + .06, -.72 + Math.sin(u * 3.14) * .3, .5 - u, 0, 0); } f.lagg(new T.ConeGeometry(.42, .3, 10), TRAM, .2, 5.0, -.9, Math.PI); f.ring(TRAM, .2, 5.2, -.9, .36, .05);
+    f.lada(0x2a2f48, .62, 5.42, -.9, .8, .46, .04); f.klot(VIT, .6, 5.68, -.86, .12, 1, 1, 1, .4); f.lada(VIT, .6, 5.5, -.87, .32, .05, .04, 0, 0, .5); f.lada(VIT, .6, 5.5, -.87, .32, .05, .04, 0, 0, -.5);
+    f.strut(L, V(2.3, 1.7, -.9), V(3.5, 2.5, -.9), .1, 7); f.klot(GUL, 3.6, 2.58, -.9, .2, 1);
+    // kanan ner från däcket
+    for (let i = 0; i < 9; i++) { const u = i / 9, u2 = (i + 1) / 9, y = (a) => 1.72 - 1.5 * a * a * (3 - 2 * a) - .02, x = (a) => 1.6 + a * 1.75, z = (a) => -.2 + a * 1.1; const a = V(x(u), y(u), z(u)), b = V(x(u2), y(u2), z(u2)); f.strut(AQUA, a, b, .26, 8); f.strut(0xbff2fb, a.clone().add(V(0, .12, 0)), b.clone().add(V(0, .12, 0)), .19, 8); const s = V(-.53, 0, .85).multiplyScalar(.26); for (const k of [-1, 1]) f.strut(GUL, a.clone().addScaledVector(s, k).add(V(0, .17, 0)), b.clone().addScaledVector(s, k).add(V(0, .17, 0)), .06, 6); }
+    for (const [x, z] of [[-.7, -.02], [.3, -.02]]) { f.strut(0x3a4058, V(x, 1.15, z - .1), V(x, 1.25, z + .5), .12, 8); f.ring(GUL, x, 1.25, z + .5, .12, .035, .2); } { const z = (y) => -.86 + 1.08 * .9 * Math.sqrt(1 - ((1.66 - y) / 1.55) ** 2), Y = [.35, .7, 1.05, 1.4, 1.68]; for (const y of Y) f.lada(TRA, -1.1, y, z(y), .56, .06, .1); for (const s of [-.24, .24]) f.slang(0xf3e3bd, Y.map((y) => [-1.1 + s, y + .03, z(y) + .04]), .028, 5); }
+    f.klot(GUL, -2.9, .42, 1.6, .3, 1, 1.25, .8, 1); f.klot(GUL, -2.65, .78, 1.6, .2, 1); f.ring(ROSA, 2.4, .32, 1.9, .36, .12); g.userData.spruta = [[-.7, 1.35, .6, 1.1]];
+  },
+  // vulkanen: rök och gnistor hela tiden
+  vulkan(g, f) {
+    f.rundlada(0xe9d8b4, 0, 0, 0, 2.95, .1, 2.95, .8); const sten = [0x6f5149, 0x7d5b50, 0x8a6558, 0x987162, 0xa57f6e], rq = (a, y) => (1.34 - y * .43) * (1 + .055 * Math.sin(a * 5 + y * 2) + .04 * Math.sin(a * 3 - y * 3)), kon = new T.CylinderGeometry(1, 1, 2.5, 28, 9, true), kp = kon.attributes.position;
+    for (let i = 0; i < kp.count; i++) { const y = kp.getY(i) + 1.25, a = Math.atan2(kp.getZ(i), kp.getX(i)), r = rq(a, y); kp.setXYZ(i, Math.cos(a) * r, y + .06, Math.sin(a) * r); } kon.computeVertexNormals(); f.lagg(new T.BufferGeometry().copy(kon), (x, y, z) => sten[Math.max(0, Math.min(4, Math.floor(y / .52 + .5 * Math.sin(Math.atan2(z, x) * 4))))]);
+    f.svarv(0xb38b78, 0, 2.5, 0, [[.285, -.03], [.33, .05], [.27, .1], [.2, .05]], 18); f.cyl(0xff7a3c, 0, 2.48, 0, .25, .07, .25, 16); f.klot(0xffc93c, .03, 2.54, .02, .15, 1, 1, .4, 1);
+    for (let i = 0; i < 5; i++) { const a0 = i * 1.257 + .3, l = [2.2, 1.35, 1.8, 1.2, 2.0][i], P = (u, o = 0) => { const y = 2.52 - u * l, a = a0 + .16 * Math.sin(u * 5 + i), r = rq(a, y) + .015 - o; return [Math.cos(a) * r, y + .06, Math.sin(a) * r]; }, n = 9, R_ = Array.from({ length: n }, (_, k) => P(k / (n - 1))); f.slang(0xff7a3c, R_, .095, 7); f.slang(0xffb23c, R_.slice(0, 7).map(([x, y, z]) => [x * 1.05, y + .015, z * 1.05]), .042, 6); const e = R_[n - 1]; f.klot(0xff7a3c, e[0], e[1], e[2], .15, 2, 1, .8, 1); }
+    for (let i = 0; i < 9; i++) { const a = i * .7 + .55, q = 1.3 + (i % 3) * .06; if (i % 3 === 2) f.klot(0x8a6558, Math.cos(a) * q, .14, Math.sin(a) * q, .13, 1, 1.2, .8, 1); else for (const [dx, r] of [[0, .19], [.17, .14]]) f.klot(i % 2 ? BLAD : BLADM, Math.cos(a) * q + dx, .2, Math.sin(a) * q, r, 2, 1, 1.05, 1); } g.userData.lava = 1;
+  },
+  himmelsbage(g, f) { const c = [0xff5a5f, 0xff9f43, 0xffd23f, 0x4fd07a, 0x3aa8ff, 0x9b6bff]; c.forEach((k, i) => f.lagg(new T.TorusGeometry(1.32 - i * .11, .062, 8, 26, Math.PI), k, 0, .2, 0, 0, 0, 0, 1, 1.35, 1.6)); for (const s of [-1, 1]) for (const [x, y, r] of [[0, .22, .34], [.26, .16, .24], [-.26, .15, .25], [.05, .42, .22]]) f.klot(VIT, s * 1.05 + x, y, .04, r, 2, 1, .85, 1); },
+});
 export function gorSak(o) {
   const n = o.n || 1, k = `${o.typ}:${n}:${o.typ === 'palm' ? (o.id || 0) % 15 : o.typ === 'blommor' ? (o.id || 0) % 6 : 0}`, m = mallar.get(k); if (m) { const g = new T.Group(); for (const c of m.children) { const x = new T.Mesh(c.geometry, c.material); x.position.copy(c.position); x.castShadow = c.castShadow; x.receiveShadow = c.receiveShadow; g.add(x); if (c === m.userData.nat) g.userData.nat = x; } if (m.userData.spruta) g.userData.spruta = m.userData.spruta; if (m.userData.bubblor) g.userData.bubblor = 1; return g; }
   const g = new T.Group(), f = new Form(), d = SAKER[o.typ]; f.ao = .66; RITA[o.typ](g, f, n, o.typ === 'palm' ? (o.id || 0) % 15 : o.typ === 'blommor' ? (o.id || 0) % 6 : o.id || 0); if (d.slag !== 'dekor' && n > 1) stjarnor(f, n, 0, d.hog + .5, 0); const q = f.nat(); g.add(q); g.userData.nat = q; if (!g.userData.vag) { const h = new T.Group(); h.userData = { ...g.userData, nat: q }; h.children = [...g.children]; mallar.set(k, h); } return g;

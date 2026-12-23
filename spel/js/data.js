@@ -3,11 +3,11 @@ export const KARTA = { w: 36, d: 44 };
 export const ENTRE = { x: 18, z: 43 };
 // markstegen: [x0, z0, x1, z1, pris]
 export const MARK = [
-  [8, 24, 28, 44, 0], [4, 20, 32, 44, 2500], [0, 16, 36, 44, 8000], [0, 8, 36, 44, 38000], [0, 0, 36, 44, 140000],
+  [8, 24, 28, 44, 0], [4, 20, 32, 44, 1800], [0, 16, 36, 44, 5000], [0, 8, 36, 44, 24000], [0, 0, 36, 44, 90000],
 ];
 
 // Snöön: öppnas när hela den första ön är köpt. Ön man inte är på tjänar halva sin takt.
-export const SNO = { pris: 250000, andel: .5 };
+export const SNO = { pris: 180000, andel: .5 };
 // Kantyper. meter = pris per meter, brant = brantaste lutning som håller, fart/kittel = faktorer, plats = åkare samtidigt
 export const KANOR = {
   oppen: { niva: 1, bas: 80, meter: 5, r: 0.62, brant: 0.95, drag: 0.022, kittel: 1.0, takt: 4.2, form: 'ranna', farg: 0 },
@@ -44,6 +44,8 @@ export const SAKER = {
   vagpool: { slag: 'bad', niva: 6, w: 8, d: 7, pris: 3800, intakt: 13, plats: 18, tid: 24, drag: 18, smak: 4, hog: 0.8 },
   hopptorn: { slag: 'bad', niva: 8, w: 5, d: 6, pris: 7500, intakt: 20, plats: 6, tid: 9, drag: 16, smak: 7, hog: 5 },
   flod: { slag: 'bad', niva: 10, w: 10, d: 8, pris: 16000, intakt: 26, plats: 16, tid: 30, drag: 28, smak: 2.5, hog: 0.8 },
+  solsang: { slag: 'vila', niva: 11, w: 3, d: 3, pris: 9000, intakt: 34, plats: 4, tid: 18, drag: 9, hog: 3 },
+  piratskepp: { slag: 'bad', niva: 12, w: 8, d: 6, pris: 34000, intakt: 40, plats: 14, tid: 22, drag: 34, smak: 3, hog: 6 },
   palm: { slag: 'dekor', niva: 1, w: 1, d: 1, pris: 25, fint: 2, hog: 3.4 },
   blommor: { slag: 'dekor', niva: 1, w: 1, d: 1, pris: 18, fint: 1.5, hog: 0.6 },
   fackla: { slag: 'dekor', niva: 2, w: 1, d: 1, pris: 45, fint: 2.5, hog: 1.8 },
@@ -52,6 +54,8 @@ export const SAKER = {
   fontan: { slag: 'dekor', niva: 5, w: 2, d: 2, pris: 480, fint: 10, hog: 2 },
   snacka: { slag: 'dekor', niva: 7, w: 2, d: 2, pris: 1100, fint: 15, hog: 1.8 },
   sandslott: { slag: 'dekor', niva: 9, w: 2, d: 2, pris: 2200, fint: 22, hog: 2 },
+  vulkan: { slag: 'dekor', niva: 14, w: 3, d: 3, pris: 26000, fint: 70, hog: 3.2 },
+  himmelsbage: { slag: 'dekor', niva: 1, w: 3, d: 1, parlor: 90, fint: 30, hog: 2.8 },
   guldflamingo: { slag: 'dekor', niva: 1, w: 1, d: 1, parlor: 120, fint: 40, hog: 2.2, guld: true },
 };
 // Marken man ritar själv. Gästerna går bara på det här. stig ritas ruta för ruta, ytorna dras ut som en fyrkant.
@@ -61,9 +65,9 @@ export const GOLV = {
 export const FLIKAR = [
   ['kana', Object.keys(KANOR)],
   ['golv', Object.keys(GOLV)],
-  ['bad', ['plaskdamm', 'barnpool', 'bubbel', 'vagpool', 'hopptorn', 'flod']],
-  ['service', ['toalett', 'glass', 'solstol', 'bord', 'skap', 'dusch', 'burgare', 'juice', 'butik']],
-  ['dekor', ['palm', 'blommor', 'fackla', 'surfbrador', 'flamingo', 'fontan', 'snacka', 'sandslott', 'guldflamingo']],
+  ['bad', ['plaskdamm', 'barnpool', 'bubbel', 'vagpool', 'hopptorn', 'flod', 'piratskepp']],
+  ['service', ['toalett', 'glass', 'solstol', 'solsang', 'bord', 'skap', 'dusch', 'burgare', 'juice', 'butik']],
+  ['dekor', ['palm', 'blommor', 'fackla', 'surfbrador', 'flamingo', 'fontan', 'snacka', 'sandslott', 'vulkan', 'himmelsbage', 'guldflamingo']],
 ];
 export const PERSONAL = {
   badvakt: { niva: 2, pris: 300, okning: 2.1, max: 5 },   // +6 % intäkt per badvakt, gästerna stannar längre
@@ -88,7 +92,7 @@ export const NIVAER = [
   n(9000, 15, ['kantyp:puckel', 1], ['ankor', 10], ['kittel', 8]),
   n(12000, 15, ['typ:flod', 1], ['mark', 3], ['tjanat', 180000]),
   n(16000, 18, ['kanor', 7], ['uppgraderat', 12], ['inne', 60]),
-  n(22000, 20, ['kantyp:ragnbage', 1], ['langd', 80], ['fint', 160]),
+  n(22000, 20, ['typ:piratskepp', 1], ['langd', 80], ['fint', 160]),
   n(30000, 25, ['mark', 4], ['ankor', 18], ['tjanat', 700000]),
 ];
 // efter sista nivån: guldsäsonger som växer
@@ -118,6 +122,12 @@ export function dagensFynd(dag, S) {
   const rena = l.filter(([k]) => !k.startsWith('anka-')), v = fro('fynd' + dag), q = rena.length && v % 3 ? rena : l; if (!q.length) return null; const [k, parlor] = q[(v >>> 4) % q.length]; return { k, parlor };
 }
 export const DAGLIGA = [['mynt', 200], ['mynt', 400], ['parlor', 8], ['mynt', 900], ['anka', 1], ['mynt', 2000], ['parlor', 30]];
+// Märkena: tre steg var, pärlor per steg. Räknas med samma värden som uppdragen.
+export const MARKEN = [['gaster', 200, 2000, 10000], ['egnaturer', 5, 25, 100], ['tjanat', 10000, 250000, 2000000], ['kanor', 3, 6, 10], ['fart', 30, 40, 50], ['langd', 40, 80, 120], ['ankor', 6, 12, 24], ['uppgraderat', 5, 20, 50], ['dagenskanor', 1, 7, 30], ['fint', 40, 120, 300]];
+export const MARKPARLOR = [5, 10, 20];
+// Så många gäster delar på en plats innan det blir trångt
+export const BEHOV = { wc: 14, mat: 11, vila: 15 };
+export const PROVTID = 6e5;
 export const BORTA = { andel: 0.3, timmar: 2 };
 
 // Dagens kana: samma mål för alla samma dag

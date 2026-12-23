@@ -14,10 +14,17 @@ export class Bygge {
   constructor(spel) { this.sp = spel; this.pa = null; const p = spel.varld.pa; p.ner = (q) => this.ner(q); p.dra = (q) => this.dra(q); p.slapp = (q) => this.slapp(q); p.avbryt = () => this.brutet(); }
   get sim() { return this.sp.arena?.sim || this.sp.sim; } get v() { return this.sp.varld; }
   borja(typ) { this.pa = typ; document.getElementById('hud').classList.add('undan'); this.v.rutnat.visible = true; }
-  avbryt() { if (!this.pa) return; if (this.fast) { this.fast = null; this.avbryt(); this.sp.arena.stang(); return; } if (this.dold) this.dold.visible = true; this.dold = null; this.pa = null; this.till = this.drag = null; this.v.ingenSpoke(); this.v.rutor(null); this.v.rutnat.visible = false; lage.innerHTML = ''; document.getElementById('hud').classList.remove('undan'); setTimeout(() => this.sp.ui.nasta(), 300); }
+  avbryt() { if (!this.pa) return; if (this.pa === 'flytt' && this.sim.lyft) { this.sim.stallKana(0, 0); this.flO = null; this.v.synka(); } if (this.fast) { this.fast = null; this.avbryt(); this.sp.arena.stang(); return; } if (this.dold) this.dold.visible = true; this.dold = null; this.pa = null; this.till = this.drag = null; this.v.ingenSpoke(); this.v.rutor(null); this.v.rutnat.visible = false; lage.innerHTML = ''; document.getElementById('hud').classList.remove('undan'); setTimeout(() => this.sp.ui.nasta(), 300); }
   // ---------- saker ----------
-  sak(typ, o) { this.borja('sak'); this.s = { typ, x: 0, z: 0, r: o?.r || 0, id: o?.id || 0 }; this.gammal = o; if (o) { this.s.x = o.x; this.s.z = o.z; this.dold = this.v.nat.get(o.id)?.g; if (this.dold) this.dold.visible = false; } else this.nastaLediga(); this.ritaSak(); }
+  sak(typ, o) { this.borja('sak'); this.s = { typ, x: 0, z: 0, r: o?.r || 0, id: o?.id || 0 }; this.gammal = o; if (o) { this.s.x = o.x; this.s.z = o.z; this.dold = this.v.nat.get(o.id)?.g; if (this.dold) this.dold.visible = false; } else if (!this.nastaLediga() && !SAKER[typ].yta) { this.avbryt(); ljud('oj'); this.sp.ui.besked('mark', t('x.fullt'), 'flik', 'mark'); return; } this.ritaSak(); }
   flytta(o) { this.sak(o.typ, o); }
+  // ---------- flytta en färdig kana som den är ----------
+  flyttaKana(o) { this.borja('flytt'); this.o = o; this.dx = this.dz = 0; this.sim.lyftKana(o); this.v.synka(); const p = o.b.pool; this.v.akTill((o.x + 1 + p.x + 2) / 2, (o.z + p.z + 2) / 2 + 2, 38); this.ritaFlytt(); }
+  ritaFlytt() {
+    const { k, b } = this.fl = this.sim.flyttad(this.o, this.dx, this.dz), f = this.fel = this.dx || this.dz ? this.sim.provaKana(k, b) : null; if (!this.v.sp || this.flO !== this.o) { this.flO = this.o; const g = gorKana(this.o, this.o.b, true), tf = new Form(), [c1, c2] = FARGER[this.o.farg]; torn(tf, 0, 0, this.o.h, c1, c2); const tn = tf.nat(); tn.position.set(this.o.x + 1, 0, this.o.z + 1); g.add(tn); this.v.spoke(g, !f); }
+    this.v.sp.position.set(this.dx, 0, this.dz); this.v.spFarg(!f); const ru = [[k.x, k.z], [k.x + 1, k.z], [k.x, k.z + 1], [k.x + 1, k.z + 1], [k.x, k.z + 2, 0xffc93c]]; for (let i = 0; i < POOL.w; i++) for (let j = 0; j < POOL.d; j++) ru.push([b.pool.x + i, b.pool.z + j]); this.v.rutor(ru, !f);
+    lage.innerHTML = `<div class="panel" style="position:relative"><div class="orsak ${f ? 'fel' : ''}">${f ? t('x.' + f) : t('x.drakana')}</div><div class="knrad" style="margin:0">${knapp('avbryt', G.kryss, 'sand liten')}${knapp('klarbygg', t('x.hit'), f ? 'gra' : 'gron')}</div></div>`;
+  }
   // ---------- vägar och ytor: rita med fingret, dra ut en fyrkant, eller sudda ----------
   golv(typ, till) { this.borja('golv'); this.g = typ; this.sudd = false; this.till = till || null; if (till) { const e = till.in; this.v.akTill((e.x + 18) / 2, (e.z + 38) / 2, 36); } else if (this.v.avst < 26) this.v.akTill(this.v.mal.x, this.v.mal.z, 30); this.golvBild(); this.golvPanel(); }
   golvBild() { const l = []; this.vag = null; const o = this.till && !this.till.nas ? this.till : this.g === 'stig' ? this.sim.utanVag[0] : null; if (o) { this.vag = this.sim.forslag(o); for (const [x, z] of this.vag) l.push([x, z, 0xffffff]); l.push([o.in.x, o.in.z, 0xffc93c]); } if (this.drag) for (const q of this.drag) l.push([...q, this.dragOk ? 0x4fe08a : 0xff5a5a]); this.v.rutor(l, true); }
@@ -34,7 +41,7 @@ export class Bygge {
     const r = this.sim.laggGolv(l.filter(([a, b]) => a >= 0 && b >= 0 && a < 36 && b < 44), this.sudd ? null : this.g); if (r > 0) { ljud('rita', .6, .9 + Math.random() * .3); this.v.golven(); this.golvBild(); this.golvPanel(); } if (r < 0 && !this._brist) { this._brist = 1; this.sp.brist({ mynt: this.sim.S.mynt + 3 }); }
   }
   golvSlapp() { this.sist = null; this._brist = 0; if (this.drag) { const l = this.drag; this.drag = null; if (l.length && this.sim.laggGolv(l, this.g) !== 0) { if (this.dragPris > this.sim.S.mynt + this.dragPris) ljud('oj'); this.v.golven(); this.v.puff(l[0][0] + l.w / 2, 0, l[0][1] + l.d / 2, Math.min(3, l.w / 2), 16); ljud('bygg'); } this.golvBild(); this.golvPanel(); } this.sp.guide?.vag(); }
-  nastaLediga() { const s = this.s, m = this.sim.matt(s), c = this.v.mal; let b = null, bd = 1e9; for (let r = 0; r < 2 && !b; r++) for (let x = 0; x < 36; x++) for (let z = 0; z < 44; z++) { const d = Math.hypot(x + m.w / 2 - c.x, z + m.d / 2 - c.z); if (d < bd && d < 26 && !this.sim.provaSak({ ...s, x, z })) { bd = d; b = [x, z]; } } if (b) [s.x, s.z] = b; else { s.x = Math.round(c.x); s.z = Math.round(c.z); } this.v.akTill(s.x + m.w / 2, s.z + m.d / 2, Math.min(this.v.avst, 27)); }
+  nastaLediga() { const s = this.s, m = this.sim.matt(s), c = this.v.mal; let b = null, bd = 1e9; for (let r = 0; r < 2 && !b; r++) for (let x = 0; x < 36; x++) for (let z = 0; z < 44; z++) { const d = Math.hypot(x + m.w / 2 - c.x, z + m.d / 2 - c.z); if (d < bd && (r || d < 26) && !this.sim.provaSak({ ...s, x, z })) { bd = d; b = [x, z]; } } if (b) [s.x, s.z] = b; else { s.x = Math.round(c.x); s.z = Math.round(c.z); } this.v.akTill(s.x + m.w / 2, s.z + m.d / 2, Math.min(this.v.avst, 27)); return !!b; }
   ritaSak() {
     const s = this.s, m = this.sim.matt(s), f = this.fel = this.sim.provaSak(s, s.id); if (!this.v.sp || this.sakTyp !== s.typ + s.r) { this.v.spoke(gorSak({ typ: s.typ, id: s.id }), !f); this.v.sp.rotation.y = [0, -Math.PI / 2, Math.PI, Math.PI / 2][s.r]; this.sakTyp = s.typ + s.r; } this.v.sp.position.set(s.x + m.w / 2, .04, s.z + m.d / 2); this.v.spFarg(!f);
     const ru = this.sim.rutor(s).map((q) => [...q]); if (SAKER[s.typ].slag !== 'dekor') { const i = this.sim.ingang(s); ru.push([i.x, i.z, 0xffc93c]); } this.v.rutor(ru, !f);
@@ -44,7 +51,7 @@ export class Bygge {
   // ---------- rutschkanan ----------
   kana(typ, dagens, fast) {
     this.fast = fast || null; this.dagens = fast ? null : dagens || this.sim.S.dagens !== dagNu() && this.sim.S.niva > 0 ? dagensKana(dagNu()) : null; this.visaKrav = !!dagens; if (!typ) typ = 'oppen';
-    this.borja('kana'); this.k = { typ, x: 0, z: 0, h: Math.min(HOJD.start, this.dagens?.maxhojd && dagens ? this.dagens.maxhojd : 99), streck: [], farg: KANOR[typ].farg, bitar: [] }; this.steg = 'rita'; this.b = null; this.angra = null; if (fast) { Object.assign(this.k, { x: fast.x, z: fast.z, h: fast.h, farg: fast.farg }); this.v.akTill(fast.x + 1, fast.z + 7, 40); this.v.gir = 0; this.ritaTorn(); this.panel(); return; }
+    this.borja('kana'); this.k = { typ, x: 0, z: 0, h: Math.min(this.sp.guide?.igang ? 7 : HOJD.start, this.dagens?.maxhojd && dagens ? this.dagens.maxhojd : 99), streck: [], farg: KANOR[typ].farg, bitar: [] }; this.steg = 'rita'; this.b = null; this.angra = null; if (fast) { Object.assign(this.k, { x: fast.x, z: fast.z, h: fast.h, farg: fast.farg }); this.v.akTill(fast.x + 1, fast.z + 7, 40); this.v.gir = 0; this.ritaTorn(); this.panel(); return; }
     // tornet hamnar på en ledig plats med gott om luft
     const c = this.v.mal; let b = null, bp = -1e9; for (let x = 0; x < 35; x++) for (let z = 0; z < 42; z++) { if (this.sim.provaTorn(x, z)) continue; let luft = 0; for (let i = -7; i <= 7; i += 2) for (let j = -7; j <= 7; j += 2) if (this.sim.mark(x + i, z + j) && !this.sim.upp[(z + j) * 36 + x + i]) luft++; const p = luft - Math.hypot(x - c.x, z - c.z) * .5 - z * .25; if (p > bp) { bp = p; b = [x, z]; } }
     if (b) [this.k.x, this.k.z] = b; if (this.sp.guide?.igang && !this.sim.provaTorn(18, 26)) [this.k.x, this.k.z] = [18, 26]; this.v.akTill(this.k.x + (this.sp.guide?.igang ? 2.6 : 1), this.k.z + (this.sp.guide?.igang ? 3.4 : 5.5), 37); this.v.gir = 0; this.ritaTorn(); this.panel();
@@ -85,6 +92,7 @@ export class Bygge {
     if (!this.pa) return false; const p = this.v.golvPkt(q.x, q.y); if (!p) return false;
     if (this.pa === 'golv') { this.hor = [Math.floor(p.x), Math.floor(p.z)]; this.sist = null; this.malaGolv(p); return true; }
     if (this.pa === 'sak') { const s = this.s, m = this.sim.matt(s), i = Math.abs(p.x - s.x - m.w / 2) < m.w / 2 + 1.3 && Math.abs(p.z - s.z - m.d / 2) < m.d / 2 + 1.3; const hog = this.v.skarm(s.x + m.w / 2, SAKER[s.typ].hog / 2, s.z + m.d / 2); if (!i && Math.hypot(hog.x - q.x, hog.y - q.y) > 50) return false; this.grepp = [p.x - s.x, p.z - s.z]; return true; }
+    if (this.pa === 'flytt') { this.grepp = [p.x - this.dx, p.z - this.dz]; return true; }
     const k = this.k; if (this.steg === 'torn') { this.grepp = [p.x - k.x, p.z - k.z]; return Math.hypot(p.x - k.x - 1, p.z - k.z - 1) < 4.5 || this.narTorn(q); }
     this.bitG = this.bitVid(q); if (this.bitG) return true;
     this.angra = [...k.streck]; const e = k.streck[k.streck.length - 1];
@@ -96,6 +104,7 @@ export class Bygge {
   dra(q) {
     const p = this.v.golvPkt(q.x, q.y); if (!p) return; if (this.pa === 'golv') { this.malaGolv(p); return; }
     if (this.pa === 'sak') { const s = this.s, x = Math.round(p.x - this.grepp[0]), z = Math.round(p.z - this.grepp[1]); if (x !== s.x || z !== s.z) { s.x = x; s.z = z; ljud('rita', .35); this.ritaSak(); } return; }
+    if (this.pa === 'flytt') { const x = Math.round(p.x - this.grepp[0]), z = Math.round(p.z - this.grepp[1]); if (x !== this.dx || z !== this.dz) { this.dx = x; this.dz = z; ljud('rita', .35); this.ritaFlytt(); } return; }
     const k = this.k; if (this.steg === 'torn') { const x = Math.round(p.x - this.grepp[0]), z = Math.round(p.z - this.grepp[1]); if (x !== k.x || z !== k.z) { k.x = x; k.z = z; ljud('rita', .35); this.ritaTorn(); this.panel(); } return; }
     if (this.bitG) { this.draBit(q); return; }
     const e = k.streck[k.streck.length - 1], d = Math.hypot(p.x - e[0], p.z - e[1]); if (d < .75) return; if (k.streck.length > 1 || d > 1.2) { const n = Math.max(1, Math.round(d / 1.3)); for (let i = 1; i <= n; i++) k.streck.push([e[0] + (p.x - e[0]) * i / n, e[1] + (p.z - e[1]) * i / n]); }
@@ -111,6 +120,7 @@ export class Bygge {
       const o = this.sim.bygg(s); if (!o) { this.sp.brist(this.sim.kostnad(s.typ)); return; } this.sp.nybyggt(o);
       if (['dekor', 'vila'].includes(SAKER[s.typ].slag) && !SAKER[s.typ].parlor && this.sim.rad(this.sim.kostnad(s.typ))) { this.nastaLediga(); this.v.ingenSpoke(); this.ritaSak(); } else this.avbryt(); return;
     }
+    if (this.pa === 'flytt') { if (this.fel || !this.sim.stallKana(this.dx, this.dz)) { ljud('oj'); this.ruska(); return; } this.flO = null; stat('kana_flyttad'); this.avbryt(); this.v.synka(); this.sp.spara(); return; }
     if (!this.b || this.fel) { ljud('oj'); this.ruska(); return; }
     if (this.fast) { const k = this.k; this.fast = null; this.avbryt(); document.getElementById('hud').classList.add('undan'); this.sp.arena.veckaAk(k); return; }
     const o = this.sim.byggKana(this.k); if (!o) { this.sp.brist({ mynt: this.pris() }); return; } this.avbryt(); this.sp.nybyggt(o);
