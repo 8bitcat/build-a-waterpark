@@ -68,7 +68,7 @@ https://8bitcat.github.io/build-a-waterpark/
 • Pulau salju baru untuk dibuka.
 • Pindahkan seluncuran yang sudah jadi dan urungkan bangunan terakhirmu.
 • Lihat apa yang kurang bagi tamu. Taman terbaik menarik tamu VIP.
-• Bangunan baru: kursi berjemur, kapal bajak laut, gunung api, dan pelangi.
+• Bangunan baru: ranjang pantai, kapal bajak laut, gunung api, dan pelangi.
 • Kumpulkan lencana dan potret tamanmu.
 • Meluncur lebih mulus dan mulai lebih cepat.
 ```

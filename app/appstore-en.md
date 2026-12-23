@@ -90,7 +90,7 @@ https://8bitcat.github.io/build-a-waterpark/
 • A new snow island to open.
 • Move a finished slide, and undo what you just built.
 • See what your guests are missing. The finest parks attract VIP guests.
-• New things to build: a sun bed, a pirate ship, a volcano and a rainbow.
+• New things to build: a cabana bed, a pirate ship, a volcano and a rainbow.
 • Collect badges and take a photo of your park.
 • Smoother rides and a faster start.
 ```

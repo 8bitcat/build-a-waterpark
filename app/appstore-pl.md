@@ -68,7 +68,7 @@ https://8bitcat.github.io/build-a-waterpark/
 • Nowa śnieżna wyspa do otwarcia.
 • Przesuń gotową zjeżdżalnię i cofnij ostatnią budowę.
 • Zobacz, czego brakuje gościom. Najładniejsze parki przyciągają gości VIP.
-• Nowe rzeczy do budowy: leżak, statek piracki, wulkan i tęcza.
+• Nowe rzeczy do budowy: łóżko plażowe, statek piracki, wulkan i tęcza.
 • Zbieraj odznaki i zrób zdjęcie swojego parku.
 • Płynniejsze zjazdy i szybszy start.
 ```

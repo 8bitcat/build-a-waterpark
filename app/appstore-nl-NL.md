@@ -68,7 +68,7 @@ https://8bitcat.github.io/build-a-waterpark/
 • Een nieuw sneeuweiland om te openen.
 • Verplaats een glijbaan die af is en maak je laatste bouwwerk ongedaan.
 • Zie wat je gasten missen. De mooiste parken trekken vipgasten.
-• Nieuw om te bouwen: zonnebed, piratenschip, vulkaan en regenboog.
+• Nieuw om te bouwen: loungebed, piratenschip, vulkaan en regenboog.
 • Verzamel badges en maak een foto van je park.
 • Soepelere ritten en een snellere start.
 ```

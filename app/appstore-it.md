@@ -68,7 +68,7 @@ https://8bitcat.github.io/build-a-waterpark/
 • Una nuova isola di neve da aprire.
 • Sposta uno scivolo finito e annulla l'ultima costruzione.
 • Scopri che cosa manca ai tuoi ospiti. I parchi più belli attirano ospiti VIP.
-• Novità da costruire: lettino, nave pirata, vulcano e arcobaleno.
+• Novità da costruire: letto da spiaggia, nave pirata, vulcano e arcobaleno.
 • Colleziona distintivi e scatta una foto al tuo parco.
 • Discese più fluide e avvio più veloce.
 ```

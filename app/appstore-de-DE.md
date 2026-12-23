@@ -68,7 +68,7 @@ https://8bitcat.github.io/build-a-waterpark/
 • Eine neue Schneeinsel zum Freischalten.
 • Verschiebe eine fertige Rutsche und mach den letzten Bau rückgängig.
 • Sieh, was deinen Gästen fehlt. Die schönsten Parks locken VIP-Gäste an.
-• Neu zum Bauen: Sonnenliege, Piratenschiff, Vulkan und Regenbogen.
+• Neu zum Bauen: Sonnenbett, Piratenschiff, Vulkan und Regenbogen.
 • Sammle Abzeichen und mach ein Foto von deinem Park.
 • Sanftere Fahrten und schnellerer Start.
 ```

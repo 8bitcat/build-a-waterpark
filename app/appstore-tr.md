@@ -68,7 +68,7 @@ https://8bitcat.github.io/build-a-waterpark/
 • Açılacak yeni bir kar adası.
 • Biten kaydırağı taşı ve son yaptığını geri al.
 • Konuklarının neye ihtiyacı olduğunu gör. En güzel parklar VIP konuk çeker.
-• Yeni yapılar: şezlong, korsan gemisi, yanardağ ve gökkuşağı.
+• Yeni yapılar: gölgelikli yatak, korsan gemisi, yanardağ ve gökkuşağı.
 • Rozet topla ve parkının fotoğrafını çek.
 • Daha akıcı kayışlar ve daha hızlı açılış.
 ```

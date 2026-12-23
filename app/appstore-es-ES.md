@@ -68,7 +68,7 @@ https://8bitcat.github.io/build-a-waterpark/
 • Una nueva isla de nieve por abrir.
 • Mueve un tobogán terminado y deshaz lo último que construiste.
 • Mira qué echan en falta tus visitantes. Los mejores parques atraen a visitantes VIP.
-• Novedades para construir: tumbona, barco pirata, volcán y arcoíris.
+• Novedades para construir: cama balinesa, barco pirata, volcán y arcoíris.
 • Colecciona insignias y hazle una foto a tu parque.
 • Bajadas más suaves e inicio más rápido.
 ```

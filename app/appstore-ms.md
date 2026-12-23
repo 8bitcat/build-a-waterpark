@@ -68,7 +68,7 @@ https://8bitcat.github.io/build-a-waterpark/
 • Pulau salji baharu untuk dibuka.
 • Alihkan gelongsor yang siap dan buat asal binaan terakhir anda.
 • Lihat apa yang tetamu perlukan. Taman tercantik menarik tetamu VIP.
-• Binaan baharu: kerusi jemur, kapal lanun, gunung berapi dan pelangi.
+• Binaan baharu: katil pantai, kapal lanun, gunung berapi dan pelangi.
 • Kumpul lencana dan ambil gambar taman anda.
 • Luncuran lebih lancar dan mula lebih pantas.
 ```
