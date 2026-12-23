@@ -1,0 +1,7 @@
+// Hur lång tid och hur många trianglar tar varje modell? node tools/geotid.mjs
+globalThis.location = { search: process.argv[2] ? '?stil=' + process.argv[2] : '' }; globalThis.localStorage = { getItem: () => null, setItem() {} };
+const { gorSak, gorKana } = await import('../spel/js/modell.js'), { SAKER } = await import('../spel/js/data.js'), { Form } = await import('../spel/js/form.js'); const n = (g) => { let k = 0; g.traverse((m) => { if (m.isMesh) k += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; }); return k | 0; }; let s = 0;
+const c0 = performance.now(); let q = 0; for (let i = 0; i < 3e7; i++) q += i; console.log('kalibrering', (performance.now() - c0).toFixed(0), 'ms (ledig dator ca 30)');
+const F = {}; for (const m of ['geo']) { const f = Form.prototype[m]; Form.prototype[m] = function () { const t = performance.now(), r = f.call(this); F[m] = (F[m] || 0) + performance.now() - t; return r; }; }
+for (const v of [1, 2]) { console.log('varv', v); const r = []; for (const k in SAKER) { const t = performance.now(), g = gorSak({ typ: k, id: 1, n: 1 }), d = performance.now() - t; s += d; r.push(`${k} ${d.toFixed(0)}ms ${n(g)}`); } console.log(r.join(' · ')); } console.log('summa', s.toFixed(0), 'varav geo()', F.geo.toFixed(0));
+const { Folk } = await import('../spel/js/folk.js'), T = await import('../spel/vendor/three.module.js'), sc = new T.Scene(), f = new Folk(sc, {}); console.log(Object.entries(f.n).map(([k, m]) => k + ' ' + m.geometry.attributes.position.count / 3).join(' · '));

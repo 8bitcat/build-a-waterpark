@@ -1,7 +1,7 @@
 // Åk din egen kana: kameran sitter på badringen, fingret styr i sidled, mynten ligger i spår längs banan.
 import { T, Form, MAT} from './form.js';
 import { LOW } from './form.js';
-import { ram } from './modell.js';
+import { ram, stjarna } from './modell.js';
 import { KANOR, RINGAR } from './data.js';
 const TAKT = .6, klamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Aktur {
@@ -34,13 +34,17 @@ export class Aktur {
     this.mynt = []; const L = this.b.langd; let u = 0, fas = this.o.fro ? this.o.fro * 2.1 : Math.random() * 6;
     for (let s = 5; s < L - 3; s += 5.2) { fas += 1.15; const u2 = Math.sin(fas) * .72; const g = this.grupp.length; let n = 0; for (let j = 0; j < 5 && s + j * .62 < L - 2; j++) { this.mynt.push({ s: s + j * .62, u: u + (u2 - u) * j / 4, g }); n++; } this.grupp.push({ n, t: 0 }); u = u2; }
     if (anka) { const m = this.mynt[Math.floor(this.mynt.length * .7)]; if (m) { m.anka = 1; this.grupp[m.g].n--; } }
-    const f = new Form(); f.cyl(0xffc93c, 0, -.03, 0, .15, .06, .15, 12, Math.PI / 2); f.cyl(0xfff0a8, 0, -.035, 0, .09, .07, .09, 10, Math.PI / 2); const g = f.geo(); g.translate(0, 0, 0);
+    // räfflat guldmynt med upphöjd kant och stjärna på båda sidor
+    const f = new Form(); f.bas.makeRotationX(Math.PI / 2); f.svarv(0xf7ae1c, 0, -.032, 0, [[0, .008], [.112, .008], [.118, 0], [.14, 0], [.15, .01], [.15, .054], [.14, .064], [.118, .064], [.112, .056], [0, .056]], LOW ? 12 : 22); if (!LOW) for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832; f.lada(0xffd75a, Math.cos(a) * .149, -.022, Math.sin(a) * .149, .008, .044, .018, -a); }
+    for (const s of [1, -1]) { f.bas.makeRotationX(s * Math.PI / 2).multiply(new T.Matrix4().makeTranslation(0, .026, 0)).multiply(new T.Matrix4().makeRotationX(-Math.PI / 2)); stjarna(f, 0, 0, 0, .088, 0xffe88a); } f.bas.identity(); const g = f.geo(); g.translate(0, 0, 0);
     this.im = new T.InstancedMesh(g, (LOW ? new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x6a4a00 }) : new T.MeshStandardMaterial({ vertexColors: true, emissive: 0xa86a00, metalness: .1, roughness: .28 })), this.mynt.length); this.im.frustumCulled = false; this.v.scen.add(this.im);
     this.ank = null; if (anka) { this.v.ankMall ||= this.sag('ankmodell'); this.ank = this.v.ankMall; if (this.ank) { this.ank.scale.setScalar(.42); this.v.scen.add(this.ank); } }
   }
   kropp() {   // badringen och fötterna längst ner i bild
-    const f = new Form(); f.lagg(new T.TorusGeometry(.34, .105, 8, 18), (x, y) => (Math.floor(Math.atan2(y, x) / .7854 + 8) % 2 ? RINGAR[this.o.ring || 0][1] : RINGAR[this.o.ring || 0][0]), 0, 0, 0, Math.PI / 2);
-    for (const s of [-1, 1]) { f.strut(0xe8b088, new T.Vector3(s * .09, .1, -.12), new T.Vector3(s * .11, .05, -.62), .055, 7); f.klot(0xe8b088, s * .115, .12, -.68, .065, 1, .9, 1.6, .9); }
+    const f = new Form(); f.lagg(new T.TorusGeometry(.34, .105, LOW ? 8 : 14, LOW ? 18 : 40), (x, y) => (Math.floor(Math.atan2(y, x) / .7854 + 8) % 2 ? RINGAR[this.o.ring || 0][1] : RINGAR[this.o.ring || 0][0]), 0, 0, 0, Math.PI / 2); for (const s of [-1, 1]) f.slang(0xfff3da, [[s * .4, .05, -.17], [s * .47, .12, -.07], [s * .47, .12, .07], [s * .4, .05, .17]], .016, 7);
+    // benen: badshorts, lår, knä, smalben och fot med tår
+    const H = 0xf0b994, HL = 0xf9cdab; for (const s of [-1, 1]) { f.slang(H, [[s * .1, .1, -.02], [s * .115, .17, -.24], [s * .118, .165, -.36], [s * .112, .1, -.52], [s * .11, .06, -.66]], (u) => .064 - .02 * u + .01 * Math.exp(-((u - .5) ** 2) * 60), LOW ? 7 : 14);
+      f.slang((u) => (u > .82 ? 0xffffff : 0x2f9bff), [[s * .1, .1, .06], [s * .108, .145, -.12], [s * .112, .168, -.22]], (u) => .078 + .006 * u, LOW ? 7 : 14); f.klot(H, s * .112, .1, -.7, .05, 2, .95, 1.5, .85); f.klot(HL, s * .112, .075, -.675, .045, 1, .95, .9, .9); for (let i = 0; i < 5; i++) f.klot(HL, s * (.083 + i * .0145), .163 - i * .006 - (i ? .004 : 0), -.712, i ? .0155 - i * .001 : .021, 1, 1, 1, 1.1); }
     this.gubbe = f.nat(MAT.hud || MAT.fast); this.gubbe.castShadow = false; this.v.scen.add(this.gubbe);
   }
   styr(p, h) { if (this.fas === 'repris') { if (h === 'ner' && this.rt > .4) this.slut(false); return; } if (h === 'ner') this.last = p.x; else if (h === 'dra' && this.last !== null) { this.vill = klamp(this.vill + (p.x - this.last) / (innerWidth * .3), -1, 1); this.last = p.x; } else if (h === 'upp') this.last = null; }
