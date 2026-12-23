@@ -3,10 +3,11 @@
 import { T } from './form.js';
 const SNITT = {'gras':'#8cd15b','sno':'#edf3fa','sand':'#f1ddad','sten':'#ead4ad','tra':'#c38d56','cafe':'#f6c1a9','omkl':'#b9e4ec'};
 const ladd = new T.TextureLoader();
-// tills bilden är inne har ytan bildens medelfärg
+// tills bilden är inne har ytan en 1×1-bild i medelfärgen: samma skuggprogram före och efter, så inget kompileras två gånger
 function duk(namn, meter, o = {}) {
-  const m = new T.MeshStandardMaterial({ color: SNITT[namn], vertexColors: true, roughness: .92, metalness: 0, envMapIntensity: .55, ...o });
-  ladd.load(`assets/ytor/${namn}.jpg`, (t) => { t.flipY = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(1 / meter, 1 / meter); t.needsUpdate = true; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; }); return m;
+  const v = parseInt(SNITT[namn].slice(1), 16), fyll = new T.DataTexture(new Uint8Array([v >> 16, v >> 8 & 255, v & 255, 255]), 1, 1), stall = (t) => { t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.repeat.set(1 / meter, 1 / meter); t.needsUpdate = true; return t; };
+  const m = new T.MeshStandardMaterial({ map: stall(fyll), vertexColors: true, roughness: .92, metalness: 0, envMapIntensity: .55, ...o });
+  ladd.load(`assets/ytor/${namn}.jpg`, (t) => { t.flipY = false; t.anisotropy = 4; m.map = stall(t); fyll.dispose(); }); return m;
 }
 const L = {}; export const YTOR = { get gras() { return (L.g ||= duk('gras', 6)); }, get sno() { return (L.sn ||= duk('sno', 8)); }, get sand() { return (L.sa ||= duk('sand', 7)); }, get sten() { return (L.st ||= duk('sten', 4, { roughness: .8 })); }, get tra() { return (L.tr ||= duk('tra', 3, { roughness: .7 })); }, get cafe() { return (L.ca ||= duk('cafe', 2, { roughness: .45 })); }, get omkl() { return (L.om ||= duk('omkl', 2, { roughness: .35 })); } };
 // ett nät med platta rutor i världens mått: rutor = [x0, z0, x1, z1, y, färg]
