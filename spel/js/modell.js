@@ -224,7 +224,8 @@ export function gorSak(o) {
   const g = new T.Group(), f = new Form(), d = SAKER[o.typ]; f.ao = .66; RITA[o.typ](g, f, n, o.typ === 'palm' ? (o.id || 0) % 15 : o.typ === 'blommor' ? (o.id || 0) % 6 : o.id || 0); if (d.slag !== 'dekor' && n > 1) stjarnor(f, n, 0, d.hog + .5, 0); const q = f.nat(); g.add(q); g.userData.nat = q; if (!g.userData.vag) { const h = new T.Group(); h.userData = { ...g.userData, nat: q }; h.children = [...g.children]; mallar.set(k, h); } return g;
 }
 export function stjarna(f, x, y, z, r, c = GUL) { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + Math.PI / 2, P = (v, q) => [x + Math.cos(v) * q, y + Math.sin(v) * q, z], A = P(a, r), B = P(a + .628, r * .52), D = P(a - .628, r * .52); for (const s of [1, -1]) { const O = [x, y, z + s * r * .35]; if (s > 0) { f.tri(ljus(c, .25), A, B, O); f.tri(c, D, A, O); } else { f.tri(ljus(c, .1), B, A, O); f.tri(c, A, D, O); } } } }
-function stjarnor(f, n, x, y, z) { for (let i = 1; i < n; i++) stjarna(f, x + (i - n / 2) * .34, y, z, .17); }
+// fyra stjärnor per rad, resten i en rad ovanför, så att raden aldrig blir bredare än saken
+function stjarnor(f, n, x, y, z) { const a = Math.min(n - 1, 4), b = n - 1 - a; for (let i = 0; i < n - 1; i++) { const rad = i < a ? a : b, j = i < a ? i : i - a; stjarna(f, x + (j - (rad - 1) / 2) * .34, y + (i < a ? 0 : .36), z, .17); } }
 
 // ---------- kanan ----------
 const VARV = LOW ? 8 : HIGH ? 24 : 14;

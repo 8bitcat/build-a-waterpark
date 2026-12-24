@@ -1,7 +1,7 @@
 // Byggläget: sätt ut en sak med fingret, eller rita en rutschkana och se farten medan du drar.
-import { t, dec } from './i18n.js';
+import { t, tal, dec } from './i18n.js';
 import { KANOR, SAKER, GOLV, HOJD, FARGER, BITAR, dagensKana, dagensOk } from './data.js';
-import { rakna, kanpris, bitPris, bitFar, bitPlats, POOL } from './kana.js';
+import { rakna, bitFar, bitPlats, POOL } from './kana.js';
 import { gorSak, gorKana, torn, Form, T, MAT } from './varld.js';
 import { dagNu } from './sim.js';
 import { G, prislapp } from './ui.js';
@@ -65,8 +65,8 @@ export class Bygge {
   rodBit(g, b) { const f = new Form(), R = KANOR[this.k.typ].r + .12; for (let i = 0; i < b.p.length - 1; i++) { if (!b.p[i].rod) continue; const a = b.p[i], c = b.p[i + 1], l = Math.hypot(c.x - a.x, c.z - a.z) || 1, sx = -(c.z - a.z) / l * R, sz = (c.x - a.x) / l * R, h = .42; f.yta(0xff2e3e, [a.x - sx, a.y + h, a.z - sz], [a.x + sx, a.y + h, a.z + sz], [c.x + sx, c.y + h, c.z + sz], [c.x - sx, c.y + h, c.z - sz]); } const m = f.nat(this.rodM ||= new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: .88 })); m.castShadow = false; g.add(m); }
   // bitar som inte får plats längre (kanan blev kortare) tas bort
   medBitar() { const k = this.k, b = rakna(k.typ, k.h, k.streck); if (!k.bitar.length || !b.p.length) return b; k.bitar = k.bitar.filter((q, i) => bitFar(b.langd, k.bitar.slice(0, i), q.t, bitPlats(q.f, b.langd))); return k.bitar.length ? rakna(k.typ, k.h, k.streck, k.bitar) : b; }
-  pris() { return this.fast ? 0 : this.b?.langd ? kanpris(this.k.typ, this.k.h, this.b.langd) + this.k.bitar.reduce((s, q) => s + bitPris(this.k.typ, q.t), 0) : 0; }
-  bitRad() { if (this.fast || !this.b?.p.length || this.sp.guide?.igang || this.sim.S.niva + 1 < 3) return ''; const k = this.k; return `<div class="bitar">${Object.keys(BITAR).map((x) => { const l = this.sim.S.niva + 1 < BITAR[x].niva, pa = k.bitar.some((q) => q.t === x); return `<button data-a="bit" data-d="${x}" class="${pa ? 'vald' : ''} ${l ? 'last' : ''}">${BITBILD[x]}<span>${t('x.' + x)}<small>${l ? t('b.niva', BITAR[x].niva) : pa ? '✓' : `<i></i>${bitPris(k.typ, x)}`}</small></span></button>`; }).join('')}</div>`; }
+  pris() { return this.fast ? 0 : this.b?.langd ? this.sim.kanpris(this.k.typ, this.k.h, this.b.langd, this.k.bitar) : 0; }
+  bitRad() { if (this.fast || !this.b?.p.length || this.sp.guide?.igang || this.sim.S.niva + 1 < 3) return ''; const k = this.k; return `<div class="bitar">${Object.keys(BITAR).map((x) => { const l = this.sim.S.niva + 1 < BITAR[x].niva, pa = k.bitar.some((q) => q.t === x); return `<button data-a="bit" data-d="${x}" class="${pa ? 'vald' : ''} ${l ? 'last' : ''}">${BITBILD[x]}<span>${t('x.' + x)}<small>${l ? t('b.niva', BITAR[x].niva) : pa ? '✓' : `<i></i>${tal(this.sim.bitpris(k.typ, x))}`}</small></span></button>`; }).join('')}</div>`; }
   bit(x) {
     const k = this.k, L = this.b?.langd; if (!L) return; if (this.sim.S.niva + 1 < BITAR[x].niva) { ljud('oj'); this.sp.ui.besked('k-' + k.typ, t('b.last', BITAR[x].niva, t('x.' + x))); return; }
     if (k.bitar.some((q) => q.t === x)) k.bitar = k.bitar.filter((q) => q.t !== x); else { let f = 0; for (const u of [.5, .35, .65, .25, .75, .42, .58, .2, .8]) if (bitFar(L, k.bitar, x, u * L)) { f = u; break; } if (!f) { ljud('oj'); this.sp.ui.besked('k-' + k.typ, t('x.bittrangt')); return; } k.bitar.push({ t: x, f }); if (!this.sim.S.tips.bit) { this.sim.S.tips.bit = 1; this.sp.ui.besked('k-' + k.typ, t('x.bit')); } stat('bit', { t: x }); }

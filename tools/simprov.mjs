@@ -23,7 +23,7 @@ while (t < slut) {
   for (let i = 0; i < 50; i++) sim.steg(.1); t += 5;
   if (sim.nivaVantar) { sim.taNiva(); logg.push(`nivå ${S.niva + 1} efter ${(t / 60).toFixed(1)} min`); }
   vagar(); if (t % 300 < 5) logg.push(`  ${(t / 60) | 0} min: nivå ${S.niva + 1} mynt ${S.mynt | 0} takt ${(S.takt * 60).toFixed(0)}/min inne ${sim.gaster.length} betyg ${(+S.betyg).toFixed(1)} utan väg ${[...S.saker, ...S.kanor].filter((o) => !o.nas).length}`);
-  if (t > 40) S.egnaturer = 1; if (t % 90 < 5) sim.nyttAnkbesok(), sim.ankor[0] && sim.taAnka(sim.ankor[0]); if (S.nyAnka.n >= 4) S.nyAnka.n = 0;
+  if (t > 40) S.egnaturer = 1; if (t % 90 < 5) sim.nyttAnkbesok(), sim.ankor[0] && sim.taAnka(sim.ankor[0]); if (S.nyAnka.n >= 2) S.nyAnka.n = 0;
   if (MARK[S.mark + 1] && S.mynt > MARK[S.mark + 1][4] * 1.4) sim.kopMark();
   for (const m of sim.mal()) { if (m.klar) continue; const [f, v] = m.typ.split(':');
     if (f === 'typ' && S.mynt >= SAKER[v].pris) { const p = plats(v); p && sim.bygg(p); } else if (f === 'kantyp' || f === 'kanor' || ['fart', 'kittel', 'langd'].includes(f)) kana(v || (S.niva >= 6 ? 'stup' : S.niva >= 2 && f !== 'kanor' ? 'ror' : 'oppen'), { [f]: 1 });

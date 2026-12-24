@@ -60,3 +60,34 @@ Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-
 - 23 dec, bygge 6: när jag filmade bygge 5 hittade jag tre fel och rättade dem. Kanor får en minsta kurvradie (1,6 × rännans radie), eftersom innerväggen annars täcker kameran. Kanor som redan är mjuka ändras inte.
 - Reprisens kamera väljs i ett rutnät i stället för med strålar (0,9–1,7 s blev 13–45 ms). Skuggprogrammen byggs samtidigt bakom startskärmen, med högst 6 s väntan.
 - Bygge 5 ligger kvar i TestFlight, men bygge 6 är det Carl ska spela.
+
+## Balansen (24 dec, grenen `balans`)
+Mätt med balansagenten (`node agent.mjs buildawaterpark --fron 3 --samtidigt 2`). Före = main 277a8c9.
+
+| Mål | Före | Efter |
+|---|---|---|
+| Första belöningen (högst 30 s) | 17 s | 17 s |
+| Första uppgraderingen (högst 5 min) | 5,1 min | 2,6 min |
+| Tid mellan köpen, nio av tio (1–5 min) | 37 s | 1,7 min |
+| Något nytt de första 14 dagarna | 12 dagar | 14 dagar |
+| Allt upplåst (tidigast dag 21) | dag 4 | dag 25 |
+| Borta jämfört med spelandet (högst 2) | 2,7 gånger | 0,8 gånger |
+| Pärlor gratisspelaren tjänar (35–65 %) | 317 % | 65 % |
+| Erbjudanden per pass (högst 1) | 2 | 1 |
+| Köparen jämfört med gratisspelaren (högst 2) | 1,1 gånger | 1–1,3 gånger |
+
+Kravet svarar: `I BALANS: Build a Water Park: Slide Sim – 17 av 20 mål klaras`. De tre andra målen handlar om väntan, och inget i parken tar tid att bygga.
+
+- **Fler och längre nivåer:** 20 nivåer i stället för 15, sedan guldsäsonger som förut. Gästmålen håller takten, så att nivåerna inte kommer i klump.
+- **Priser:** mark 5 000, 18 000, 80 000 och 320 000. Snöön 750 000. De dyra kanorna och sakerna kostar mer och låses upp senare. En ny kana eller sak av samma typ kostar mer för varje man redan har.
+- **Uppgraderingar:** åtta steg i stället för fem, med billigare första steg. Stjärnorna står i två rader när de är fler än fyra.
+- **Gäster:** en stor park drar fler gäster långsammare än förut.
+- **Borta:** 5 % av takten i upp till 2 timmar. Solskenspasset dubblar tiden som förut.
+- **Ankor:** två nya per dag tills albumet är halvfullt, sedan en per dag. Då finns det en ny anka att hitta i nästan tre veckor.
+- **Pärlor:** gåvan, dagens kana, märkena och albumet ger färre pärlor. Åtta nya kanfärger och fem nya badringar finns att köpa för pärlor, ritade i kod.
+- **Pärlpriset i pengar:** «60 pärlor = pris» står i butiken och i fliken Dekor, med App Stores eget pris.
+- **En missad dag kostar ingenting:** myntbonusen räknar öppnade gåvor, inte dagar i rad. Texten är ändrad på alla 15 språk.
+- **Högst ett erbjudande per pass** som spelet visar självt. Butiken är öppen som vanligt.
+- **Köpen är oförändrade**, både pris och innehåll.
+- **Gamla sparfiler (v 1 → 2) förlorar inget:** det som var upplåst förblir öppet, nivån man håller på med behåller sina mål, gästerna räknas med den gamla formeln och pärlorna man har behåller den gamla växelkursen. Provat med fyra sparfiler på nivå 3, 10, 15 och 21.
+- `tools/simprov.mjs` räknar nu med två ankor per dag i stället för fyra.
