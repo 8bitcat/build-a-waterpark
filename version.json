@@ -1,1 +1,6 @@
-{ "version": "1.0.0" }
+{
+  "version": "1.0.1",
+  "title": "More levels, new slide colors and swim rings, and something new to discover every day",
+  "zip": "app-paket/park-1.0.1.zip",
+  "sha256": "b6c3a4d94a641471de4baa4ef7b08e686218e57eb11d7a79a6316528489ad3d2"
+}
