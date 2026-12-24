@@ -39,7 +39,7 @@ No ads, no loot boxes and no tracking. Every slide can be reached without paying
 
 **Keywords**
 ```
-waterpark,aqua,pool,swim,summer,theme,tycoon,idle,manage,design,resort,splash,3d,duck,ride,fun,beach
+waterpark,aqua,draw,swim,summer,theme,tycoon,idle,manage,design,resort,splash,3d,wave,ride,fun,beach
 ```
 
 **Support URL**

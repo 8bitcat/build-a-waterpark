@@ -4,7 +4,7 @@ R=os.environ.get('FILMRUTOR') or os.path.join(os.path.dirname(__file__),'out/') 
 R=R.rstrip('/')+'/'
 m={x:dict(json.load(open(f'{R}film-butik-{x}/logg.json'))['mark']) for x in('ny','ak','park')};n,a,p=m['ny'],m['ak'],m['park']
 # plasket först, parken sedan, ritandet sist (24 dec: 1.0:s ordning rita → åk → park var samma som Build a Rollercoaster Park)
-D=[('ak',a['resultat']-150,a['resultat']-8),('park',p['panorera'],p['pool']+70),('park',p['markkopt'],p['slut']),('ak',a['ak']+130,a['ak']+245),('ny',n['ritar'],n['ritad']+12),('ny',n['byggd'],n['byggd']+55)]
+D=[('ak',a['resultat']-150,a['resultat']-8),('park',p['panorera'],p['pool']+70),('park',p['markkopt'],p['slut']),('ak',a['ak']+130,a['ak']+245),('ny',n['ritar']+22,n['ritad']+18),('ny',n['byggd'],n['byggd']+42)]
 T=R+'forhands/';shutil.rmtree(T,ignore_errors=True);os.makedirs(T);k=0
 for s,x,y in D:
     for i in range(x,y): k+=1;os.link(f'{R}film-butik-{s}/f{i:05d}.jpg',f'{T}f{k:05d}.jpg')

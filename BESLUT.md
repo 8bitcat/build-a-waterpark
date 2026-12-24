@@ -91,3 +91,10 @@ Kravet svarar: `I BALANS: Build a Water Park: Slide Sim – 17 av 20 mål klaras
 - **Köpen är oförändrade**, både pris och innehåll.
 - **Gamla sparfiler (v 1 → 2) förlorar inget:** det som var upplåst förblir öppet, nivån man håller på med behåller sina mål, gästerna räknas med den gamla formeln och pärlorna man har behåller den gamla växelkursen. Provat med fyra sparfiler på nivå 3, 10, 15 och 21.
 - `tools/simprov.mjs` räknar nu med två ankor per dag i stället för fyra.
+
+## App Store-sidan för 1.0.1 (24 dec)
+1.0 är ute. Självuppdateringen 1.0.1 är släppt, och App Store-versionen 1.0.1 (9) får en egen sida före inskicket.
+- **Varför:** bilderna, texten, undertiteln och filmen följde samma mall som Build a Rollercoaster Park. Idle Mining avvisades för det enligt 4.3(a) samma dag. Koden liknar till 9 %.
+- **Bilder:** piratskeppet och vulkanen, varma bad på snöön, plasket, ankorna, kvällsdoppet och formandet av kanan. Rubriken står i en våg längst ner. `tools/butikspark.cjs` + `tools/storebilder.cjs`, rubrikerna i `app/store/rubriker.json`.
+- **Text:** ny undertitel, kampanjtext och beskrivning på 15 språk (`tools/text101.py`). Namnet är oförändrat.
+- **Film:** plasket först, parken sedan, ritandet sist (`tools/forhands.py`).
