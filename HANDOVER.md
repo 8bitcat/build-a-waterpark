@@ -11,6 +11,10 @@
 
 ## Läget 23 dec
 
+**24 dec 18:30: 1.0 är godkänd och ute. Självuppdatering 1.0.1 är släppt** (703fcc5) med allt i rapport 2, omritningen, köpskyddet och balansen. Punkt 1 i «Släppet av 1.0.1» är klar.
+**App Store-versionen (punkt 2–5) ska INTE skickas in än.** Koden liknar Build a Rollercoaster Park till 9 % (25 % med hjälpfilerna), men butiksbilderna har samma upplägg: «Draw your own …», «Then ride it yourself», parken och ett album med 13/24. Idle Mining avvisades 24 dec enligt 4.3(a) av sådana skäl (APPLE-FEL.md). Gör om bilderna först, i en egen ordning med det som bara finns här (kitteln, ankorna, snöön, veckans kana), och bygg nytt: bygge 6 saknar balansen.
+Raderna nedan är skrivna före godkännandet.
+
 **När du väcks:** är 1.0 READY_FOR_SALE, gör avsnittet «Släppet av 1.0.1» nedan, uppifrån och ner, utan att fråga. Är 1.0 avslagen: läs skälet, rätta och skicka in igen.
 
 - **Klart:** 1.0 (6) är VALID och IN_BETA_TESTING, och Carl är INSTALLED. Det innehåller omritningen, allt i rapport 2 och tre rättningar (väggen i åkturen, frysningen före reprisen, starten). main är pushad.
