@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Disegna scivoli e tuffati
+Piscine, paperelle e neve
 ```
 
 **Promotional Text**
 ```
-Disegna uno scivolo d’acqua col dito, guarda gli ospiti in coda, poi salta sul salvagente e provalo tu. Crea il tuo parco acquatico tropicale, una curva alla volta.
+Gli ospiti galleggiano tra le onde, una paperella capitano si nasconde vicino alla nave pirata e sull'isola di neve fumano le vasche calde. Il parco è aperto.
 ```
 
 **Description**
 ```
-Metti il dito sulla torre e disegna. Quella linea diventa un vero scivolo d’acqua, con una velocità vera. Poi sali e lanciati.
+Infila le infradito, il parco sta per aprire. I piccoli aspettano la piscinetta, i ragazzi vogliono qualcosa di più ripido e qualcuno ha già chiesto dov'è il gelato.
 
-DISEGNA I TUOI SCIVOLI
-Ogni scivolo è tuo. Scegli l’altezza, traccia le curve e guarda velocità, lunghezza e brivido cambiare mentre disegni. I bimbi lo vogliono tranquillo, i ragazzi lo vogliono scatenato. Scivoli splash, tubi chiusi, grandi scivoli per gommone, il Gran Salto, lo scivolo a gobbe e il lunghissimo Arcobaleno.
+Si comincia con uno scivolo e una piscinetta su un pezzo di prato. Poi arrivano la piscina a onde, il fiume lento e la torre dei tuffi, e un giorno una nave pirata, un vulcano e un arcobaleno. Sistema lettini e ombrelloni, pianta palme e accendi le torce prima di sera.
 
-PROVALI TU
-Siediti sul salvagente e parti, in prima persona. Sterza nelle curve, prendi le monete e tuffati nella vasca d’arrivo.
+Gli scivoli curvano come vuoi tu. Tracciane uno dalla cima della torre fino all'acqua, poi metti un tunnel, un salto o un vortice dove ti sembra giusto. Prendi un salvagente e provalo. Scendono anche gli ospiti, quindi aspettati qualche spinta.
 
-ORGANIZZA IL PARCO A MODO TUO
-Disegna i vialetti dove camminano gli ospiti. Crea solarium, pavimenti per il bar e spogliatoi e arredali. Aggiungi piscine, una piscina a onde, un fiume lento, un trampolino, gelati, hamburger, palme e fenicotteri.
+Da scoprire:
+• Un'isola di neve con abeti, pinguini e vasche calde
+• 24 paperelle che spuntano nelle piscine, dal capitano al ninja
+• Acquazzoni, ondate di caldo e serate in cui si accendono le luci
+• Lo scivolo della settimana, con la stessa torre per tutti
+• Distintivi, desideri degli ospiti e visitatori VIP nei parchi più belli
 
-GUARDA I TUOI OSPITI
-Fanno la coda, salgono, scivolano, nuotano, mangiano e prendono il sole. Se manca qualcosa, te lo dicono. Assumi bagnini, addetti alle pulizie e una mascotte.
-
-UNO SCIVOLO NUOVO OGNI GIORNO
-Ogni giorno c’è una piccola sfida di disegno: veloce ma corto, lungo ma tranquillo, o tante curve da una torre bassa.
-
-TROVA LE PAPERELLE
-24 paperelle di gomma si nascondono nelle tue piscine. Colleziona il capitano, il mago, il ninja e tutte le altre nell’album.
-
-GIOCA CON GLI AMICI
-Scambiatevi i codici amico e scoprite quale parco ha più ospiti oggi.
-
-Il tuo parco continua a guadagnare mentre non ci sei. Gioca in verticale con una mano, pochi minuti alla volta.
+Bagnini, addetti alle pulizie e una mascotte danno una mano. Gli amici possono provare il tuo scivolo migliore con un codice amico. Si gioca in verticale, con una mano.
 
 Niente pubblicità, niente forzieri a sorpresa e nessun tracciamento. Tutti gli scivoli si possono ottenere senza pagare. Acquisti facoltativi: Tutto il parco, Pass Sole (guadagni doppi), Pacchetto iniziale e perle.
-
-Disponibile in 15 lingue.
 ```
 
 **Keywords**

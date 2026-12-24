@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Kaydırak çiz, kendin kay
+Havuzlar, ördekler, kar adası
 ```
 
 **Promotional Text**
 ```
-Parmağınla bir su kaydırağı çiz, misafirlerin sıraya girişini izle, sonra simide atla ve kendin kay. Tropik su parkını her seferinde bir viraj ekleyerek kur.
+Konuklar dalga havuzunda salınıyor, kaptan şapkalı bir ördek korsan gemisinin yanında saklanıyor, kar adasında sıcak havuzlar tütüyor. Parkın açık.
 ```
 
 **Description**
 ```
-Parmağını kuleye koy ve çiz. O çizgi, gerçek hızı olan gerçek bir su kaydırağına dönüşür. Sonra tırman ve kay.
+Terlikleri giy, park birazdan açılıyor. Küçükler çocuk havuzunu bekliyor, gençler daha dik bir şey istiyor ve biri çoktan dondurmanın yerini sordu.
 
-KENDİ KAYDIRAKLARINI ÇİZ
-Her kaydırak senin eserin. Yüksekliği seç, virajları çiz; hız, uzunluk ve heyecan sen çizerken değişsin. Çocuklar sakin ister, gençler çılgın. Açık kaydıraklar, kapalı tüpler, büyük bot kaydırakları, Dik İniş, Tümsekli Kayış ve upuzun Gökkuşağı kaydırağı.
+Bir parça çimende tek kaydırak ve küçük bir havuzla başlarsın. Sonra dalga havuzu, tembel nehir ve atlama kulesi gelir, bir gün de korsan gemisi, yanardağ ve gökkuşağı. Şezlongları ve şemsiyeleri yerleştir, palmiye dik ve akşam olmadan meşaleleri yak.
 
-KENDİN KAY
-Simide otur ve birinci şahıs bakışıyla kay. Virajlarda yön ver, jetonları topla ve iniş havuzuna dal.
+Kaydıraklar senin istediğin gibi kıvrılır. Kulenin tepesinden suya kadar bir tane çek, uygun gördüğün yere tünel, atlayış ya da girdap ekle. Bir simit al ve dene. Konukların da kayıyor, yolda birkaç çarpışma olabilir.
 
-PARKI İSTEDİĞİN GİBİ DÜZENLE
-Misafirlerin yürüyeceği yolları çiz. Güverteler, kafe zeminleri ve soyunma odaları aç, içlerini döşe. Havuzlar, dalga havuzu, tembel nehir, atlama kulesi, dondurma, burger, palmiyeler ve flamingolar ekle.
+Keşfedilecekler:
+• Çam ağaçları, penguenler ve sıcak havuzlarla bir kar adası
+• Havuzlarında beliren 24 lastik ördek, kaptandan ninjaya
+• Sağanaklar, sıcak dalgaları ve lambaların yandığı akşamlar
+• Herkes için aynı kuleyle haftanın kaydırağı
+• Rozetler, konuk dilekleri ve en güzel parklara gelen VIP konuklar
 
-MİSAFİRLERİNİ İZLE
-Sıraya girer, tırmanır, kayar, yüzer, yer ve güneşlenirler. Bir şey eksikse sana söylerler. Cankurtaran, temizlikçi ve maskot işe al.
-
-HER GÜN YENİ BİR KAYDIRAK
-Her gün küçük bir çizim görevi gelir: hızlı ama kısa, uzun ama sakin ya da alçak kuleden bol virajlı.
-
-ÖRDEKLERİ BUL
-Havuzlarında 24 lastik ördek saklanıyor. Kaptanı, büyücüyü, ninjayı ve diğerlerini ördek albümünde topla.
-
-ARKADAŞLARINLA OYNA
-Arkadaş kodlarınızı paylaşın ve bugün kimin parkına daha çok misafir geldiğini görün.
-
-Sen yokken parkın kazanmaya devam eder. Telefonu dik tut, tek elle, birkaç dakikalığına oyna.
+Cankurtaranlar, temizlikçiler ve bir maskot yardım eder. Arkadaşların, arkadaş koduyla en iyi kaydırağını deneyebilir. Dikey ekranda, tek elle oynanır.
 
 Reklam yok, sürpriz kutu yok, takip yok. Her kaydırağa para ödemeden ulaşılabilir. İsteğe bağlı satın almalar: Tüm Park, Güneş Kartı (çift gelir), Başlangıç Paketi ve inciler.
-
-15 dilde oynanabilir.
 ```
 
 **Keywords**

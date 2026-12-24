@@ -9,44 +9,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Rita kanan och åk den själv
+Pooler, badankor och en snöö
 ```
 
 **Promotional Text**
 ```
-Rita en vattenrutschkana med fingret, se gästerna köa och hoppa sedan på badringen och åk själv. Bygg din egen tropiska vattenpark, en kurva i taget.
+Gästerna guppar i vågpoolen, en anka med kaptensmössa gömmer sig vid piratskeppet och på snöön ångar de varma baden. På med badtofflorna, parken är öppen.
 ```
 
 **Description**
 ```
-Sätt fingret på tornet och rita. Strecket blir en riktig vattenrutschkana med riktig fart. Klättra sedan upp och åk den.
+På med badtofflorna, parken öppnar snart. De minsta väntar på plaskdammen, tonåringarna vill ha något brantare och någon har redan frågat var glassen finns.
 
-RITA DINA EGNA KANOR
-Varje kana är din. Välj höjd, rita kurvorna och se fart, längd och kittel ändras medan du ritar. Barnen vill ha det lugnt, ungdomarna vill ha det vilt. Plaskkanor, slutna rör, stora flottkanor, Stupet, Puckelkanan och den långa Regnbågskanan.
+Du börjar med en kana och en plaskdamm på en bit gräs. Sedan kommer en vågpool, en strömmande flod och ett hopptorn, och en dag ett piratskepp, en vulkan och en regnbåge. Ställ ut solstolar och parasoll, plantera palmer och tänd facklorna innan kvällen.
 
-ÅK DEM SJÄLV
-Sätt dig på badringen och åk, sett med dina egna ögon. Styr genom kurvorna, ta mynten och landa i plaskpoolen.
+Kanorna svänger som du vill. Dra en från tornets topp ner till vattnet och sätt in en tunnel, ett hopp eller en virvel där det känns rätt. Ta en badring och prova. Gästerna åker också, så räkna med några knuffar på vägen.
 
-PLANERA PARKEN SOM DU VILL
-Rita vägarna som gästerna går på. Dra ut soldäck, cafégolv och omklädningsrum och möblera dem. Lägg till pooler, vågpool, strömmande flod, hopptorn, glass, burgare, palmer och flamingor.
+Värt att hitta:
+• En snöö med granar, pingviner och varma bad
+• 24 badankor som dyker upp i poolerna, från kaptenen till ninjan
+• Regnskurar, värmeböljor och kvällar när lamporna tänds
+• Veckans kana, med samma torn för alla spelare
+• Märken, gästernas önskemål och VIP-gäster i de finaste parkerna
 
-SE GÄSTERNA HA KUL
-De köar, klättrar, åker, simmar, äter och solar. Saknas något säger de till. Anställ badvakter, städare och en maskot.
-
-EN NY KANA VARJE DAG
-Varje dag kommer en liten ritutmaning: snabb men kort, lång men lugn, eller många svängar från ett lågt torn.
-
-HITTA ANKORNA
-24 badankor gömmer sig i dina pooler. Samla kaptenen, trollkarlen, ninjan och alla de andra i ankalbumet.
-
-SPELA MED KOMPISAR
-Byt kompiskoder och se vems park som får flest gäster i dag.
-
-Parken tjänar pengar även när du är borta. Spela stående med en hand, några minuter i taget.
+Badvakter, städare och en maskot hjälper till. Kompisar kan prova din bästa kana med en kompiskod. Du spelar stående, med en hand.
 
 Ingen reklam, inga slumplådor och ingen spårning. Alla kanor går att nå utan att betala. Valfria köp: Hela parken, Solskenspasset (dubbla intäkter), Startpaketet och pärlor.
-
-Finns på 15 språk.
 ```
 
 **Keywords**

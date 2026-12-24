@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Rutschen malen und losrutschen
+Pools, Enten & Schneeinsel
 ```
 
 **Promotional Text**
 ```
-Male mit dem Finger eine Wasserrutsche, sieh deine Gäste anstehen, spring auf den Schwimmreifen und rutsch selbst. Bau dir deinen tropischen Wasserpark, Kurve für Kurve.
+Gäste schaukeln im Wellenbecken, eine Ente mit Kapitänsmütze versteckt sich beim Piratenschiff, und auf der Schneeinsel dampfen die Whirlpools. Dein Park ist offen.
 ```
 
 **Description**
 ```
-Leg den Finger auf den Turm und male. Aus der Linie wird eine echte Wasserrutsche mit echtem Tempo. Dann kletterst du hoch und rutschst selbst.
+Badelatschen an, der Park macht gleich auf. Die Kleinen warten aufs Planschbecken, die Teenies wollen es steiler, und jemand hat schon gefragt, wo es Eis gibt.
 
-MALE DEINE EIGENEN RUTSCHEN
-Jede Rutsche gehört dir. Wähle die Höhe, male die Kurven und sieh schon beim Malen, wie sich Tempo, Länge und Nervenkitzel ändern. Kinder mögen es sanft, Teenies wild. Planschrutsche, Röhrenrutsche, große Floßrutsche, Sturzflug, Wellenrutsche und die lange Regenbogenbahn.
+Du fängst mit einer Rutsche und einem Planschbecken auf einem Stück Wiese an. Später kommen Wellenbecken, Strömungskanal und Sprungturm dazu, und eines Tages ein Piratenschiff, ein Vulkan und ein Regenbogen. Stell Liegen und Sonnenschirme auf, pflanze Palmen und zünde die Fackeln an, bevor es Abend wird.
 
-RUTSCH SELBST
-Setz dich in den Schwimmreifen und los, aus deiner eigenen Sicht. Lenke durch die Kurven, fang Münzen und lande im Becken.
+Die Rutschen biegen sich, wie du willst. Zieh eine von der Turmspitze bis hinunter ins Wasser und setz einen Tunnel, einen Sprung oder einen Wirbel dorthin, wo es passt. Schnapp dir einen Schwimmreifen und probier sie aus. Deine Gäste rutschen auch, also rechne mit ein paar Remplern.
 
-GESTALTE DEINEN PARK
-Male die Wege, auf denen deine Gäste laufen. Zieh Sonnendecks, Caféböden und Umkleiden auf und richte sie ein. Dazu Becken, Wellenbecken, Strömungskanal, Sprungturm, Eis, Burger, Palmen und Flamingos.
+Das gibt es zu entdecken:
+• Eine Schneeinsel mit Tannen, Pinguinen und Whirlpools
+• 24 Badeenten, die in deinen Becken auftauchen, vom Kapitän bis zum Ninja
+• Regenschauer, Hitzewellen und Abende, an denen die Lampen angehen
+• Die Rutsche der Woche, mit demselben Turm für alle
+• Abzeichen, Gästewünsche und VIP-Besuch in den schönsten Parks
 
-BEOBACHTE DEINE GÄSTE
-Sie stehen an, klettern, rutschen, schwimmen, essen und sonnen sich. Fehlt etwas, sagen sie es dir. Stell Bademeister, Putzkräfte und ein Maskottchen ein.
-
-JEDEN TAG EINE NEUE RUTSCHE
-Jeder Tag bringt eine kleine Malaufgabe: schnell, aber kurz, lang, aber ruhig, oder viele Kurven von einem niedrigen Turm.
-
-FINDE DIE ENTEN
-24 Badeenten verstecken sich in deinen Becken. Sammle den Kapitän, den Zauberer, den Ninja und alle anderen im Entenalbum.
-
-SPIEL MIT FREUNDEN
-Tauscht Freundescodes und seht, wessen Park heute die meisten Gäste hat.
-
-Dein Park verdient weiter, während du weg bist. Gespielt wird im Hochformat mit einer Hand, ein paar Minuten am Stück.
+Bademeister, Putzkräfte und ein Maskottchen helfen mit. Freunde können deine beste Rutsche mit einem Freundescode ausprobieren. Gespielt wird im Hochformat, mit einer Hand.
 
 Keine Werbung, keine Lootboxen und kein Tracking. Jede Rutsche ist ohne Bezahlen erreichbar. Optionale Käufe: Ganzer Park, Sonnenpass (doppelte Einnahmen), Starterpaket und Perlen.
-
-In 15 Sprachen verfügbar.
 ```
 
 **Keywords**

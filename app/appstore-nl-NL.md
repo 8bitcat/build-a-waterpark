@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Teken glijbanen en glij eraf
+Zwembaden, eendjes en sneeuw
 ```
 
 **Promotional Text**
 ```
-Teken met je vinger een waterglijbaan, zie je gasten in de rij staan, spring op een zwemband en glij er zelf af. Bouw je eigen tropische waterpark, bocht voor bocht.
+Gasten dobberen in het golfslagbad, een eend met kapiteinspet verstopt zich bij het piratenschip en op het sneeuweiland dampen de bubbelbaden. Je park is open.
 ```
 
 **Description**
 ```
-Zet je vinger op de toren en teken. Die lijn wordt een echte waterglijbaan, met echte snelheid. Klim daarna omhoog en glij eraf.
+Slippers aan, het park gaat zo open. De kleintjes wachten op het pierenbad, de tieners willen iets steilers en iemand heeft al gevraagd waar het ijs is.
 
-TEKEN JE EIGEN GLIJBANEN
-Elke glijbaan is van jou. Kies een hoogte, teken de bochten en zie tijdens het tekenen hoe snelheid, lengte en kick veranderen. Kinderen willen het rustig, tieners wild. Plonsglijbaan, buisglijbaan, grote bandenglijbaan, de Vrije val, de Bultglijbaan en de lange Regenboogbaan.
+Je begint met één glijbaan en een pierenbad op een lapje gras. Later komen er een golfslagbad, een stroomrivier en een duiktoren bij, en op een dag een piratenschip, een vulkaan en een regenboog. Zet ligbedden en parasols neer, plant palmen en steek de fakkels aan voordat het avond wordt.
 
-GLIJ ER ZELF AF
-Ga op de zwemband zitten en daar ga je, door je eigen ogen. Stuur door de bochten, pak de munten en plons in het bad.
+De glijbanen buigen zoals jij dat wilt. Trek er een van de top van de toren tot in het water en zet een tunnel, een sprong of een draaikolk waar het goed voelt. Pak een zwemband en probeer hem uit. Je gasten glijden ook, dus reken op een paar botsingen.
 
-RICHT HET PARK IN ZOALS JIJ WILT
-Teken de paden waarover je gasten lopen. Sleep zonnedekken, cafévloeren en kleedruimtes uit en richt ze in. Zet er baden bij, een golfslagbad, een stroomrivier, een duiktoren, ijs, burgers, palmbomen en flamingo’s.
+Dit valt er te ontdekken:
+• Een sneeuweiland met dennen, pinguïns en bubbelbaden
+• 24 badeendjes die in je zwembaden opduiken, van de kapitein tot de ninja
+• Regenbuien, hittegolven en avonden waarop de lampen aangaan
+• De glijbaan van de week, met dezelfde toren voor iedereen
+• Badges, wensen van gasten en vipbezoek in de mooiste parken
 
-KIJK NAAR JE GASTEN
-Ze staan in de rij, klimmen, glijden, zwemmen, eten en zonnen. Mist er iets, dan zeggen ze het. Neem badmeesters, schoonmakers en een mascotte aan.
-
-ELKE DAG EEN NIEUWE GLIJBAAN
-Elke dag is er een kleine tekenuitdaging: snel maar kort, lang maar rustig, of veel bochten vanaf een lage toren.
-
-VIND DE EENDJES
-24 badeendjes verstoppen zich in je baden. Verzamel de kapitein, de tovenaar, de ninja en alle andere in het eendenalbum.
-
-SPEEL MET VRIENDEN
-Wissel vriendencodes uit en zie wiens park vandaag de meeste gasten krijgt.
-
-Je park blijft verdienen terwijl je weg bent. Speel rechtop met één hand, een paar minuten per keer.
+Badmeesters, schoonmakers en een mascotte helpen mee. Vrienden kunnen je beste glijbaan proberen met een vriendencode. Je speelt staand, met één hand.
 
 Geen reclame, geen lootboxen en geen tracking. Elke glijbaan is te halen zonder te betalen. Optionele aankopen: Het hele park, Zonnepas (dubbele inkomsten), Startpakket en parels.
-
-Beschikbaar in 15 talen.
 ```
 
 **Keywords**

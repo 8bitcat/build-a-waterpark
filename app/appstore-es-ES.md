@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Dibuja toboganes y tírate
+Piscinas, patos y mucha nieve
 ```
 
 **Promotional Text**
 ```
-Dibuja un tobogán de agua con el dedo, mira cómo tus visitantes hacen cola, súbete a un flotador y tírate tú. Crea tu parque acuático tropical, curva a curva.
+Los visitantes flotan en la piscina de olas, un pato capitán se esconde junto al barco pirata y en la isla de nieve humean los jacuzzis. Tu parque está abierto.
 ```
 
 **Description**
 ```
-Pon el dedo en la torre y dibuja. Esa línea se convierte en un tobogán de agua de verdad, con velocidad de verdad. Luego sube y tírate.
+Ponte las chanclas, el parque abre pronto. Los peques esperan la piscina infantil, los adolescentes quieren algo más empinado y alguien ya ha preguntado dónde están los helados.
 
-DIBUJA TUS PROPIOS TOBOGANES
-Cada tobogán es tuyo. Elige la altura, dibuja las curvas y mira cómo cambian la velocidad, la longitud y la emoción mientras trazas. Los niños lo quieren suave, los adolescentes lo quieren salvaje. Toboganes splash, tubos cerrados, grandes toboganes para balsa, la Gran Caída, el tobogán de jorobas y el larguísimo Arcoíris.
+Empiezas con un tobogán y una piscina infantil en un trozo de césped. Luego llegan la piscina de olas, el río y la torre de saltos, y un día un barco pirata, un volcán y un arcoíris. Pon tumbonas y sombrillas, planta palmeras y enciende las antorchas antes de que caiga la tarde.
 
-TÍRATE TÚ
-Siéntate en el flotador y lánzate, en primera persona. Gira en las curvas, atrapa las monedas y cae en la piscina de llegada.
+Los toboganes giran como tú quieras. Traza uno desde lo alto de la torre hasta el agua y coloca un túnel, un salto o un remolino donde mejor quede. Coge un flotador y pruébalo. Tus visitantes también bajan, así que habrá algún empujón por el camino.
 
-MONTA EL PARQUE A TU MANERA
-Dibuja los caminos por donde andan tus visitantes. Marca solárium, suelos de café y vestuarios y amuéblalos. Añade piscinas, una piscina de olas, un río lento, un trampolín, helados, hamburguesas, palmeras y flamencos.
+Vale la pena descubrir:
+• Una isla de nieve con abetos, pingüinos y jacuzzis
+• 24 patitos de goma que aparecen en tus piscinas, del capitán al ninja
+• Chaparrones, olas de calor y tardes en las que se encienden las luces
+• El tobogán de la semana, con la misma torre para todos
+• Insignias, deseos de los visitantes e invitados VIP en los mejores parques
 
-MIRA A TUS VISITANTES
-Hacen cola, suben, se tiran, nadan, comen y toman el sol. Si falta algo, te lo dicen. Contrata socorristas, personal de limpieza y una mascota.
-
-UN TOBOGÁN NUEVO CADA DÍA
-Cada día trae un pequeño reto de dibujo: rápido pero corto, largo pero tranquilo, o con muchas curvas desde una torre baja.
-
-ENCUENTRA LOS PATITOS
-24 patitos de goma se esconden en tus piscinas. Colecciona el capitán, el mago, el ninja y todos los demás en el álbum.
-
-JUEGA CON AMIGOS
-Intercambiad códigos de amigo y mirad qué parque recibe hoy más visitantes.
-
-Tu parque sigue ganando monedas mientras no estás. Juega en vertical con una mano, unos minutos cada vez.
+Socorristas, limpiadores y una mascota echan una mano. Tus amigos pueden probar tu mejor tobogán con un código de amigo. Se juega en vertical, con una mano.
 
 Sin anuncios, sin cajas de botín y sin rastreo. Todos los toboganes se pueden conseguir sin pagar. Compras opcionales: Parque completo, Pase Solar (ingresos dobles), Pack inicial y perlas.
-
-Disponible en 15 idiomas.
 ```
 
 **Keywords**

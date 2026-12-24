@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Lukis gelongsor, terus luncur
+Kolam, itik & pulau salji
 ```
 
 **Promotional Text**
 ```
-Lukis gelongsor air dengan jari, lihat pelawat beratur, kemudian naik pelampung dan luncur sendiri. Bina taman air tropika anda, satu lengkung demi satu lengkung.
+Tetamu terapung di kolam ombak, itik bertopi kapten bersembunyi dekat kapal lanun, dan kolam panas berwap di pulau salji. Taman anda sudah dibuka.
 ```
 
 **Description**
 ```
-Letakkan jari pada menara dan lukis. Garisan itu menjadi gelongsor air sebenar, dengan kelajuan sebenar. Kemudian panjat dan meluncur.
+Pakai selipar, taman akan dibuka sebentar lagi. Si kecil menunggu kolam cetek, remaja mahukan yang lebih curam, dan ada yang sudah bertanya di mana aiskrim.
 
-LUKIS GELONGSOR ANDA SENDIRI
-Setiap gelongsor milik anda. Pilih ketinggian, lukis lengkungnya dan lihat kelajuan, panjang serta keterujaan berubah semasa anda melukis. Kanak-kanak mahu yang santai, remaja mahu yang lasak. Gelongsor percik, tiub tertutup, gelongsor rakit besar, Junam Curam, Luncur Bonggol dan Luncur Pelangi yang panjang.
+Anda bermula dengan satu gelongsor dan kolam cetek di atas sebidang rumput. Kemudian ada kolam ombak, sungai arus dan menara terjun, dan suatu hari nanti kapal lanun, gunung berapi dan pelangi. Susun kerusi santai dan payung, tanam pokok palma, dan nyalakan obor sebelum petang.
 
-LUNCUR SENDIRI
-Duduk di atas pelampung dan meluncur dari pandangan mata sendiri. Kemudi di selekoh, kutip syiling dan mendarat dalam kolam.
+Gelongsor membelok ikut kemahuan anda. Tarik satu dari puncak menara hingga ke air, kemudian pasang terowong, lompatan atau pusaran di tempat yang sesuai. Ambil pelampung dan cuba sendiri. Tetamu juga meluncur, jadi bersedialah untuk sedikit perlanggaran.
 
-SUSUN TAMAN IKUT CARA ANDA
-Lukis laluan untuk pelawat. Bentangkan dek jemur, lantai kafe dan bilik salin, kemudian lengkapkannya. Tambah kolam, kolam ombak, sungai santai, menara terjun, aiskrim, burger, pokok palma dan flamingo.
+Untuk ditemui:
+• Pulau salji dengan pokok pain, penguin dan kolam panas
+• 24 itik getah yang muncul di kolam anda, daripada kapten hingga ninja
+• Hujan, gelombang haba dan petang apabila lampu menyala
+• Gelongsor minggu ini, dengan menara yang sama untuk semua
+• Lencana, permintaan tetamu dan tetamu VIP di taman tercantik
 
-PERHATIKAN PELAWAT ANDA
-Mereka beratur, memanjat, meluncur, berenang, makan dan berjemur. Jika ada yang kurang, mereka akan beritahu. Ambil penyelamat, pencuci dan maskot.
-
-GELONGSOR BAHARU SETIAP HARI
-Setiap hari ada cabaran melukis: laju tetapi pendek, panjang tetapi santai, atau banyak selekoh dari menara rendah.
-
-CARI ITIK
-24 itik getah bersembunyi di kolam anda. Kumpul kapten, ahli sihir, ninja dan semua yang lain dalam album itik.
-
-MAIN BERSAMA RAKAN
-Tukar kod rakan dan lihat taman siapa paling ramai pelawat hari ini.
-
-Taman anda terus menjana syiling semasa anda tiada. Main secara menegak dengan satu tangan, beberapa minit setiap kali.
+Penyelamat, tukang cuci dan maskot turut membantu. Rakan boleh mencuba gelongsor terbaik anda dengan kod rakan. Dimainkan secara menegak, dengan sebelah tangan.
 
 Tiada iklan, tiada kotak rawak dan tiada penjejakan. Semua gelongsor boleh dicapai tanpa membayar. Pembelian pilihan: Seluruh Taman, Pas Suria (pendapatan berganda), Pek Permulaan dan mutiara.
-
-Tersedia dalam 15 bahasa.
 ```
 
 **Keywords**

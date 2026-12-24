@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Dessine tes toboggans, glisse
+Toboggans, canards et neige
 ```
 
 **Promotional Text**
 ```
-Dessine un toboggan aquatique du doigt, regarde tes visiteurs faire la queue, puis saute sur ta bouée et descends-le. Construis ton parc tropical, virage après virage.
+Les visiteurs flottent dans la piscine à vagues, un canard capitaine se cache près du bateau pirate et l'île enneigée a ses bains chauds. Ton parc est ouvert.
 ```
 
 **Description**
 ```
-Pose ton doigt sur la tour et dessine. Ce trait devient un vrai toboggan aquatique, avec une vraie vitesse. Ensuite, monte là-haut et descends-le.
+Enfile tes tongs, le parc ouvre bientôt. Les petits attendent la pataugeoire, les ados veulent plus raide, et quelqu'un a déjà demandé où sont les glaces.
 
-DESSINE TES PROPRES TOBOGGANS
-Chaque toboggan est à toi. Choisis la hauteur, trace les virages et regarde la vitesse, la longueur et le frisson changer pendant que tu dessines. Les enfants le veulent tranquille, les ados le veulent déchaîné. Toboggans plouf, tubes fermés, grands toboggans à radeau, le Grand Saut, le toboggan à bosses et le long toboggan Arc-en-ciel.
+Tu commences avec un toboggan et une pataugeoire sur un bout de pelouse. Viennent ensuite une piscine à vagues, une rivière et un plongeoir, puis un jour un bateau pirate, un volcan et un arc-en-ciel. Installe des transats et des parasols, plante des palmiers et allume les torches avant le soir.
 
-GLISSE TOI-MÊME
-Assieds-toi sur ta bouée et fonce, en vue à la première personne. Dirige-toi dans les virages, attrape les pièces et plouf dans le bassin d’arrivée.
+Les toboggans tournent comme tu veux. Trace le tien du haut de la tour jusqu'à l'eau, puis ajoute un tunnel, un saut ou un tourbillon au bon endroit. Prends une bouée et essaie-le. Tes visiteurs glissent aussi, alors attends-toi à quelques bousculades.
 
-AMÉNAGE LE PARC À TA FAÇON
-Dessine les allées de tes visiteurs. Étire des terrasses en bois, des sols de café et des vestiaires, puis meuble-les. Ajoute des bassins, une piscine à vagues, une rivière lente, un plongeoir, des glaces, des burgers, des palmiers et des flamants roses.
+À découvrir :
+• Une île enneigée avec des sapins, des pingouins et des bains chauds
+• 24 canards de bain qui apparaissent dans tes piscines, du capitaine au ninja
+• Des averses, des canicules et des soirées où les lampes s'allument
+• Le toboggan de la semaine, avec la même tour pour tous
+• Des badges, les souhaits des visiteurs et des VIP dans les plus beaux parcs
 
-OBSERVE TES VISITEURS
-Ils font la queue, grimpent, glissent, nagent, mangent et bronzent. S’il leur manque quelque chose, ils te le disent. Embauche des maîtres-nageurs, des agents de propreté et une mascotte.
-
-UN NOUVEAU TOBOGGAN CHAQUE JOUR
-Chaque jour apporte un petit défi de dessin : rapide mais court, long mais tranquille, ou plein de virages depuis une tour basse.
-
-TROUVE LES CANARDS
-24 canards en plastique se cachent dans tes bassins. Collectionne le capitaine, le sorcier, le ninja et tous les autres dans l’album.
-
-JOUE AVEC TES AMIS
-Échangez vos codes amis et voyez quel parc attire le plus de monde aujourd’hui.
-
-Ton parc continue de gagner des pièces en ton absence. Joue en mode portrait, d’une seule main, quelques minutes à la fois.
+Maîtres-nageurs, agents d'entretien et mascotte donnent un coup de main. Tes amis peuvent essayer ton meilleur toboggan avec un code ami. Tout se joue à la verticale, d'une seule main.
 
 Pas de publicité, pas de coffres aléatoires et pas de pistage. Tous les toboggans sont accessibles sans payer. Achats facultatifs : Tout le parc, Pass Soleil (revenus doublés), Pack débutant et perles.
-
-Disponible en 15 langues.
 ```
 
 **Keywords**

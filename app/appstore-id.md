@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Gambar seluncur, lalu nikmati
+Kolam, bebek & pulau salju
 ```
 
 **Promotional Text**
 ```
-Gambar seluncuran air dengan jarimu, lihat pengunjung antre, lalu naik ban renang dan meluncur sendiri. Bangun taman air tropismu, satu lengkungan demi satu lengkungan.
+Tamu mengapung di kolam ombak, bebek bertopi kapten bersembunyi dekat kapal bajak laut, dan di pulau salju kolam air hangat mengepul. Tamanmu sudah buka.
 ```
 
 **Description**
 ```
-Taruh jarimu di menara dan gambar. Garis itu jadi seluncuran air sungguhan, dengan kecepatan sungguhan. Lalu naik dan meluncurlah.
+Pakai sandal jepitmu, taman segera buka. Anak kecil menunggu kolam dangkal, remaja mau yang lebih curam, dan sudah ada yang bertanya di mana es krimnya.
 
-GAMBAR SELUNCURANMU SENDIRI
-Setiap seluncuran adalah karyamu. Pilih ketinggian, gambar lengkungannya, dan lihat kecepatan, panjang, serta keseruannya berubah saat kamu menggambar. Anak-anak suka yang santai, remaja suka yang liar. Seluncur percik, tabung tertutup, seluncur rakit besar, Terjun Curam, Seluncur Bukit, dan Seluncur Pelangi yang panjang.
+Kamu mulai dengan satu seluncuran dan kolam dangkal di sepetak rumput. Nanti ada kolam ombak, sungai arus, dan menara loncat, lalu suatu hari kapal bajak laut, gunung api, dan pelangi. Tata kursi santai dan payung, tanam palem, dan nyalakan obor sebelum malam.
 
-MELUNCUR SENDIRI
-Duduk di ban renang dan meluncur dengan sudut pandang orang pertama. Arahkan di tikungan, tangkap koinnya, dan mendarat di kolam.
+Seluncuran berkelok sesuai keinginanmu. Tarik satu dari puncak menara sampai ke air, lalu pasang terowongan, lompatan, atau pusaran di tempat yang pas. Ambil ban renang dan coba sendiri. Tamumu juga meluncur, jadi bersiaplah untuk sedikit senggolan.
 
-TATA TAMAN SESUKAMU
-Gambar jalan untuk pengunjung. Bentangkan dek jemur, lantai kafe, dan ruang ganti, lalu isi perabotnya. Tambahkan kolam, kolam ombak, sungai arus, menara loncat, es krim, burger, pohon palem, dan flamingo.
+Yang bisa ditemukan:
+• Pulau salju dengan pohon cemara, penguin, dan kolam air hangat
+• 24 bebek karet yang muncul di kolammu, dari kapten sampai ninja
+• Hujan, gelombang panas, dan malam saat lampu menyala
+• Seluncuran minggu ini, dengan menara yang sama untuk semua
+• Lencana, keinginan tamu, dan tamu VIP di taman terbaik
 
-PERHATIKAN PENGUNJUNGMU
-Mereka antre, memanjat, meluncur, berenang, makan, dan berjemur. Kalau ada yang kurang, mereka akan bilang. Rekrut penjaga kolam, petugas kebersihan, dan maskot.
-
-SELUNCURAN BARU SETIAP HARI
-Tiap hari ada tantangan menggambar: cepat tapi pendek, panjang tapi santai, atau banyak belokan dari menara rendah.
-
-TEMUKAN BEBEKNYA
-Ada 24 bebek karet bersembunyi di kolammu. Kumpulkan si kapten, penyihir, ninja, dan lainnya di album bebek.
-
-MAIN BERSAMA TEMAN
-Tukar kode teman dan lihat taman siapa yang paling ramai hari ini.
-
-Tamanmu tetap menghasilkan saat kamu pergi. Mainkan tegak dengan satu tangan, beberapa menit saja.
+Penjaga kolam, petugas kebersihan, dan maskot ikut membantu. Teman bisa mencoba seluncuran terbaikmu dengan kode teman. Dimainkan tegak, dengan satu tangan.
 
 Tanpa iklan, tanpa kotak acak, dan tanpa pelacakan. Semua seluncuran bisa diraih tanpa membayar. Pembelian opsional: Seluruh Taman, Tiket Surya (penghasilan ganda), Paket Pemula, dan mutiara.
-
-Tersedia dalam 15 bahasa.
 ```
 
 **Keywords**

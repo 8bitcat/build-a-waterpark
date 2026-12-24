@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Desenhe toboáguas e desça
+Piscinas, patos e ilha de neve
 ```
 
 **Promotional Text**
 ```
-Desenhe um toboágua com o dedo, veja os visitantes fazendo fila, pule na boia e desça você também. Construa seu parque aquático tropical, uma curva de cada vez.
+Os visitantes boiam na piscina de ondas, um pato capitão se esconde perto do navio pirata e a ilha de neve tem banhos quentes. Calce o chinelo, o parque abriu.
 ```
 
 **Description**
 ```
-Ponha o dedo na torre e desenhe. Essa linha vira um toboágua de verdade, com velocidade de verdade. Depois é só subir e descer.
+Calce o chinelo, o parque já vai abrir. Os pequenos esperam a piscininha, os adolescentes querem algo mais íngreme e alguém já perguntou onde fica o sorvete.
 
-DESENHE SEUS PRÓPRIOS TOBOÁGUAS
-Cada toboágua é seu. Escolha a altura, desenhe as curvas e veja a velocidade, o comprimento e a emoção mudarem enquanto você desenha. As crianças querem algo suave, os adolescentes querem radical. Toboáguas splash, tubos fechados, grandes toboáguas de boia, a Queda Livre, o Sobe e Desce e o longo Arco-íris.
+Você começa com um escorregador e uma piscininha num pedaço de grama. Depois vêm a piscina de ondas, o rio lento e a torre de saltos, e um dia um navio pirata, um vulcão e um arco-íris. Coloque espreguiçadeiras e guarda-sóis, plante palmeiras e acenda as tochas antes de anoitecer.
 
-DESÇA VOCÊ
-Sente na boia e vá, em primeira pessoa. Guie nas curvas, pegue as moedas e caia na piscina de chegada.
+Os escorregadores fazem as curvas que você quiser. Trace um do alto da torre até a água e encaixe um túnel, um salto ou um redemoinho onde achar melhor. Pegue uma boia e teste. Os visitantes também descem, então espere uns esbarrões no caminho.
 
-MONTE O PARQUE DO SEU JEITO
-Desenhe os caminhos por onde os visitantes andam. Marque decks, pisos de café e vestiários e coloque os móveis. Adicione piscinas, piscina de ondas, rio lento, trampolim, sorvete, hambúrguer, palmeiras e flamingos.
+Vale a pena descobrir:
+• Uma ilha de neve com pinheiros, pinguins e banhos quentes
+• 24 patinhos de borracha que aparecem nas piscinas, do capitão ao ninja
+• Pancadas de chuva, ondas de calor e noites em que as luzes se acendem
+• O escorregador da semana, com a mesma torre para todos
+• Medalhas, desejos dos visitantes e convidados VIP nos melhores parques
 
-OBSERVE SEUS VISITANTES
-Eles fazem fila, sobem, escorregam, nadam, comem e tomam sol. Se faltar algo, eles avisam. Contrate salva-vidas, equipe de faxina e um mascote.
-
-UM TOBOÁGUA NOVO TODO DIA
-Cada dia traz um pequeno desafio de desenho: rápido mas curto, longo mas calmo, ou cheio de curvas a partir de uma torre baixa.
-
-ACHE OS PATINHOS
-24 patinhos de borracha se escondem nas piscinas. Junte o capitão, o mago, o ninja e todos os outros no álbum.
-
-JOGUE COM AMIGOS
-Troquem códigos de amigo e vejam qual parque recebe mais visitantes hoje.
-
-Seu parque continua ganhando moedas enquanto você está fora. Jogue na vertical com uma mão, alguns minutos de cada vez.
+Salva-vidas, faxineiros e um mascote dão uma força. Amigos podem testar seu melhor escorregador com um código de amigo. Tudo na vertical, com uma mão só.
 
 Sem anúncios, sem caixas-surpresa e sem rastreamento. Dá para conseguir todos os toboáguas sem pagar. Compras opcionais: Parque completo, Passe Solar (renda em dobro), Pacote inicial e pérolas.
-
-Disponível em 15 idiomas.
 ```
 
 **Keywords**

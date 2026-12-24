@@ -9,44 +9,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Draw slides, ride them down
+Pools, ducks & a snow island
 ```
 
 **Promotional Text**
 ```
-Draw a water slide with your finger, watch your guests queue up, then jump on a swim ring and ride it yourself. Build your own tropical water park, one curve at a time.
+Guests bob in the wave pool, a duck in a captain's hat hides by the pirate ship, and the snow island has steaming hot tubs. Flip-flops on, your park is open.
 ```
 
 **Description**
 ```
-Put your finger on the tower and draw. That line becomes a real water slide, with real speed. Then climb up and ride it.
+Flip-flops on, the park opens soon. The little ones are waiting for the splash pool, the teens want something steeper, and somebody has already asked where the ice cream is.
 
-DRAW YOUR OWN SLIDES
-Every slide is yours. Pick a height, draw the curves and see the speed, length and thrill change while you draw. Kids want it gentle, teens want it wild. Splash slides, closed tubes, big raft slides, the Cliff Drop, the Hump Slide and the long Rainbow Slide.
+You start with one slide and a paddling pool on a patch of grass. Later there is a wave pool, a lazy river and a diving tower, and one day a pirate ship, a volcano and a rainbow. Put out sun beds and parasols, plant palm trees, and light the torches before evening.
 
-RIDE THEM YOURSELF
-Sit down on the swim ring and go, in first person. Steer through the curves, catch the coins and land in the splash pool.
+The slides bend the way you want them to. Trace one from the top of the tower down to the water, then fit a tunnel, a jump or a whirl where it feels right. Take a swim ring and test it. Your guests are in the slide too, so expect a few bumps on the way.
 
-LAY OUT THE PARK YOUR WAY
-Draw the paths your guests walk on. Drag out sun decks, café floors and changing rooms and furnish them. Add pools, a wave pool, a lazy river, a diving tower, ice cream, burgers, palm trees and flamingos.
+Worth finding:
+• A snow island with pine trees, penguins and hot tubs
+• 24 rubber ducks that turn up in your pools, from the captain to the ninja
+• Rain showers, heat waves and evenings when the lamps come on
+• A slide of the week, with the same tower for every player
+• Badges, guest wishes and VIP visitors in the finest parks
 
-WATCH YOUR GUESTS
-They queue, climb, slide, swim, eat and sunbathe. If something is missing, they tell you. Hire lifeguards, cleaners and a mascot.
-
-A NEW SLIDE EVERY DAY
-Each day brings a small drawing challenge: fast but short, long but calm, or many turns from a low tower.
-
-FIND THE DUCKS
-24 rubber ducks hide in your pools. Collect the captain, the wizard, the ninja and all the others in the duck album.
-
-PLAY WITH FRIENDS
-Swap friend codes and see whose park gets the most guests today.
-
-Your park keeps earning while you are away. Play in portrait with one hand, a few minutes at a time.
+Lifeguards, cleaners and a mascot lend a hand. Friends can try your best slide with a friend code. Everything is played in portrait, with one hand.
 
 No ads, no loot boxes and no tracking. Every slide can be reached without paying. Optional purchases: Whole Park, Sunshine Pass (double income), Starter Pack and pearls.
-
-Available in 15 languages.
 ```
 
 **Keywords**

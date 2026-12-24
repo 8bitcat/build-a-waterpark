@@ -1,7 +1,10 @@
 # App Store-förhandsvisningen (886x1920, 30 b/s) ur film-butik-<scen>/ (film.cjs med SPRAK=en DPR=2.2725 MARKE=-butik). python tools/forhands.py
 import json,subprocess,os,shutil,sys
-R=os.path.join(os.path.dirname(__file__),'out/');m={x:dict(json.load(open(f'{R}film-butik-{x}/logg.json'))['mark']) for x in('ny','ak','park')};n,a,p=m['ny'],m['ak'],m['park']
-D=[('ny',n['ritar'],n['ritad']+12),('ny',n['byggd'],n['byggd']+50),('ny',n['ak']+8,n['ak']+150),('ak',a['ak']+130,a['ak']+270),('park',p['pool']+5,p['pool']+70),('park',p['markkopt'],p['slut']),('ak',a['resultat']-75,a['resultat']-8)]
+R=os.environ.get('FILMRUTOR') or os.path.join(os.path.dirname(__file__),'out/')   # bildrutorna: C:/GamesProjects/build-a-waterpark-rapport2/tools/out/
+R=R.rstrip('/')+'/'
+m={x:dict(json.load(open(f'{R}film-butik-{x}/logg.json'))['mark']) for x in('ny','ak','park')};n,a,p=m['ny'],m['ak'],m['park']
+# plasket först, parken sedan, ritandet sist (24 dec: 1.0:s ordning rita → åk → park var samma som Build a Rollercoaster Park)
+D=[('ak',a['resultat']-150,a['resultat']-8),('park',p['panorera'],p['pool']+70),('park',p['markkopt'],p['slut']),('ak',a['ak']+130,a['ak']+245),('ny',n['ritar'],n['ritad']+12),('ny',n['byggd'],n['byggd']+55)]
 T=R+'forhands/';shutil.rmtree(T,ignore_errors=True);os.makedirs(T);k=0
 for s,x,y in D:
     for i in range(x,y): k+=1;os.link(f'{R}film-butik-{s}/f{i:05d}.jpg',f'{T}f{k:05d}.jpg')

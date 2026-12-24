@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Piirrä liukumäet ja laske
+Altaita, ankkoja ja lumisaari
 ```
 
 **Promotional Text**
 ```
-Piirrä vesiliukumäki sormella, katso vieraiden jonottavan, hyppää uimarenkaaseen ja laske itse. Rakenna oma trooppinen vesipuisto, mutka kerrallaan.
+Vieraat kelluvat aaltoaltaassa, kapteenilakkinen ankka piileskelee merirosvolaivan luona ja lumisaarella höyryävät kuumat altaat. Puistosi on auki.
 ```
 
 **Description**
 ```
-Laita sormi torniin ja piirrä. Viivasta tulee oikea vesiliukumäki, jossa on oikea vauhti. Sitten kiipeät ylös ja lasket sen.
+Varvassandaalit jalkaan, puisto avataan pian. Pienimmät odottavat kahluuallasta, teinit haluavat jotain jyrkempää, ja joku on jo kysynyt, mistä saa jäätelöä.
 
-PIIRRÄ OMAT MÄKESI
-Jokainen mäki on sinun. Valitse korkeus, piirrä mutkat ja katso, miten vauhti, pituus ja hurjuus muuttuvat piirtäessäsi. Lapset haluavat loivaa, teinit hurjaa. Loiskemäet, putket, isot lauttamäet, Syöksy, Kumparemäki ja pitkä Sateenkaarimäki.
+Aloitat yhdestä liukumäestä ja kahluualtaasta nurmikon palalla. Myöhemmin tulevat aaltoallas, virtausjoki ja hyppytorni, ja eräänä päivänä merirosvolaiva, tulivuori ja sateenkaari. Laita esiin aurinkotuoleja ja varjoja, istuta palmuja ja sytytä soihdut ennen iltaa.
 
-LASKE ITSE
-Istu uimarenkaaseen ja anna mennä ensimmäisestä persoonasta. Ohjaa mutkissa, nappaa kolikot ja molskahda altaaseen.
+Mäet kaartuvat juuri niin kuin haluat. Vedä mäki tornin huipulta veteen ja lisää tunneli, hyppy tai pyörre sinne, missä se tuntuu hyvältä. Ota uimarengas ja kokeile. Vieraatkin laskevat, joten varaudu muutamaan tönäisyyn.
 
-SUUNNITTELE PUISTO OMALLA TAVALLASI
-Piirrä polut, joita vieraat kulkevat. Vedä aurinkoterasseja, kahvilan lattioita ja pukuhuoneita ja kalusta ne. Lisää altaita, aaltoallas, virtausjoki, hyppytorni, jäätelöä, burgereita, palmuja ja flamingoja.
+Löydettävää:
+• Lumisaari, jolla on kuusia, pingviinejä ja kuumia altaita
+• 24 kylpyankkaa, jotka ilmestyvät altaisiin, kapteenista ninjaan
+• Sadekuuroja, helleaaltoja ja iltoja, jolloin lamput syttyvät
+• Viikon liukumäki, jossa kaikilla on sama torni
+• Merkkejä, vieraiden toiveita ja VIP-vieraita hienoimmissa puistoissa
 
-SEURAA VIERAITASI
-He jonottavat, kiipeävät, laskevat, uivat, syövät ja ottavat aurinkoa. Jos jotain puuttuu, he kertovat. Palkkaa uimavalvojia, siivoojia ja maskotti.
-
-JOKA PÄIVÄ UUSI MÄKI
-Joka päivä saat pienen piirtohaasteen: nopea mutta lyhyt, pitkä mutta rauhallinen tai monta mutkaa matalasta tornista.
-
-ETSI ANKAT
-24 kylpyankkaa piileskelee altaissasi. Kerää kapteeni, velho, ninja ja kaikki muut ankka-albumiin.
-
-PELAA KAVEREIDEN KANSSA
-Vaihtakaa kaverikoodit ja katsokaa, kenen puisto saa tänään eniten vieraita.
-
-Puistosi tienaa myös poissa ollessasi. Pelaa pystyasennossa yhdellä kädellä, muutama minuutti kerrallaan.
+Uimavalvojat, siivoojat ja maskotti auttavat. Kaverit voivat kokeilla parasta mäkeäsi kaverikoodilla. Pelaat pystyasennossa, yhdellä kädellä.
 
 Ei mainoksia, ei yllätyslaatikoita eikä seurantaa. Kaikki mäet voi saada maksamatta. Valinnaiset ostot: Koko puisto, Aurinkopassi (tuplatulot), Aloituspaketti ja helmet.
-
-Saatavilla 15 kielellä.
 ```
 
 **Keywords**

@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Tegn sklier og kjør dem selv
+Basseng, badeender og en snøøy
 ```
 
 **Promotional Text**
 ```
-Tegn en vannsklie med fingeren, se gjestene stille seg i kø, hopp på en badering og kjør den selv. Bygg din egen tropiske vannpark, sving for sving.
+Gjestene dupper i bølgebassenget, en and med kapteinslue gjemmer seg ved piratskipet, og på snøøya damper de varme badene. På med badetøflene, parken er åpen.
 ```
 
 **Description**
 ```
-Sett fingeren på tårnet og tegn. Streken blir en ekte vannsklie med ekte fart. Så klatrer du opp og kjører den.
+På med badetøflene, parken åpner snart. De minste venter på plaskebassenget, ungdommene vil ha noe brattere, og noen har alt spurt hvor isen er.
 
-TEGN DINE EGNE SKLIER
-Hver sklie er din. Velg høyde, tegn svingene og se fart, lengde og sug endre seg mens du tegner. Barna vil ha det rolig, tenåringene vil ha det vilt. Plaskesklier, lukkede rør, store flåtesklier, Stupet, Humpesklien og den lange Regnbuesklien.
+Du begynner med én sklie og et plaskebasseng på en gressflekk. Senere kommer et bølgebasseng, en elv og et stupetårn, og en dag et piratskip, en vulkan og en regnbue. Sett ut solsenger og parasoller, plant palmer, og tenn faklene før det blir kveld.
 
-KJØR DEM SELV
-Sett deg på baderingen og kjør i førsteperson. Styr gjennom svingene, fang myntene og land i bassenget.
+Skliene svinger som du vil. Trekk en fra toppen av tårnet ned til vannet, og sett inn en tunnel, et hopp eller en virvel der det føles riktig. Ta en badering og prøv den. Gjestene sklir også, så regn med noen dytt underveis.
 
-FORM PARKEN SOM DU VIL
-Tegn stiene gjestene går på. Dra ut soldekk, kafégulv og garderober og innred dem. Legg til basseng, bølgebasseng, strømelv, stupetårn, iskrem, burgere, palmer og flamingoer.
+Verdt å finne:
+• En snøøy med grantrær, pingviner og varme bad
+• 24 badeender som dukker opp i bassengene, fra kapteinen til ninjaen
+• Regnbyger, hetebølger og kvelder når lampene tennes
+• Ukens sklie, med samme tårn for alle
+• Merker, gjestenes ønsker og VIP-gjester i de fineste parkene
 
-SE PÅ GJESTENE
-De står i kø, klatrer, sklir, bader, spiser og soler seg. Mangler det noe, sier de fra. Ansett badevakter, renholdere og en maskot.
-
-NY SKLIE HVER DAG
-Hver dag gir en liten tegneutfordring: rask, men kort, lang, men rolig, eller mange svinger fra et lavt tårn.
-
-FINN ENDENE
-24 badeender gjemmer seg i bassengene. Samle kapteinen, trollmannen, ninjaen og alle de andre i andealbumet.
-
-SPILL MED VENNER
-Bytt vennekoder og se hvem sin park får flest gjester i dag.
-
-Parken tjener penger også når du er borte. Spill i stående format med én hånd, noen minutter av gangen.
+Badevakter, renholdere og en maskot hjelper til. Venner kan prøve den beste sklien din med en vennekode. Du spiller stående, med én hånd.
 
 Ingen reklame, ingen lootbokser og ingen sporing. Alle sklier kan nås uten å betale. Valgfrie kjøp: Hele parken, Solskinnspasset (dobbel inntekt), Startpakken og perler.
-
-Tilgjengelig på 15 språk.
 ```
 
 **Keywords**

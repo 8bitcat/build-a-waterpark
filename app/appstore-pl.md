@@ -7,44 +7,32 @@ Build a Water Park: Slide Sim
 
 **Subtitle**
 ```
-Rysuj zjeżdżalnie i zjeżdżaj
+Baseny, kaczki i śnieżna wyspa
 ```
 
 **Promotional Text**
 ```
-Narysuj palcem zjeżdżalnię, patrz, jak goście ustawiają się w kolejce, wskocz na koło i zjedź. Zbuduj własny tropikalny aquapark, zakręt po zakręcie.
+Goście kołyszą się w basenie z falami, kaczka w czapce kapitana chowa się przy statku pirackim, a na śnieżnej wyspie parują gorące kąpiele. Park jest otwarty.
 ```
 
 **Description**
 ```
-Przyłóż palec do wieży i rysuj. Ta kreska zmienia się w prawdziwą zjeżdżalnię z prawdziwą prędkością. Potem wejdź na górę i zjedź.
+Klapki na nogi, park zaraz się otwiera. Najmłodsi czekają na brodzik, nastolatki chcą czegoś bardziej stromego, a ktoś już zapytał, gdzie są lody.
 
-RYSUJ WŁASNE ZJEŻDŻALNIE
-Każda jest twoja. Wybierz wysokość, narysuj zakręty i patrz, jak prędkość, długość i emocje zmieniają się podczas rysowania. Dzieci chcą łagodnie, nastolatki chcą ostro. Chlapanki, zamknięte rury, wielkie zjazdy pontonowe, Przepaść, Garbata i długa Tęczowa.
+Zaczynasz od jednej zjeżdżalni i brodzika na kawałku trawnika. Potem pojawiają się basen z falami, rwąca rzeka i wieża do skoków, a pewnego dnia statek piracki, wulkan i tęcza. Rozstaw leżaki i parasole, posadź palmy i zapal pochodnie, zanim nadejdzie wieczór.
 
-ZJEŻDŻAJ NA WŁASNE OCZY
-Usiądź na kole i ruszaj w widoku z pierwszej osoby. Steruj na zakrętach, łap monety i wpadnij do basenu.
+Zjeżdżalnie skręcają tak, jak chcesz. Poprowadź jedną ze szczytu wieży aż do wody i wstaw tunel, skok lub wir tam, gdzie pasuje. Weź koło i wypróbuj ją. Goście też zjeżdżają, więc spodziewaj się kilku zderzeń.
 
-URZĄDŹ PARK PO SWOJEMU
-Rysuj ścieżki dla gości. Rozciągaj tarasy, podłogi kafejek i przebieralnie, a potem je urządzaj. Dodaj baseny, basen z falami, leniwą rzekę, wieżę do skoków, lody, burgery, palmy i flamingi.
+Warto odkryć:
+• Śnieżną wyspę z choinkami, pingwinami i gorącymi kąpielami
+• 24 gumowe kaczki, które pojawiają się w basenach, od kapitana po ninję
+• Ulewy, fale upałów i wieczory, gdy zapalają się lampy
+• Zjeżdżalnię tygodnia, z tą samą wieżą dla wszystkich
+• Odznaki, życzenia gości i wizyty VIP w najładniejszych parkach
 
-PATRZ NA GOŚCI
-Stoją w kolejce, wspinają się, zjeżdżają, pływają, jedzą i się opalają. Gdy czegoś brakuje, powiedzą ci. Zatrudnij ratowników, ekipę sprzątającą i maskotkę.
-
-CODZIENNIE NOWY ZJAZD
-Każdy dzień to małe wyzwanie rysunkowe: szybko, ale krótko, długo, ale spokojnie, albo wiele zakrętów z niskiej wieży.
-
-SZUKAJ KACZEK
-W basenach chowają się 24 gumowe kaczki. Zbierz w albumie kapitana, czarodzieja, ninję i całą resztę.
-
-GRAJ ZE ZNAJOMYMI
-Wymieńcie się kodami i sprawdźcie, czyj park ma dziś więcej gości.
-
-Park zarabia także wtedy, gdy cię nie ma. Graj w pionie, jedną ręką, po kilka minut.
+Ratownicy, sprzątacze i maskotka pomagają. Znajomi mogą wypróbować twoją najlepszą zjeżdżalnię dzięki kodowi znajomego. Grasz w pionie, jedną ręką.
 
 Bez reklam, bez skrzynek z losową zawartością i bez śledzenia. Każdą zjeżdżalnię można zdobyć bez płacenia. Zakupy opcjonalne: Cały park, Słoneczny karnet (podwójny dochód), Pakiet startowy i perły.
-
-Dostępne w 15 językach.
 ```
 
 **Keywords**
