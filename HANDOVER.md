@@ -11,11 +11,12 @@
 
 ## Läget 23 dec
 
-**24 dec 18:30: 1.0 är godkänd och ute. Självuppdatering 1.0.1 är släppt** (703fcc5) med allt i rapport 2, omritningen, köpskyddet och balansen. Punkt 1 i «Släppet av 1.0.1» är klar.
-**App Store-versionen (punkt 2–5) ska INTE skickas in än.** Koden liknar Build a Rollercoaster Park till 9 % (25 % med hjälpfilerna), men butiksbilderna har samma upplägg: «Draw your own …», «Then ride it yourself», parken och ett album med 13/24. Idle Mining avvisades 24 dec enligt 4.3(a) av sådana skäl (APPLE-FEL.md). Gör om bilderna först, i en egen ordning med det som bara finns här (kitteln, ankorna, snöön, veckans kana), och bygg nytt: bygge 6 saknar balansen.
-Raderna nedan är skrivna före godkännandet.
+**24 dec 19:20: App Store-versionen 1.0.1 (9) är inskickad**, inskick 835ee96c, AFTER_APPROVAL. Den har egna bilder, ny text på 15 språk och ny film (BESLUT.md 24 dec). 1.0 är ute och självuppdateringen 1.0.1 är släppt. 1.0.1 (9) ligger i TestFlight.
+- Släpp ingen självuppdatering medan 1.0.1 granskas. Nya ändringar byggs till TestFlight. Dra inte tillbaka inskicket.
+- Godkänd: inget mer att släppa, bara p5 (PPO) vid omkring 1 000 visningar. Avslagen enligt 4.3(a): svara inte och skicka inte in igen, gör en plan och visa Carl. Annat avslag: rätta och skicka in igen.
+- Raderna nedan och avsnittet «Släppet av 1.0.1» är historik.
 
-**När du väcks:** är 1.0 READY_FOR_SALE, gör avsnittet «Släppet av 1.0.1» nedan, uppifrån och ner, utan att fråga. Är 1.0 avslagen: läs skälet, rätta och skicka in igen.
+**(Historik) När du väcks:** är 1.0 READY_FOR_SALE, gör avsnittet «Släppet av 1.0.1» nedan, uppifrån och ner, utan att fråga. Är 1.0 avslagen: läs skälet, rätta och skicka in igen.
 
 - **Klart:** 1.0 (6) är VALID och IN_BETA_TESTING, och Carl är INSTALLED. Det innehåller omritningen, allt i rapport 2 och tre rättningar (väggen i åkturen, frysningen före reprisen, starten). main är pushad.
 - **Väntar på Apple:** 1.0 (bygge 3, sex köp, AFTER_APPROVAL) är WAITING_FOR_REVIEW, inskick 038d006c-2a24-43b8-be6f-2da31e3687d4. Dra aldrig tillbaka det och byt inte bygge i det.
